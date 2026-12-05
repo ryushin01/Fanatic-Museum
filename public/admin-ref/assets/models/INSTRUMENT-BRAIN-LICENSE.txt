@@ -1,0 +1,7 @@
+Instrument brain mesh derived from brain.glb distributed with this website.
+Source: Brain Project / itayinbarr, Z-Anatomy contributors and BodyParts3D / DBCLS.
+https://github.com/itayinbarr/brainproject
+License: Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: selected geometry inherited from brain.glb; quantized positions/normals, merged meshes, assigned visual activity regions. These regions are decorative and not a medical/anatomical activity model.
+This adapted geometry remains CC BY-SA 4.0. See LICENSES.txt for full source attribution.

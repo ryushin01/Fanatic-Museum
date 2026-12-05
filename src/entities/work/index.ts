@@ -3,3 +3,19 @@ export type { WorkRecord } from './model/works';
 export { formatCreators } from './model/labels';
 export { OriginalTitle, type OriginalTitleProps } from './ui/original-title';
 export { WorkCover, type WorkCoverProps } from './ui/work-cover';
+export {
+  applyEdit,
+  draftToEdit,
+  toDraft,
+  validateDraft,
+  DEFAULT_STATUS,
+  WORK_STATUSES,
+  type DraftErrors,
+  type EditedWork,
+  type WorkDraft,
+  type WorkEdit,
+  type WorkEdits,
+  type WorkStatus,
+} from './model/work-edits';
+export { resetAllWorkEdits, resetWorkEdit, saveWorkEdit } from './model/work-edits-store';
+export { useWorkEdits } from './model/use-work-edits';

@@ -1,0 +1,75 @@
+/*
+ * 인트로 한가운데의 스크롤 다운 버튼.
+ * https://www.cssdesignawards.com/sites/4goal-app/47111/ 의 4goal.app 첫 화면 버튼(63px 흰 원 + 아래 화살표,
+ * 491×112 붓 자국 배경)과 같은 크기·모양입니다. 붓 자국(bg1.webp)과 화살표(arr-down.svg)는 4goal.app에서 받은 원본입니다.
+ */
+.scroll {
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  left: 50%;
+  width: 491px;
+  height: 112px;
+  transform: translate(-50%, -50%);
+  background: url('/admin-ref/goal/bg1.webp') center center / cover no-repeat;
+}
+
+.button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 63px;
+  height: 63px;
+  padding: 0;
+  border: 0;
+  border-radius: 63px;
+  transform: translate(-50%, -50%);
+  background: #fff url('/admin-ref/goal/arr-down.svg') center center no-repeat;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.button[data-hovered] {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.button[data-focus-visible] {
+  outline: 3px solid #9bfff5;
+  outline-offset: 6px;
+}
+
+@media (max-width: 640px) {
+  .scroll {
+    width: 347px;
+    background-size: contain;
+  }
+
+  .button {
+    width: 45px;
+    height: 45px;
+    border-radius: 45px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button[data-hovered] {
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* 화면에는 보이지 않고 스크린리더에만 읽히는 안내 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -28,11 +28,11 @@ export default defineConfig({
       reporter: ['text-summary', 'json-summary', 'html'],
       reportsDirectory: 'coverage',
       thresholds: {
-        // 2026-11-27 기준선(문장 37.21%, 분기 36%, 함수 52.14%, 줄 37.48%). 다운로더 본체(download.mjs 등)는 실행하지 않아 낮습니다.
-        statements: 37,
-        branches: 36,
-        functions: 52,
-        lines: 37,
+        // 2026-12-05 기준선(문장 47.99%, 분기 45.63%, 함수 60%, 줄 48.21%). 다운로더 본체(download.mjs 등)는 실행하지 않아 낮습니다.
+        statements: 47,
+        branches: 45,
+        functions: 59,
+        lines: 48,
         'src/shared/lib/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
         'src/**/model/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
         'src/**/api/**': { lines: 80, statements: 80, functions: 80, branches: 80 },

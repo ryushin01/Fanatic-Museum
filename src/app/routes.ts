@@ -9,6 +9,10 @@ export default [
   route('authors/:slug', 'routes/author.tsx'),
   route('timeline', 'routes/timeline.tsx'),
   route('about', 'routes/about.tsx'),
+  // 백오피스 데모(공개 전시실과 별개 화면, 검색에 싣지 않음)
+  route('admin', 'routes/admin.tsx'),
+  route('admin/works', 'routes/admin-works.tsx'),
+  route('admin/works/:slug', 'routes/admin-work.tsx'),
   // 정적 JSON API(openapi/archive.yaml)
   route('api/works.json', 'routes/api.works.ts'),
   route('api/works/:file', 'routes/api.work.ts'),

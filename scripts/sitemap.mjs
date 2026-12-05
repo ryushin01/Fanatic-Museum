@@ -16,7 +16,7 @@ async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const nested = await Promise.all(
     entries
-      .filter((e) => !['assets', 'storybook', 'media', 'api'].includes(e.name))
+      .filter((e) => !['assets', 'storybook', 'media', 'api', 'admin'].includes(e.name))
       .map((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])),
   );
   return nested.flat();
@@ -41,6 +41,6 @@ ${pages.map((p) => `  <url><loc>${SITE}${p === '/' ? '/' : p}</loc></url>`).join
 await writeFile(join(CLIENT, 'sitemap.xml'), xml);
 await writeFile(
   join(CLIENT, 'robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${SITE}/sitemap.xml\n`,
 );
 console.log(`sitemap.xml: ${pages.length}개 주소`);

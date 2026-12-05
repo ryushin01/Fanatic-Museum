@@ -1,0 +1,267 @@
+/* Localized edge light: bright upper-right rim, a second pool at bottom center.
+   No filter/transform on card containers: OS-style fixed dialogs stay viewport-bound. */
+:root{--mc-violet:#9366ff;--mc-electric:#328bff}
+.mc-panel{border-color:#354e7e;border-radius:18px;background:radial-gradient(ellipse at 100% 0%,#10397538,transparent 55%),linear-gradient(145deg,#060c1a,#01050c);box-shadow:0 0 18px #0643b315,inset 0 0 22px #07509d13}
+.mc-panel::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;background:radial-gradient(ellipse 65% 45% at 95% 0%,#e2f1ff 0,#71b9ff 14%,#255acb 48%,transparent 85%),radial-gradient(ellipse 45% 25% at 50% 100%,#a2e4ff 0,#368eff 24%,#324bc7 55%,transparent 90%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.mc-panel::after,.mission-core::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:radial-gradient(ellipse 55% 11% at 95% 0%,#227cff60,transparent 95%),radial-gradient(ellipse 38% 6% at 50% 100%,#148cff70,transparent 95%);box-shadow:inset -1px 1px 2px #8dc7ff2b}
+.mission-core::after{background:radial-gradient(ellipse 30% 3% at 98% 0%,#227cff55,transparent 95%),radial-gradient(ellipse 24% 2% at 50% 100%,#148cff55,transparent 95%)}
+.mc-panel h2{color:#c6d8f6;text-shadow:0 0 12px #317cff55;letter-spacing:.045em}
+.activity-card h2,.neural-card h2{font-size:10px;margin-bottom:12px}
+.activity-card h2 small,.neural-card h2 small{font-size:7px}
+.activity-card,.neural-card{display:flex;flex-direction:column;min-height:300px}
+.activity-card .mc-note{padding-top:10px;margin-top:auto}
+.neural-viewport{position:relative;min-width:0}
+.neural-viewport{width:100%;height:190px;min-height:120px;flex:1;max-height:260px;margin:0 auto 8px}
+.neural-viewport canvas{display:block;width:100%;height:100%;object-fit:contain}
+.neural-viewport canvas{filter:drop-shadow(0 0 3px #198cff45)}
+.instrument-fallback{position:absolute;inset:0;place-content:center;text-align:center;font-size:9px;color:#9d91d3}
+.instrument-fallback:not([hidden]){display:grid}
+.neural-layers{display:grid;grid-template-columns:1fr 1fr;gap:9px 8px;margin:3px 0 14px}
+.neural-layers>div{display:grid;grid-template-columns:4px 1fr;align-items:center;gap:3px 5px;font-size:7px;color:#7c94bb}
+.neural-layers i{width:3px;height:3px;background:#6b9eff;border-radius:50%;box-shadow:0 0 6px #2d79ff}
+.neural-layers b{grid-column:2;font-size:10px;color:#aacaf0;font-weight:400;font-variant-numeric:tabular-nums}
+.neural-layers .is-active{color:#b94aff}.neural-layers .is-active b{color:#b94aff}.neural-layers .is-active i{background:#b94aff;box-shadow:0 0 7px #b94aff}
+.neural-card>.mc-note{font-size:7px;padding-top:10px;margin-top:auto;line-height:1.5}
+.mission-deck{grid-template-columns:1.3fr 1fr 1fr;align-items:stretch}
+.mission-deck .mc-panel{min-height:250px;padding:20px 22px;display:flex;flex-direction:column}
+.mission-deck h2{font-size:11px;margin-bottom:14px}
+.processing-card h2{padding-right:52px}
+.processing-card .mc-note,.accuracy-card .mc-note{padding-top:12px;font-size:8px;margin-top:12px}
+.processing-card .t800-trigger{top:12px;right:16px;left:auto;min-height:30px;font-size:9px;padding:5px 8px}
+.deck-sync .sync-transfer{flex:1;justify-content:center;gap:14px}
+.deck-sync .sync-transfer svg{height:95px;max-width:360px;align-self:center}
+.deck-sync #sync-label{font-size:8px;color:#a296d5}
+@media(min-width:1001px){
+ .mission-grid:has(.mission-core.has-outro) .mission-right{grid-template-rows:auto minmax(280px,1fr) minmax(260px,1fr)}
+ .mission-grid:has(.mission-core.has-outro) .activity-card{min-height:0}
+ .mission-right .neural-card{min-height:0}
+}
+@media(min-width:701px) and (max-width:1000px){
+ .mission-right>.mc-panel.neural-card{display:flex}
+ .mission-deck{grid-template-columns:1fr 1fr}
+ .mission-deck .deck-sync{grid-column:1/-1;min-height:180px}
+ .activity-card,.neural-card{min-height:340px}
+ .neural-layers{grid-template-columns:1fr}
+ .neural-layers>div{grid-template-columns:4px 1fr auto}
+ .neural-layers b{grid-column:3}
+}
+@media(max-width:700px){
+ .mission-right>.mc-panel.neural-card{display:flex}
+ .mission-deck{grid-template-columns:1fr}
+ .mission-deck .mc-panel{min-height:250px;padding:20px 18px}
+ .activity-card,.neural-card{min-height:340px}
+ .neural-viewport{height:230px;min-height:230px}
+ .neural-layers{margin:8px 0 20px}
+ .neural-layers>div{font-size:9px}.neural-layers b{font-size:12px}
+ .processing-card .t800-trigger{min-height:36px;top:9px}
+ .mission-deck .deck-sync{min-height:210px}
+}
+
+/* Keep every launcher inside its card at shorter desktop heights. */
+.activity-card .egg-note{flex-wrap:nowrap;gap:8px;align-items:center}
+.activity-card .egg-note>span{flex:1 1 auto;font-size:6.5px}
+.activity-card .secret-protocol{flex-shrink:0}
+.neural-layers{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 5px}
+.neural-layers>div{font-size:6px;gap:3px}
+.neural-layers b{font-size:9px}
+@media(min-width:1001px){
+ .mission-grid:has(.mission-core.has-outro) .mission-left{grid-template-rows:minmax(300px,1.05fr) minmax(160px,.55fr) minmax(270px,.95fr)}
+ .mission-grid:has(.mission-core.has-outro) .mission-right{grid-template-rows:auto minmax(285px,1fr) minmax(250px,1fr)}
+ .mission-right .trace-panel,.mission-right .neural-card{padding:18px}
+ .trace-panel h2{margin-bottom:12px}
+ .trace-motto{margin-top:10px;line-height:1.5}
+ .neural-card>.mc-note{font-size:6.5px}
+ .neural-layers{margin-bottom:10px}
+}
+@media(min-width:701px) and (max-width:1000px){.neural-layers{grid-template-columns:1fr 1fr}.neural-layers>div{grid-template-columns:4px 1fr;font-size:6px}.neural-layers b{grid-column:2}}
+@media(max-width:700px){.neural-layers>div{font-size:8px}.neural-layers b{font-size:12px}}
+@media(min-width:1001px){.mission-grid:has(.mission-core.has-outro) .mission-left .crew-unit{margin-bottom:10px}}
+@media(min-width:1001px) and (max-width:1299px){.mission-grid:has(.mission-core.has-outro) .mission-left .crew-unit{margin-bottom:8px}.mission-left>.mc-panel:first-child .mc-note{padding-top:10px}}
+
+/* Larger instrument viewport; fit remains safe through a full rotation. */
+.neural-viewport{min-height:154px}
+@media(min-width:1001px){
+ .mission-grid:has(.mission-core.has-outro) .mission-right{grid-template-rows:auto minmax(320px,1fr) minmax(230px,1fr)}
+ .mission-right .trace-panel{padding-top:14px;padding-bottom:14px}
+ .trace-panel h2{margin-bottom:10px}
+ .trace-motto{margin-top:8px}
+}
+@media(max-width:700px){.neural-viewport{height:280px;min-height:280px;max-height:280px}}
+
+/* Moving systems: original helical orbit and flat honeycomb scenes. */
+.activity-caption{color:#9dc3ee;font-size:8px;letter-spacing:.1em;margin:7px 0 9px}
+.activity-chart{display:block;width:100%;flex:1;min-height:100px;max-height:180px;overflow:visible}
+.instrument-grid{fill:none;stroke:#263d65;stroke-width:.6;opacity:.7}
+.activity-line{fill:none;stroke:#3c9eff;stroke-width:1.35;stroke-linejoin:round;filter:drop-shadow(0 0 3px #168cff)}
+.activity-line.warm{stroke:#b94aff;filter:drop-shadow(0 0 3px #b94aff)}
+#activity-points circle{fill:#a7e5ff;filter:drop-shadow(0 0 4px #249aff)}
+#activity-points circle.warm{fill:#d8acff;filter:drop-shadow(0 0 4px #b94aff)}
+.instrument-scale{display:flex;justify-content:space-between;color:#607ca4;font-size:7px;letter-spacing:.07em;margin:8px 0 14px}
+.solar-viewport{position:relative;flex:1;min-height:255px}
+.solar-viewport canvas{display:block;width:100%;height:255px}
+/* Restored flat honeycomb with a separate metrics column. */
+.hive-body{display:flex;align-items:center;gap:12px;flex:1;min-height:255px}
+.hive-visual{flex:1;min-width:0}.hive-visual svg{display:block;width:100%;max-height:220px}
+.hive-cell{color:#338bff;animation:hive-pulse 8s ease-in-out infinite;animation-delay:var(--cell-delay)}
+.hive-cell polygon{fill:currentColor;fill-opacity:var(--hive-fill,.055);stroke:currentColor;stroke-width:.8;filter:drop-shadow(0 0 2px currentColor)}
+.hive-cell text{fill:#c8e7ff;font:12px ui-monospace,monospace;text-anchor:middle}
+.hive-warm{color:#b94aff}.hive-cell.hive-warm text{fill:#d8acff}
+.hive-legend{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;font-size:8px;color:#8db8ec;margin:0 4px 12px}
+.hive-metrics{margin:0;display:grid;gap:22px;flex-shrink:0;width:90px}
+.hive-metrics dt{font-size:7px;color:#7e94b8;margin-bottom:5px}.hive-metrics dd{margin:0;color:#83bfff;font-size:12px;text-shadow:0 0 8px #2488ff55}
+@keyframes hive-pulse{0%,100%{opacity:.40;--hive-fill:.035}40%,58%{opacity:1;--hive-fill:.20}48%{filter:drop-shadow(0 0 5px currentColor)}}
+.instrument-paused .hive-cell{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.hive-cell{animation:none;opacity:1}}
+.processing-card .mc-note,.hive-card .mc-note{font-size:7px;line-height:1.5}
+.neural-layers b{font-size:9px}
+@media(max-width:700px){.neural-layers b{font-size:11px}.solar-viewport,.solar-viewport canvas{min-height:270px;height:270px}.hive-legend{font-size:7px;gap:8px 4px}}
+
+/* More saturated ember accents, with local glow only. */
+.activity-line.warm{filter:drop-shadow(0 0 3px #b94aff) drop-shadow(0 0 8px #b94aff80)}
+.hive-cell.hive-warm polygon{stroke-width:1.05;filter:drop-shadow(0 0 3px #b94aff) drop-shadow(0 0 7px #b94aff70)}
+.neural-layers .is-active b{ text-shadow:0 0 8px #b94aff80 }
+
+.plutonian-note{margin:2px 0 0;font:9px/1.65 var(--terminal-font);color:#8eabc9;letter-spacing:.02em}
+.plutonian-note [data-pluto-line]:first-child{color:#cf8aff;text-shadow:0 0 9px #b94aff35}
+.solar-card .plutonian-note+.mc-note{margin-top:10px}
+
+.plutonian-note{min-height:30px}
+.pluto-cursor{font-style:normal;color:#cf8aff;animation:pluto-blink .8s steps(1,end) infinite}
+.pluto-cursor[hidden]{display:none}
+@keyframes pluto-blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.pluto-cursor{display:none}}
+
+/* Larger orbital stage and stronger local ember light; sharp cores remain. */
+.solar-viewport{min-height:310px}.solar-viewport canvas{height:310px}
+.activity-line.warm{filter:drop-shadow(0 0 3px #b94aff) drop-shadow(0 0 8px #b94affcc) drop-shadow(0 0 16px #b94aff60)}
+#activity-points circle.warm{filter:drop-shadow(0 0 4px #b94aff) drop-shadow(0 0 10px #b94affaa)}
+.hive-cell.hive-warm polygon{filter:drop-shadow(0 0 4px #b94aff) drop-shadow(0 0 10px #b94affbb) drop-shadow(0 0 18px #b94aff55)}
+.neural-layers .is-active b,.plutonian-note [data-pluto-line]:first-child{ text-shadow:0 0 4px #b94aff99,0 0 12px #b94affbb,0 0 22px #b94aff55 }
+@media(max-width:700px){.solar-viewport,.solar-viewport canvas{min-height:310px;height:310px}}
+
+/* Isometric sync processor: vector traces carry short bidirectional packets. */
+.deck-sync .sync-transfer{gap:12px;min-width:0}
+.deck-sync .sync-transfer .sync-chip{height:auto;width:100%;max-width:400px;aspect-ratio:10/7;overflow:visible}
+.chip-board-shadow{fill:#0049bb13;stroke:#167bff22;stroke-width:5;filter:blur(6px)}
+.chip-board{fill:url(#chip-board);stroke:#386ca4;stroke-width:.8}
+.chip-board-inset{fill:none;stroke:#366db044;stroke-width:.6}
+.chip-trace{fill:none;stroke:#275c91;stroke-width:1}
+.chip-contact{fill:#7edbff;stroke:#2399ff;stroke-width:.8;filter:drop-shadow(0 0 3px #008cff)}
+.chip-pulse{fill:none;stroke:#a7edff;stroke-width:2;stroke-linecap:round;stroke-dasharray:8 192;animation:chip-transfer var(--speed) ease-in-out var(--delay) infinite alternate;filter:drop-shadow(0 0 3px #22baff) drop-shadow(0 0 7px #087dff)}
+.chip-route.warm .chip-pulse{stroke:#cf8aff;filter:drop-shadow(0 0 3px #b94aff) drop-shadow(0 0 9px #b94aff)}
+.chip-route.warm .chip-contact{fill:#b94aff;stroke:#d294ff;filter:drop-shadow(0 0 4px #b94aff)}
+.chip-pins{fill:none;stroke:#75a9d7;stroke-width:2}
+.chip-side.left{fill:#071323;stroke:#2872b2;stroke-width:1}
+.chip-side.right{fill:#102d4e;stroke:#3998dc;stroke-width:1}
+.chip-die{fill:url(#chip-top);stroke:#7acaff;stroke-width:1.2;filter:drop-shadow(0 0 5px #2089ff77)}
+.chip-core-edge{fill:none;stroke:#408ad0;stroke-width:.6}
+.chip-core-label{fill:#b8e7ff;font:7.5px var(--terminal-font);text-anchor:middle;letter-spacing:.6px}
+.chip-core-sub{fill:#5ca9f7;font:6.5px var(--terminal-font);text-anchor:middle;letter-spacing:1.4px}
+@keyframes chip-transfer{from{stroke-dashoffset:8}to{stroke-dashoffset:-100}}
+.instrument-paused .chip-pulse{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.chip-pulse{animation:none;stroke-dashoffset:-45}}
+
+/* More legible packet motion on the 32-lane processor. */
+.chip-pulse{stroke:#e5fbff;stroke-width:2.6;stroke-dasharray:12 188;filter:drop-shadow(0 0 2px #80e9ff) drop-shadow(0 0 5px #22baff) drop-shadow(0 0 10px #087dff)}
+.chip-route.warm .chip-pulse{stroke:#eccfff;filter:drop-shadow(0 0 2px #cf8aff) drop-shadow(0 0 5px #b94aff) drop-shadow(0 0 11px #b94aff)}
+.deck-sync .chip-caption{margin:2px 0 0;text-align:center;font:11px/1.8 var(--terminal-font);color:#a5d5ff;letter-spacing:.02em}
+.deck-sync .chip-footer{text-align:center;font:7px/1.6 var(--terminal-font);letter-spacing:.12em;color:#7193b5}
+.profile-card .egg-note{justify-content:space-between}
+.profile-card .cognition-protocol .egg-content{top:43px;bottom:60px;padding:15px;font:10px/2 var(--terminal-font)}
+.profile-card .cognition-protocol h3{font-size:10px;line-height:1.6;margin:12px 0}
+.cognition-code{color:#cf8aff;text-shadow:0 0 8px #b94aff;letter-spacing:.18em}
+
+.profile-card .cognition-protocol .egg-content{bottom:48px;padding:10px;font-size:9px;line-height:1.55}
+.cognition-protocol .egg-content p{margin:9px 0 0}
+/* Iris scan above the cognitive signature (assets/iris-scan.webp: top half before,
+   bottom half after the scan). The beam sweeps once and reveals the mapped layer,
+   each eye is acquired as the beam passes, then the target locks in green. */
+.iris-scan{margin:0 0 12px}
+.iris-scan figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.scan-status{display:grid;font-size:7px;letter-spacing:.12em;white-space:nowrap}
+.scan-status b{grid-area:1/1;font-weight:400}
+.scan-busy{color:#8fd3ff}
+.scan-busy::after{content:'...';display:inline-block;width:0;overflow:hidden;vertical-align:bottom}
+.scan-done{color:#00f58a;text-shadow:0 0 6px #00f58a99;opacity:0}
+.scan-frame{position:relative;aspect-ratio:720/244;overflow:hidden;border-radius:4px;background:#020914;box-shadow:inset 0 0 0 1px #1d4d7d}
+.scan-layer{position:absolute;inset:0;background:url(../assets/iris-scan.webp) 0 0/100% 200% no-repeat}
+.scan-layer.is-mapped{background-position:0 100%;clip-path:inset(0 100% 0 0)}
+.scan-frame::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#02091445 2px 3px);pointer-events:none}
+.scan-frame::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(#0000 90%,#7fe9ff40 97%,#d8f8ffaa 99%,#0000);transform:translateY(-100%);opacity:0;pointer-events:none}
+.scan-beam{position:absolute;inset:0;z-index:1;transform:translateX(0);pointer-events:none}
+.scan-beam::before{content:'';position:absolute;top:0;bottom:0;right:100%;width:34%;background:linear-gradient(90deg,#0000,#2f9dff14 60%,#7fe9ff55)}
+.scan-beam::after{content:'';position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#e4f9ff;box-shadow:0 0 5px #7fe9ff,0 0 12px #168cff}
+.iris-scan svg{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;fill:none;stroke:#4f99ff}
+.iris-scan svg *{vector-effect:non-scaling-stroke}
+.scan-corners{stroke:#5fb8ff;stroke-width:1.4}
+.scan-reticle{opacity:0;transform-box:fill-box;transform-origin:center}
+.scan-iris{stroke-width:1.3}
+.scan-ring{stroke-width:1;stroke-dasharray:6 10;transform-box:fill-box;transform-origin:center}
+.scan-eye path{stroke-width:1.2}
+.scan-eye text{fill:#8fd3ff;stroke:none;font:24px var(--terminal-font);letter-spacing:.1em;opacity:0}
+.scan-progress{display:block;height:2px;margin-top:5px;background:#4f99ff;box-shadow:0 0 6px #168cff;transform:scaleX(0);transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+.cognition-protocol[open] .scan-busy{animation:scan-hide .01s linear 2.5s forwards}
+.cognition-protocol[open] .scan-busy::after{animation:scan-dots .9s steps(4) infinite}
+.cognition-protocol[open] .scan-done{animation:scan-show .01s linear 2.5s forwards}
+.cognition-protocol[open] .scan-layer.is-mapped{animation:scan-reveal 2.2s linear .2s forwards}
+.cognition-protocol[open] .scan-frame::before{animation:scan-idle 3.4s linear 2.8s infinite}
+.cognition-protocol[open] .scan-beam{animation:scan-sweep 2.2s linear .2s forwards}
+.cognition-protocol[open] .scan-eye{animation:scan-lock .3s ease 2.5s forwards}
+.cognition-protocol[open] .scan-reticle{animation:scan-acquire .5s cubic-bezier(.2,.8,.3,1) var(--at) forwards}
+.cognition-protocol[open] .scan-ring{animation:scan-spin 7s linear infinite}
+.cognition-protocol[open] .scan-eye text{animation:scan-show .2s linear calc(var(--at) + .3s) forwards}
+.cognition-protocol[open] .scan-progress{animation:scan-sweep-bar 2.2s linear .2s forwards,scan-bar-lock .3s ease 2.5s forwards}
+}
+@keyframes scan-reveal{to{clip-path:inset(0 0 0 0)}}
+@keyframes scan-sweep{0%{transform:translateX(0);opacity:1}94%{opacity:1}100%{transform:translateX(100%);opacity:0}}
+@keyframes scan-sweep-bar{to{transform:scaleX(1)}}
+@keyframes scan-bar-lock{to{background:#00f58a;box-shadow:0 0 6px #00f58a}}
+@keyframes scan-acquire{from{opacity:0;transform:scale(2.3) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes scan-lock{0%{stroke:#4f99ff}35%{stroke:#e8fff4}100%{stroke:#00f58a}}
+@keyframes scan-spin{to{transform:rotate(360deg)}}
+@keyframes scan-idle{0%{transform:translateY(-100%);opacity:0}12%,88%{opacity:1}100%{transform:translateY(100%);opacity:0}}
+@keyframes scan-dots{to{width:4ch}}
+@keyframes scan-show{to{opacity:1}}
+@keyframes scan-hide{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .scan-beam,.scan-frame::before{display:none}
+ .scan-layer.is-mapped{clip-path:none}.scan-reticle,.scan-eye text,.scan-done{opacity:1}.scan-busy{opacity:0}
+ .iris-scan svg,.scan-eye{stroke:#00f58a}.scan-progress{transform:none;background:#00f58a}
+}
+
+/* Reserve both caption lines while typing; keep the protocol anchored below. */
+.deck-sync .chip-caption{min-height:3.6em}
+.deck-sync .chip-caption [data-chip-line]{font:inherit;color:inherit}
+.deck-sync .chip-footer{min-height:1.6em;display:block}
+.deck-sync .sync-protocol{flex:0 0 auto;justify-content:flex-end;margin-top:14px;padding-top:10px}
+.deck-sync .sync-protocol .secret-protocol{margin-left:auto}
+
+/* Neon chart strokes: saturated bloom under a bright, sharp line. */
+.activity-chart .activity-line{stroke:#99ddff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:url(#chart-glow-blue)}
+.activity-chart .activity-line.warm{stroke:#d494ff;filter:url(#chart-glow-purple)}
+#activity-points circle{fill:#d6f4ff;filter:url(#chart-glow-blue)}
+#activity-points circle.warm{fill:#ecd4ff;filter:url(#chart-glow-purple)}
+/* Voyager pulsar map in the lower right corner of ORBITAL FLOW (src/pulsar-map.js);
+   the line above the caption stops before it. */
+.solar-card .pulsar-map{position:absolute;right:14px;bottom:12px;width:150px;height:116px;pointer-events:none}
+.solar-card .plutonian-note+.mc-note{border-top-color:transparent;background:linear-gradient(#13243a,#13243a) 0 0/calc(100% - 150px) 1px no-repeat}
+/* The Local Group under the T800 key (src/local-group.js). */
+.solar-card .local-group{position:absolute;top:50px;right:14px;width:156px;height:132px;pointer-events:none}
+@media(max-width:700px){.solar-card .local-group{top:48px;right:10px;width:124px;height:108px}.solar-card .pulsar-map{right:10px;width:128px;height:100px}.solar-card .plutonian-note+.mc-note{background-size:calc(100% - 130px) 1px}}
+/* INTELLIGENCE FIELD: channel legend below the field, like the TESSERACT angles.
+   The active channel (src/mission-control.js) glows green here and in the field. */
+.field-channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 6px;margin:2px 0 14px}
+.field-channels>div{display:grid;grid-template-columns:4px 1fr;align-items:center;gap:3px 5px;font-size:6.5px;letter-spacing:.04em;color:#7c94bb;transition:color .45s ease}
+.field-channels i{width:3px;height:3px;border-radius:50%;background:#6b9eff;box-shadow:0 0 6px #2d79ff;transition:background .45s ease,box-shadow .45s ease}
+.field-channels span{white-space:nowrap}
+.field-channels b{grid-column:2;font-size:9.5px;font-weight:400;letter-spacing:.04em;color:#8fb4e2;white-space:nowrap;transition:color .45s ease,text-shadow .45s ease}
+.field-channels .is-active{color:#00f58a}
+.field-channels .is-active i{background:#00f58a;box-shadow:0 0 7px #00f58a}
+.field-channels .is-active b{color:#00f58a;text-shadow:0 0 8px #00f58a99}
+.profile-card .field-node circle,.profile-card .field-node text{transition:fill .45s ease}
+.profile-card .field-web path{transition:stroke .45s ease}
+@media(max-width:700px){.field-channels>div{font-size:7.5px}.field-channels b{font-size:11px}}
+/* UNIMATRIX 01: the Borg cube below the message (src/borg-cube.js). */
+/* Fixed place below the text, so the cube does not move while the text types. */
+.unimatrix-protocol .borg-cube{position:absolute;left:8px;right:8px;top:124px;bottom:8px;width:calc(100% - 16px);height:auto;min-height:110px}

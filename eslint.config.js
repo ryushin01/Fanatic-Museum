@@ -14,6 +14,7 @@ export default tseslint.config(
       'playwright-report',
       'test-results',
       'public/media',
+      'public/admin-ref',
       'src/shared/api/schema.d.ts',
     ],
   },

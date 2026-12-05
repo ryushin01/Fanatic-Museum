@@ -1,0 +1,154 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: #daeaff;
+}
+
+.count {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  color: #8eabc9;
+}
+
+.panel {
+  position: relative;
+  padding: 20px 22px 24px;
+  border: 1px solid #354e7e;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #10397538, transparent 55%),
+    linear-gradient(145deg, #060c1a, #01050c);
+  box-shadow:
+    0 0 18px #0643b315,
+    inset 0 0 22px #07509d13;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #8eabc9;
+}
+
+.control {
+  min-height: 40px;
+  min-width: 180px;
+  padding: 8px 12px;
+  border: 1px solid #1b3c68;
+  border-radius: 7px;
+  background: #02060d;
+  color: #daeaff;
+  font: 13px/1.4 var(--terminal-font, ui-monospace, monospace);
+}
+
+.control:focus-visible {
+  outline: 2px solid #91d8ff;
+  outline-offset: 2px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table caption {
+  margin-bottom: 10px;
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  color: #8eabc9;
+}
+
+.table th,
+.table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #10213a;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: #8eabc9;
+}
+
+.table tbody tr:hover {
+  background: #0a1a33;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  color: #8cbfff;
+}
+
+.link {
+  color: #daeaff;
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  color: #fff;
+}
+
+.link:focus-visible {
+  outline: 2px solid #91d8ff;
+  outline-offset: 3px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid #3285c6;
+  border-radius: 999px;
+  font-size: 11px;
+  color: #a9dcff;
+}
+
+.badgeDraft {
+  border-color: #b8860b;
+  color: #ffd78a;
+}
+
+.badgeHidden {
+  border-color: #8a8fa0;
+  color: #c3c8d6;
+}
+
+.edited {
+  margin-left: 8px;
+  font-size: 11px;
+  color: #68ffb7;
+}
+
+.empty {
+  margin: 24px 0 0;
+  color: #b6cce5;
+}

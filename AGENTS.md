@@ -5,8 +5,9 @@
 ## 1. 프로젝트 개요
 
 - 한 사람의 서브컬처 대장정(애니메이션·게임·라이트 노벨·판타지 소설·만화·웹툰·피규어·프라모델)을 소장품처럼 번호를 붙여 전시하는 박물관 사이트입니다.
-- 화면 축: 웹 사이트 하나(공개 전시실).
+- 화면 축: 공개 전시실, 백오피스 데모(`/admin`, 아래 설명).
 - 운영: https://fanatic-museum-ryushin01.vercel.app/ · Storybook `/storybook/index.html` · 정적 API `/api/works.json`
+- **백오피스 데모**(`/admin`, `/admin/works`, `/admin/works/:slug`): 서버·계정 없이 브라우저 안에서만 돕니다. 인트로 로딩(erikte-travel.space HUD + 4goal.app 스크롤 다운 버튼) → "관리자로 둘러보기" 입장(`sessionStorage`) → 대시보드(aintronerd.com 레이아웃) / 전시 콘텐츠 목록·상세·편집(수정은 `localStorage`에만, 공개 사이트에는 반영 안 됨). 공개 사이트 동작은 건드리지 않습니다. 검색에 싣지 않습니다(`noindex`, 사이트맵 제외, `robots.txt`).
 - 작품 이미지는 저작권 때문에 저장소·배포본에 넣지 않고 관리자 컴퓨터(`~/Documents/Archive/Fanatic-Museum/`)에만 둡니다. 공개 사이트는 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
 - **이미지 다운로더**(`scripts/media/`): 출처·검색 태그는 `scripts/media/sources.json`에서 작품 slug별로 정합니다. `pnpm media:download`로 받고 `pnpm media:build`로 `public/media/`에 WebP 변환본을 만듭니다. macOS LaunchAgent로 등록해 자동으로 돌립니다.
   - `pnpm media:agent install [한도GB]`(기본 200) · `pause [시간]`(기본 6시간 뒤 또는 재부팅 때 자동 재개) · `resume` · `status` · `uninstall`(완전 해제, 다시 켜지지 않음). 스크립트는 `scripts/media/launch-agent.sh`입니다.
@@ -20,6 +21,7 @@
   - 빌드에서만 도는 코드는 `*.server.ts`로 두고 `index.server.ts`로 공개합니다(소장품 데이터 `works`가 클라이언트 번들에 실리지 않게).
 - 상태 관리: 소장품 찾기의 검색 조건·결과만 MobX(`mobx`, `mobx-react-lite`)로 다룹니다. `WorkFilterStore`(`pages/works/model`)는 `observable`·`computed`, 컴포넌트는 `observer`. 스토어는 화면마다 새로 만들고 모듈 전역에 두지 않습니다(서버·요청 사이 공유 금지). 다른 상태는 억지로 옮기지 않습니다.
 - 애니메이션: Motion(`motion/react`). 루트 `MotionProvider`(`src/app/motion`)가 `MotionConfig reducedMotion="user"`로 감싸고, 쓰는 부품은 `shared/motion`의 `MotionFeatures`(`LazyMotion strict` + `domMax`)로 감싸 `motion/react-m`의 `m.*`만 씁니다(`shared/ui`·`shared/lib`에 두면 모든 페이지 JS에 실림). 전시 띠 끌기(`useStripDrag`), 갤러리 크게 보기 `layoutId` 전환에 씁니다.
+- **백오피스 레퍼런스 자산**(`public/admin-ref/`): 세 레퍼런스(aintronerd.com 스타일·모듈·3D 모델, erikte-travel.space HUD SVG·글꼴, 4goal.app 버튼 이미지)를 허락받고 받아 둔 원본입니다. 번들 밖 정적 파일이라 ESLint·Prettier 대상이 아니고(`eslint.config.js`, `.prettierignore`), 바꿀 때는 문구·접근성 보정만 최소로 합니다. 대시보드는 `dashboard.html`을 불러와 그린 뒤 `src/concept.js`를 `<script type="module">`로 한 번만 불러 움직입니다. 스타일은 라우트 `links`로 백오피스 경로에서만 불러오고, `/admin`은 루트 레이아웃이 공개 사이트 머리글·푸터를 그리지 않습니다. 백오피스 안 이동은 문서를 새로 읽는 `<a href>`입니다(원본 모듈을 확실히 멈추기 위해).
 - 미리 그린 HTML과 다르게 그릴 값(주소의 검색 조건 등)은 하이드레이션이 끝난 뒤(`useHydrated()`)에 씁니다.
 
 ## 3. 설치·개발 명령

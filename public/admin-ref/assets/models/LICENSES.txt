@@ -1,0 +1,50 @@
+3D-GEHIRN – MAKE IT SI
+
+brain.glb AND DERIVED BRAIN MODEL DATA / PARTICLE GEOMETRY
+Source: Brain Project, itayinbarr
+https://github.com/itayinbarr/brainproject
+Original model: brain-atlas/models/brain.glb
+Copyright: Z-Anatomy contributors and BodyParts3D / The Database Center for
+Life Science (DBCLS).
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Full terms: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Modified: selected cortical gyri/sulci, cerebellar and brainstem structures;
+removed other meshes, materials/textures; decoded Draco compression;
+baked transforms, centered, scaled, rotated; sampled surface into particles.
+This adapted brain geometry and its derived particle data are distributed
+under CC BY-SA 4.0. Attribution and this license must remain with adaptations.
+No endorsement by the original creators is implied.
+
+Source downloads were retrieved 2026-11-17. Runtime uses only these locally
+hosted optimized models. No external model services are contacted by visitors.
+
+ENTERPRISE REFIT / enterprise-refit-mesh.bin
+Source: U.S.S. Enterprise NCC-1701 Refit by greenjinu04, original mesh Dennis Bailey (2005).
+https://sketchfab.com/3d-models/uss-enterprise-ncc-1701-refit-250c560639aa4dcd88ea9ab7c44ebdf5
+License shown on download page: Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Original GLB supplied by the site owner, 2026-11-20 (again 2026-11-24).
+Adaptation (2026-11-24): baked node transforms; discarded textures, UVs and
+materials; removed interior sets and surface decal layers (markings that lie
+on the hull); welded and reduced from 361,068 to 90,000 triangles by quadric
+edge collapse; centered and scaled. Rendered as a blue polygon model that
+breaks into its triangles. Format: own compact binary (quantised positions,
+indices). No endorsement by the model creators or Star Trek rights holders is implied.
+
+BATMAN LOGO / batman-logo-mesh.bin
+"Batman Logo" by Mormont
+https://skfb.ly/oKPtp
+https://sketchfab.com/3d-models/batman-logo-42928760cd844974a726e0ad55e8ad48
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Original GLB supplied by the site owner, 2026-11-20 (again 2026-11-24).
+Adaptation (2026-11-24): baked transforms, discarded the texture, UVs and
+material; kept the original front triangulation in full (15,810 triangles,
+10,277 vertices; the back face is identical and the side walls follow the
+outline, so both are rebuilt from it with the original thickness); centered
+and scaled. Rendered as glass polygons that fly in, assemble and burst.
+No endorsement by the creator is implied.
+
+Enterprise source short link supplied by owner: https://skfb.ly/o6nOy
+"U.S.S. Enterprise NCC-1701 Refit" by greenjinu04, CC BY 4.0.

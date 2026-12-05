@@ -1,0 +1,39 @@
+html,body{margin:0;background:#000;color:#5e6d88}main{position:relative}.cloud-stage{position:relative;width:100%;height:62svh;min-height:320px;overflow:hidden}canvas{display:block;width:100%;height:100%}.phase-label{position:absolute;bottom:14px;left:0;right:0;text-align:center;font:11px/1.5 monospace;letter-spacing:.24em;color:#415169;transition:opacity .5s;pointer-events:none}@media(max-width:540px){.cloud-stage{height:55svh}}
+
+
+.has-outro .cloud-stage{height:62svh;min-height:320px}@media(max-width:540px){.has-outro .cloud-stage{height:55svh}}
+
+/* Glacier / Arctic Blue — supplied reference palette, with ice-white text accents. */
+:root{--terminal-font:SFMono-Regular,Consolas,"Liberation Mono",monospace;--glacier:#114f99;--arctic:#4f99ff;--royal:#0049bb;--deep:#002c79;--midnight:#001a42}
+.portrait-outro{color:#b6cce5;font-size:16px;line-height:1.75;max-width:840px;font-family:var(--terminal-font)}
+.portrait-outro h1{font-size:clamp(26px,3.6vw,42px);line-height:1.25;margin-bottom:24px;font-family:var(--terminal-font)}
+.outro-line-0-0{color:#e2f0ff}
+.outro-line-0-1{color:#4f99ff}
+.outro-emphasis{color:inherit}
+.portrait-outro p:last-child{margin-top:28px;font-size:14px;line-height:1.7}
+.portrait-outro p:last-child{color:#8ba7c9}
+.portrait-outro .is-typing::after{color:#4f99ff}
+.site-footer a{color:#6994cb}.site-footer a:hover{color:#bddfff}
+@media(max-width:540px){.portrait-outro{font-size:14px}.portrait-outro p:last-child{font-size:12px}}
+
+.scene-caption{min-height:114px;max-width:780px;margin:0 auto;padding:12px 28px 24px;text-align:center}
+.scene-caption>span{display:block;font:10px/1.5 var(--terminal-font);letter-spacing:.18em;color:#4f99ff;margin-bottom:10px}
+.scene-caption>p{margin:0;color:#c6ddf5;font:400 clamp(15px,1.7vw,19px)/1.6 var(--terminal-font);text-wrap:balance}
+.scene-caption[data-section="finale"]{padding-bottom:30px}
+@media(max-width:650px){.has-outro .cloud-stage{height:76svh;min-height:620px}.scene-caption{min-height:130px;padding:10px 24px 24px}.scene-caption>p{font-size:16px}}
+
+.scene-caption .is-typing::after{content:'▌';color:#4f99ff;animation:terminal-cursor .8s steps(1,end) infinite}
+.caption-accessible{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.scene-caption .is-typing::after{animation:none}}
+
+.has-outro .cloud-stage.is-finale{height:calc(78svh + 150px);min-height:690px}
+@media(max-width:650px){.has-outro .cloud-stage.is-finale{height:calc(76svh + 150px);min-height:770px}}
+
+/* Bring the copy directly beneath the lowest agent labels. */
+.has-outro .cloud-stage.is-finale{margin-bottom:calc(-1 * var(--finale-gap,0px))}
+.scene-caption[data-section="finale"]{min-height:0;padding-top:4px;padding-bottom:20px}
+.portrait-outro h1{font-size:clamp(23px,2.6vw,31px);margin-bottom:16px}
+/* Glass brain layer behind the particle canvas (src/glass-brain.js). */
+.cloud-stage{isolation:isolate}.cloud-stage .glass-stage{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;filter:none}
+/* WebGL neurons of the deep-dive scenes, above the glass and behind the 2D stage. */
+.cloud-stage .neuron-stage{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;filter:none}
