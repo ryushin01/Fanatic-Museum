@@ -14,7 +14,15 @@ const ci = Boolean(process.env.CI);
 
 /** 단계 이름 → 차례로 돌릴 pnpm 스크립트 */
 const STEPS = {
-  static: ['format:check', 'lint', 'lint:fsd', 'api:check', 'typecheck', 'test:coverage'],
+  static: [
+    'format:check',
+    'lint',
+    'lint:css',
+    'lint:fsd',
+    'api:check',
+    'typecheck',
+    'test:coverage',
+  ],
   build: ['build:all', 'size'],
   storybook: ['test:storybook'],
   e2e: ['test:e2e'],

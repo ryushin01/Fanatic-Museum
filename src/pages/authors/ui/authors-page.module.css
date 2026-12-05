@@ -3,7 +3,7 @@
   border-top: 1px solid var(--color-line);
 }
 
-@media (min-width: 900px) {
+@media (width >= 900px) {
   .list {
     grid-template-columns: repeat(2, 1fr);
     column-gap: var(--gutter);

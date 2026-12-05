@@ -6,6 +6,7 @@
   margin-top: clamp(120px, 16vw, 240px);
   background: var(--color-invert-bg);
   color: var(--color-invert-text);
+
   --color-text: var(--color-invert-text);
   --color-bg: var(--color-invert-bg);
   --color-muted: var(--color-invert-muted);
@@ -53,7 +54,7 @@
   color: var(--color-muted);
 }
 
-@media (min-width: 1024px) {
+@media (width >= 1024px) {
   .top {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     align-items: end;
@@ -118,7 +119,7 @@
 
 .badge .badgeBar {
   grid-column: 1 / -1;
-  padding: 4px 4px;
+  padding: 4px;
   background: var(--color-invert-text);
   color: var(--color-invert-bg);
   text-align: right;

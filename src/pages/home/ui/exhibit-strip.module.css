@@ -100,7 +100,7 @@
   scroll-snap-align: start;
 }
 
-@media (min-width: 768px) {
+@media (width >= 768px) {
   .track {
     grid-auto-columns: calc((100% - var(--gutter) * 3) / 2);
   }
@@ -130,7 +130,7 @@
   bottom: 8px;
   width: 12px;
   height: 12px;
-  background: #ffffff;
+  background: #fff;
 }
 
 .meta {

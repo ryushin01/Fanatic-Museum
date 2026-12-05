@@ -3,7 +3,7 @@
  * 클래식체는 수정할 수 없는 글꼴이라 원본 파일(src/app/fonts/museum-classic, 해시 이름으로 내보냄)을 그대로 쓰고,
  * 굵기마다 약 0.7MB라 다 받을 때까지 FontLoader가 로딩 화면을 보여 줍니다(맨 아래 .font-loader).
  */
-@import '@fontsource-variable/archivo/wdth.css';
+@import url('@fontsource-variable/archivo/wdth.css');
 
 /*
  * 디자인 토큰(2.0): 레퍼런스(riotters.com)에서 읽은 계산값 그대로의 흰 바탕·거의 검은 글자(#0a0b16)·청록 강조(#12dcd4).
@@ -16,8 +16,7 @@
     'Archivo Variable', 'Museum Classic', system-ui, -apple-system, 'Apple SD Gothic Neo',
     sans-serif;
   --font-display: var(--font-sans);
-
-  --color-bg: #ffffff;
+  --color-bg: #fff;
   --color-surface: #f8f8f8;
   --color-surface-strong: #ececee;
   --color-text: #0a0b16;
@@ -28,17 +27,15 @@
   --color-accent-text: var(--color-bg);
   --color-brand: #12dcd4;
   --color-brand-text: #0a0b16;
-  --color-invert-bg: #000000;
-  --color-invert-text: #ffffff;
-  --color-invert-muted: #ffffff;
+  --color-invert-bg: #000;
+  --color-invert-text: #fff;
+  --color-invert-muted: #fff;
   --color-focus: #0b57d0;
   --color-overlay: rgb(10 10 10 / 92%);
-
   --gutter: 8px;
   --max-width: none;
   --header-height: 48px;
   --radius: 0;
-
   --text-micro: 0.6875rem;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -48,44 +45,43 @@
   --text-2xl: clamp(2rem, 1.4rem + 2vw, 3rem);
   --text-big: clamp(2.75rem, 1.8rem + 3vw, 4rem);
   --text-display: clamp(2.25rem, 1.5rem + 2.4vw, 3rem);
-
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --sweep-ms: 420ms;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #000000;
+    --color-bg: #000;
     --color-surface: #111218;
     --color-surface-strong: #1d1e26;
-    --color-text: #ffffff;
-    --color-muted: #ffffff;
+    --color-text: #fff;
+    --color-muted: #fff;
     --color-line: #2c2d36;
-    --color-rule: #ffffff;
+    --color-rule: #fff;
     --color-invert-bg: #0f1017;
     --color-focus: #8ab4f8;
   }
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #000000;
+  --color-bg: #000;
   --color-surface: #111218;
   --color-surface-strong: #1d1e26;
-  --color-text: #ffffff;
-  --color-muted: #ffffff;
+  --color-text: #fff;
+  --color-muted: #fff;
   --color-line: #2c2d36;
-  --color-rule: #ffffff;
+  --color-rule: #fff;
   --color-invert-bg: #0f1017;
   --color-focus: #8ab4f8;
 }
 
-@media (max-width: 719px) {
+@media (width <= 719px) {
   :root {
     --header-height: 96px;
   }
 }
 
-@media (min-width: 1024px) {
+@media (width >= 1024px) {
   :root {
     --gutter: 8px;
   }
@@ -98,7 +94,6 @@
 }
 
 html {
-  -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-height) + 16px);
   background: var(--color-bg);
@@ -232,6 +227,7 @@ button {
 .arrow-button {
   --button-bg: var(--color-surface);
   --button-fg: var(--color-text);
+
   position: relative;
   display: flex;
   align-items: stretch;
@@ -287,7 +283,7 @@ button {
   justify-content: center;
   width: 32px;
   flex: none;
-  border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-left: 1px solid color-mix(in srgb, currentcolor 14%, transparent);
 }
 
 .arrow-button__icon svg {
@@ -306,6 +302,7 @@ button {
     translate: -6px 0;
     opacity: 0;
   }
+
   to {
     translate: 0 0;
     opacity: 1;
@@ -343,6 +340,7 @@ button {
 .font-loader {
   display: none;
 }
+
 [data-fonts] .font-loader {
   position: fixed;
   inset: 0;
@@ -354,12 +352,15 @@ button {
   background: var(--color-bg);
   color: var(--color-text);
 }
+
 [data-fonts='ready'] .font-loader {
   display: none;
 }
+
 [data-fonts='loading'] body > :not(.font-loader) {
   visibility: hidden;
 }
+
 .font-loader__frame {
   position: relative;
   width: min(220px, 60vw);
@@ -370,12 +371,14 @@ button {
   outline-offset: 10px;
   background: var(--color-surface);
 }
+
 .font-loader__light {
   position: absolute;
   inset: -20% -60%;
   background: radial-gradient(closest-side, rgb(255 236 190 / 70%), transparent);
   animation: font-loader-light 2.2s var(--ease-out) infinite;
 }
+
 .font-loader__label {
   display: grid;
   gap: 6px;
@@ -383,6 +386,7 @@ button {
   font-size: var(--text-sm);
   text-align: center;
 }
+
 .font-loader__eyebrow {
   font-size: var(--text-xs);
   font-weight: 700;
@@ -390,14 +394,17 @@ button {
   text-transform: uppercase;
   color: var(--color-accent);
 }
+
 @keyframes font-loader-light {
   from {
     translate: -60% 0;
   }
+
   to {
     translate: 60% 0;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .font-loader__light {
     animation: none;

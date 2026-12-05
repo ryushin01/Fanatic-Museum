@@ -16,7 +16,7 @@
   transition: background-color 240ms var(--ease-out);
 }
 
-@media (min-width: 900px) {
+@media (width >= 900px) {
   .row {
     grid-template-columns: 4rem minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.6fr) 80px;
     align-items: start;
@@ -106,7 +106,7 @@
   display: none;
 }
 
-@media (min-width: 900px) {
+@media (width >= 900px) {
   .tags,
   .summary {
     grid-column: auto;
