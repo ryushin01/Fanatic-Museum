@@ -15,6 +15,7 @@ const screens = [
   { name: 'authors', path: '/authors' },
   { name: 'timeline', path: '/timeline' },
   { name: 'about', path: '/about' },
+  { name: 'intro', path: '/intro' },
   { name: 'not-found', path: '/nope' },
 ];
 
