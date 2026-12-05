@@ -1,0 +1,73 @@
+/* Viewport-bound windows: the parent card's size never changes on opening. */
+.os-protocol[open]>.egg-content{animation:none;transform-origin:top left;overscroll-behavior:contain}
+.os-protocol>.egg-content:focus{outline:none}
+.os-protocol.enterprise-protocol[open] #enterprise-window{
+ position:fixed;inset:max(16px,calc((100dvh - 460px)/2)) auto auto max(16px,calc(50vw - 280px));
+ width:min(560px,calc(100vw - 32px));height:min(460px,calc(100dvh - 32px));min-height:min(460px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);
+ padding:14px 22px 22px;z-index:100;overflow:auto;
+ border:1px solid #2766a4;border-radius:8px;background:#020813fa;
+ box-shadow:0 0 0 100vmax #000b,0 0 28px #168cff55;font:12px/1.7 var(--terminal-font);text-align:left;
+}
+.os-protocol.enterprise-protocol #enterprise-window>.egg-kicker{
+ display:block;min-height:36px;margin:0 -22px 18px;padding:3px 65px 12px 22px;
+ border-bottom:1px solid #234567;color:#83abd6;font-size:9px;letter-spacing:.1em;
+}
+.os-protocol.enterprise-protocol #enterprise-window>h3{font-size:14px;line-height:1.5;min-height:24px;margin:0 0 14px}
+.os-protocol.enterprise-protocol #enterprise-window>.destruct-sequences{min-height:93px;margin:0 0 12px;line-height:2.55;font-size:12px}
+.os-protocol.enterprise-protocol #enterprise-destruct{margin-top:14px;gap:10px;grid-template-columns:minmax(0,1fr) auto}
+.os-protocol.enterprise-protocol #enterprise-destruct label{font-size:11px}
+.os-protocol.enterprise-protocol #final-code{width:100%;min-width:0;min-height:44px;padding:10px 12px;font:16px var(--terminal-font)}
+.os-protocol.enterprise-protocol #enterprise-destruct button{min-height:44px;padding:10px 14px;font-size:10px}
+.os-protocol.enterprise-protocol #destruct-status{min-height:30px;font-size:10px;line-height:1.5}
+.protocol-close{position:absolute;right:12px;top:10px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #234567;border-radius:4px;background:#06101b;color:#a9dbff;font:22px var(--terminal-font);cursor:pointer}
+.protocol-close:hover{border-color:#4f99ff;background:#0b1f35}
+.protocol-close:focus-visible{outline:2px solid #a9dbff;outline-offset:2px}
+/* Small in-card windows (AINTJ, cognitive signature, UNIMATRIX 01): compact close key, the first line keeps clear of it. */
+.protocol-close.is-compact{right:6px;top:6px;width:24px;height:24px;font-size:16px;line-height:1;z-index:1}
+.secret-protocol:not(.os-protocol) .egg-content>.egg-kicker,.cognition-protocol .iris-scan figcaption{padding-right:28px}
+.cognition-protocol .iris-scan figcaption{min-height:20px;align-items:center}
+@media(max-width:600px){
+ .os-protocol.enterprise-protocol[open] #enterprise-window{padding-right:18px;padding-left:18px}
+ .os-protocol.enterprise-protocol #enterprise-window>.egg-kicker{margin-right:-18px;margin-left:-18px;padding-left:18px;font-size:8px;letter-spacing:.05em}
+ .os-protocol.enterprise-protocol #enterprise-window>h3{font-size:12px}
+}
+@media(max-height:520px){
+ .os-protocol.enterprise-protocol[open] #enterprise-window{inset:12px auto auto max(16px,calc(50vw - 280px));height:calc(100dvh - 24px);min-height:0;max-height:calc(100dvh - 24px)}
+}
+
+/* Project archive: stable link labels remain usable while the heading types. */
+.trace-footer{display:flex;align-items:flex-end;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #183153}
+.trace-footer .trace-motto{flex:1;min-width:0;margin:0;padding:0;border:0;font-size:8px}
+/* The motto wraps only between its sentences. */
+.trace-motto span{white-space:nowrap}
+.trace-footer .secret-protocol{flex:none;margin:0}
+.trace-footer summary{font-size:8px;padding:5px 7px}
+.os-protocol.deployed-protocol[open] #deployment-window{
+ position:fixed;inset:max(16px,calc((100dvh - 650px)/2)) auto auto max(16px,calc(50vw - 340px));
+ width:min(680px,calc(100vw - 32px));height:min(650px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);
+ padding:18px 24px;z-index:100;overflow:auto;border:1px solid #2766a4;border-radius:10px;background:#020813fc;
+ box-shadow:0 0 0 100vmax #000c,0 0 30px #168cff55;font:12px/1.6 var(--terminal-font);text-align:left;
+}
+#deployment-window>.egg-kicker{min-height:36px;padding-right:36px;font-size:9px;letter-spacing:.07em;border-bottom:1px solid #234567}
+#deployment-window>h3{font:14px/1.5 var(--terminal-font);color:#bde4ff;min-height:42px;margin:14px 0 8px}
+.deployment-projects{display:grid;gap:8px}
+#deployment-window .deployment-project{display:flex;align-items:center;gap:14px;min-height:77px;padding:10px 12px;border:1px solid #183958;border-radius:6px;background:#071527;color:#b4d7f9;text-decoration:none;transition:border-color .2s,background .2s,box-shadow .2s}
+#deployment-window .deployment-project:hover,#deployment-window .deployment-project:focus-visible{background:#0b2036;border-color:#ff7600;box-shadow:0 0 12px #ff760025;outline:2px solid transparent;outline-offset:2px}
+.deployment-index{color:#ff8d2b;font-size:10px}
+.deployment-copy{min-width:0;flex:1;display:grid;gap:3px}
+.deployment-copy strong{font-size:12px;font-weight:500;color:#c5e6ff}
+.deployment-copy>span{font-size:10px;color:#91b2d5;line-height:1.45}
+.deployment-copy small{font-size:9px;color:#5ea7ed;overflow-wrap:anywhere}
+.deployment-open{color:#ff8d2b;font-size:17px}
+#deployment-window .deployment-stack{font-size:9px;letter-spacing:.07em;color:#ff9b43;margin:16px 0 0}
+.deployment-stack span{display:block;color:#6986a6;font-size:8px;letter-spacing:0;margin-top:5px}
+@media(max-width:600px){
+ .os-protocol.deployed-protocol[open] #deployment-window{padding:16px}
+ #deployment-window>h3{font-size:12px;min-height:38px}
+ #deployment-window .deployment-project{gap:9px;min-height:82px;padding:9px}
+ .deployment-copy strong{font-size:11px}.deployment-copy>span{font-size:9px}
+}
+/* Below the archive list: the project page and VigiGym in the App Store. */
+#deployment-window .deployment-more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:12px 0 0;font-size:10px}
+#deployment-window .deployment-more a{color:#5ea7ed;text-decoration:none}
+#deployment-window .deployment-more a:hover,#deployment-window .deployment-more a:focus-visible{color:#ff9b43;text-decoration:underline}

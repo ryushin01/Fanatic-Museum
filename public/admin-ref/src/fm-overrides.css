@@ -1,0 +1,117 @@
+/* Fanatic Museum 백오피스: 원본(aintronerd.com) 스타일 위에 덧씌우는 최소 보정 */
+
+/* 공개 사이트 전역 스타일(global.css)이 원본 화면에 새지 않게 합니다. */
+html,
+html body {
+  margin: 0;
+  background: #000;
+}
+
+html body {
+  font-size: 16px;
+  line-height: normal;
+  letter-spacing: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/*
+ * 원본 화면(.fm-ref)은 브라우저 기본 스타일을 전제로 만들어졌습니다. 공개 사이트 전역 리셋이 바꾼 값을 되돌립니다.
+ * :where()로 감싸 우선순위를 전역 리셋과 같게 두므로, 원본 스타일을 이기지 않고 리셋만 이깁니다.
+ */
+html :where(.fm-ref) h1 {
+  margin: 0.67em 0;
+}
+
+html :where(.fm-ref) h2 {
+  margin: 0.83em 0;
+}
+
+html :where(.fm-ref) h3 {
+  margin: 1em 0;
+}
+
+html :where(.fm-ref) h4 {
+  margin: 1.33em 0;
+}
+
+html :where(.fm-ref) p,
+html :where(.fm-ref) dl {
+  margin: 1em 0;
+}
+
+html :where(.fm-ref) dd {
+  margin: 0 0 0 40px;
+}
+
+html :where(.fm-ref) figure {
+  margin: 1em 40px;
+}
+
+html :where(.fm-ref) ul,
+html :where(.fm-ref) ol {
+  margin: 1em 0;
+  padding-left: 40px;
+  list-style: revert;
+}
+
+html :where(.fm-ref) a {
+  color: LinkText;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+}
+
+html :where(.fm-ref) button {
+  font: revert;
+  color: revert;
+}
+
+/* 데모 안내 문구(푸터) */
+.site-footer .admin-demo-notice {
+  margin: 10px 0 14px;
+  font-size: 12px;
+  color: #8eabc9;
+}
+
+.site-footer button[data-admin-action] {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: #6994cb;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.site-footer button[data-admin-action]:hover {
+  color: #bddfff;
+}
+
+.site-footer a:focus-visible,
+.site-footer button[data-admin-action]:focus-visible {
+  outline: 2px solid #91d8ff;
+  outline-offset: 4px;
+}
+
+/* 본문 바로가기 링크(공개 사이트와 같은 클래스) */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  padding: 12px 16px;
+  background: #062342;
+  color: #a9dcff;
+  border: 1px solid #3285c6;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+#main:focus {
+  outline: none;
+}

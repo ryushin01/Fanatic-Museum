@@ -8,3 +8,5 @@ coverage
 playwright-report
 test-results
 .lighthouseci
+public/admin-ref
+src/**/markup

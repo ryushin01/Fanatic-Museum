@@ -1,0 +1,24 @@
+.portrait-intro{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#000;opacity:1;transition:opacity .35s ease-out;pointer-events:none}
+.portrait-intro.is-leaving{opacity:0}
+.portrait-intro-terminal{position:relative;display:flex;align-items:baseline;justify-content:center;color:#a8bbd2;font:400 clamp(24px,4.5vw,54px)/1.3 SFMono-Regular,Consolas,"Liberation Mono",monospace;letter-spacing:.13em;text-shadow:0 0 8px #5e6d8860,0 0 25px #41516940}
+.portrait-intro-letters{white-space:pre}
+.portrait-intro-cursor{margin-left:.12em;color:#5e6d88;font-size:.8em;animation:terminal-cursor .8s steps(1,end) infinite}
+.portrait-intro-terminal::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0002 2px 3px)}
+@keyframes terminal-cursor{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.portrait-intro{transition:none}.portrait-intro-cursor{animation:none}.portrait-intro-terminal::after{display:none}}
+
+/* Cursor follows the GPU title's projected character positions. */
+.particle-terminal-cursor{position:absolute;z-index:4;display:block;background:#5e6d88;box-shadow:0 0 9px #5e6d8840;pointer-events:none}
+.particle-terminal-cursor[hidden]{display:none}
+
+.terminal-sound-button{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;padding:10px 18px;border:1px solid #415169;border-radius:4px;background:#101720;color:#a8bbd2;font:14px monospace;cursor:pointer}
+.terminal-sound-button:hover{background:#1c2839}
+.terminal-sound-button[hidden]{display:none}
+.has-outro.cloud-experiment{height:auto;min-height:100svh;overflow:visible;background:#000}
+.has-outro .cloud-stage{height:62svh;min-height:320px;position:relative}
+.portrait-outro{box-sizing:border-box;max-width:800px;min-height:310px;margin:0 auto;padding:0 28px 40px;text-align:center;color:#5e6d88;font:15px/1.6 SFMono-Regular,Consolas,monospace}
+.portrait-outro h1{white-space:pre-line;font:400 clamp(23px,3.3vw,34px)/1.25 SFMono-Regular,Consolas,monospace;margin:0 0 20px;min-height:2.5em;color:inherit}
+.portrait-outro p{white-space:pre-line;margin:0 0 20px}
+.portrait-outro .is-typing::after{content:'▌';color:#5e6d88;animation:terminal-cursor .8s steps(1,end) infinite}
+.has-outro .terminal-sound-button{top:12px;bottom:auto;font-size:12px}
+@media(max-width:540px){.portrait-outro{padding:0 20px 28px;font-size:13px}.has-outro .cloud-stage{height:55svh}}
