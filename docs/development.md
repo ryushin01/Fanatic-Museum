@@ -4,13 +4,13 @@
 
 React Router 8 프레임워크 모드의 `appDirectory`를 FSD의 `app` 계층(`src/app`)으로 둡니다.
 
-| 계층           | 내용                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/app`      | 루트 레이아웃(`root.tsx`), 라우트 설정(`routes.ts`), 라우트 모듈(`routes/`), 전역 스타일, 모니터링, `entry.client.tsx`                           |
-| `src/pages`    | 홈, 소장품, 작품 상세, 카테고리, 소개, 404. 한 페이지에서만 쓰는 부품(갤러리, 크게 보기, 검색 필터, 전시 띠)은 그 페이지 슬라이스에 둡니다       |
-| `src/widgets`  | 헤더, 푸터, 번호가 붙은 소장품 목록                                                                                                              |
-| `src/entities` | 소장품(`work`), 카테고리(`category`), 작가(`author`) 데이터와 표지. 소장품 데이터(`works`)는 빌드할 때만 쓰므로 `index.server.ts`로만 내보냅니다 |
-| `src/shared`   | OpenAPI 타입(`api`), 설정, 유틸리티, 공용 UI                                                                                                     |
+| 계층           | 내용                                                                                                                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app`      | 루트 레이아웃(`root.tsx`), 라우트 설정(`routes.ts`), 라우트 모듈(`routes/`), 전역 스타일, 모니터링, `entry.client.tsx`                                                                   |
+| `src/pages`    | 홈, 소장품, 작품 상세, 카테고리, 소개, 404, 백오피스(`admin`·`admin-works`·`admin-work`). 한 페이지에서만 쓰는 부품(갤러리, 크게 보기, 검색 필터, 전시 띠)은 그 페이지 슬라이스에 둡니다 |
+| `src/widgets`  | 헤더, 푸터, 번호가 붙은 소장품 목록, 백오피스 틀(`admin-shell`)                                                                                                                          |
+| `src/entities` | 소장품(`work`), 카테고리(`category`), 작가(`author`) 데이터와 표지. 소장품 데이터(`works`)는 빌드할 때만 쓰므로 `index.server.ts`로만 내보냅니다                                         |
+| `src/shared`   | OpenAPI 타입(`api`), 설정, 유틸리티, 공용 UI                                                                                                                                             |
 
 - 라우트 모듈(`src/app/routes/*.tsx`)은 페이지 슬라이스를 다시 내보내기만 합니다. 로더는 페이지의 `index.server.ts`에서 내보냅니다.
 - 서버(빌드)에서만 도는 코드는 `*.server.ts`로 두고 `index.server.ts`로 공개합니다. 클라이언트 번들에 들어가지 않습니다.
@@ -122,21 +122,23 @@ pnpm build && pnpm preview
 
 ## 테스트와 품질
 
-| 명령                                                    | 내용                                                                                                |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `pnpm test`                                             | Vitest 단위·컴포넌트 테스트, 모든 스토리 렌더 검사                                                  |
-| `pnpm test:storybook`                                   | 모든 스토리를 실제 브라우저(Chromium)에서 그리고 play 함수와 접근성 검사(addon-a11y)                |
-| `pnpm test:e2e`                                         | 프로덕션 빌드에서 axe 접근성, 320~1440px 가로 넘침, 글자 200%, 키보드·검색·이동, 정적 API, 오프라인 |
-| `pnpm size`                                             | 번들 크기 예산(size-limit)                                                                          |
-| `pnpm lhci`                                             | Lighthouse CI 예산(성능 0.9, 접근성 1.0, LCP 2.5초 등)                                              |
-| `pnpm format:check` / `lint` / `lint:fsd` / `typecheck` | Prettier / ESLint / Steiger / 타입 검사                                                             |
-| `pnpm test:coverage`                                    | 단위 테스트 + 커버리지 기준(로직 계층 80%, 전체 기준선)                                             |
-| `pnpm test:visual:docker`                               | 시각 회귀(Playwright 공식 Linux 이미지에서 화면·스토리 비교)                                        |
-| `pnpm check`                                            | CI와 같은 검사 전부(`pnpm check static build`처럼 단계를 고를 수 있음)                              |
+| 명령                                                                 | 내용                                                                                                |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `pnpm test`                                                          | Vitest 단위·컴포넌트 테스트, 모든 스토리 렌더 검사                                                  |
+| `pnpm test:storybook`                                                | 모든 스토리를 실제 브라우저(Chromium)에서 그리고 play 함수와 접근성 검사(addon-a11y)                |
+| `pnpm test:e2e`                                                      | 프로덕션 빌드에서 axe 접근성, 320~1440px 가로 넘침, 글자 200%, 키보드·검색·이동, 정적 API, 오프라인 |
+| `pnpm size`                                                          | 번들 크기 예산(size-limit)                                                                          |
+| `pnpm lhci`                                                          | Lighthouse CI 예산(성능 0.9, 접근성 1.0, LCP 2.5초 등)                                              |
+| `pnpm format:check` / `lint` / `lint:css` / `lint:fsd` / `typecheck` | Prettier / ESLint / Stylelint / Steiger / 타입 검사                                                 |
+| `pnpm test:coverage`                                                 | 단위 테스트 + 커버리지 기준(로직 계층 80%, 전체 기준선)                                             |
+| `pnpm test:visual:docker`                                            | 시각 회귀(Playwright 공식 Linux 이미지에서 화면·스토리 비교)                                        |
+| `pnpm check`                                                         | CI와 같은 검사 전부(`pnpm check static build`처럼 단계를 고를 수 있음)                              |
 
 오프라인 검사(`e2e/offline.spec.ts`, `pnpm test:offline`)는 localhost 밖으로 나가는 요청을 모두 막고(`route.abort`) 사전 렌더링한 모든 화면(홈·소장품·카테고리 전시관·작품 상세 30점·작가·연표·소개)과 없는 주소(404)가 h1과 본문을 보여 주는지, 글꼴 로딩 화면이 걷히는지, 막히거나 실패한 요청·런타임 오류가 하나도 없는지, axe 위반이 없는지 봅니다. 주요 상태(홈 전시 띠 넘기기, 초성 검색·분류·정렬·결과 없음·새로 고침, 작품 상세의 자리 표시 그래픽과 이전·다음, 어두운 테마, 404에서 돌아가기)와 갤러리 크게 보기·이미지 파일을 받지 못한 경우(같은 사이트의 Storybook 스토리, 코드로 만든 예시 이미지)도 봅니다. `.env`와 로컬 보관함 이미지 없이 빌드한 결과로 돌므로 비밀값 없는 실행도 함께 확인합니다. `E2E_BASE_URL`을 주면(`pnpm test:offline:prod`) 그 주소만 열고 나머지 바깥 요청(Sentry 등)을 막은 채 같은 검사를 돌립니다. 바깥에서 무언가를 불러오는 코드(CDN 글꼴·스크립트, 외부 이미지, 분석 도구)를 더하면 이 검사가 실패합니다. 꼭 필요하면 요청이 실패해도 화면이 그대로 보이게 만들고 검사에서 그 주소만 허용합니다. 모든 화면의 axe 검사는 이 파일이 맡습니다(예전 `e2e/a11y.spec.ts`를 합침). 다른 서버와 포트가 겹치면 `E2E_PORT=4300 pnpm test:e2e`처럼 바꿉니다.
 
 백오피스 데모(`/admin`)는 `e2e/admin.spec.ts`가 같은 방식(바깥 요청 차단, 실패 요청·런타임 오류·axe 위반 0)으로 인트로(스크롤 다운 버튼이 화면 정중앙인지, Esc, 움직임 줄이기), 데모 입장, 대시보드, 전시 콘텐츠 목록·상세·편집·저장 유지·키보드를 검사합니다. 원본 자산은 `public/admin-ref/`에 받아 두고 쓰므로 바깥 네트워크가 필요 없습니다.
+
+커밋할 때는 Husky(`.husky/pre-commit`)가 lint-staged(`.lintstagedrc.json`)를 돌려 바뀐 파일에만 ESLint(--fix)·Stylelint(--fix)·Prettier를 적용합니다. `pnpm install`의 `prepare` 스크립트가 설치하고(`husky || true`라 CI·Git이 없는 환경에서도 실패하지 않음), `--no-verify`로 건너뛰지 않습니다. Stylelint는 `stylelint-config-standard`를 쓰되 CSS 모듈의 camelCase 클래스 이름과 맞지 않는 `selector-class-pattern` 등 이름 규칙은 끄고, CSS 모듈의 `:global`은 허용합니다.
 
 CI(GitHub Actions)는 `pnpm check <단계>`를 작업별로 나눠 함께 돌립니다: `static`(형식·린트·타입·커버리지)·`build`(빌드·번들 예산)·`storybook`은 바로 시작하고, `e2e`(2개로 샤딩)·`visual`(Playwright 공식 이미지 컨테이너)·`lighthouse`는 `build`가 올린 `build/client`를 받아 다시 씁니다. pnpm 저장소·Vite·Storybook·Playwright 브라우저는 캐시하고(토큰이 필요한 원격 캐시는 쓰지 않음), 같은 브랜치에 새로 푸시하면 이전 실행을 취소하며(`concurrency`), 문서만 바꾸면 돌지 않습니다(`paths-ignore`). 커버리지 표는 실행 요약에 쓰고, 실패할 때만 리포트·차이 이미지를 7일 보관으로 올립니다.
 
