@@ -9,6 +9,8 @@ export default [
   route('authors/:slug', 'routes/author.tsx'),
   route('timeline', 'routes/timeline.tsx'),
   route('about', 'routes/about.tsx'),
+  // 인트로(첫 진입 연출). 건너뛰면 /로 가고, 검색에 싣지 않습니다.
+  route('intro', 'routes/intro.tsx'),
   // 백오피스 데모(공개 전시실과 별개 화면, 검색에 싣지 않음)
   route('admin', 'routes/admin.tsx'),
   route('admin/works', 'routes/admin-works.tsx'),

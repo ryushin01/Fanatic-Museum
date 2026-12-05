@@ -54,6 +54,9 @@ export function SiteFooter({ workCount }: SiteFooterProps) {
                 <Link to="/about">박물관 소개</Link>
               </li>
               <li>
+                <Link to="/intro">인트로 다시 보기</Link>
+              </li>
+              <li>
                 <a href={site.repository}>GitHub 저장소</a>
               </li>
             </ul>

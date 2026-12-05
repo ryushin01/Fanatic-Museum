@@ -58,8 +58,8 @@ const THEME_COLOR = { light: '#ffffff', dark: '#000000' } as const;
 export function Layout({ children }: { children: React.ReactNode }) {
   const [theme] = useTheme();
   const root = useRouteLoaderData<typeof loader>('root');
-  // 백오피스(/admin)는 공개 사이트의 머리글·푸터·글꼴 로딩 화면 없이 자기 화면을 그립니다.
-  const admin = /^\/admin(\/|$)/.test(useLocation().pathname);
+  // 백오피스(/admin)와 인트로(/intro)는 공개 사이트의 머리글·푸터·글꼴 로딩 화면 없이 자기 화면을 그립니다.
+  const admin = /^\/(admin|intro)(\/|$)/.test(useLocation().pathname);
   return (
     // 저장된 테마는 그리기 전에 인라인 스크립트가 data-theme으로 적용하므로 html 속성 차이는 허용합니다.
     // 하이드레이션 뒤에는 React도 같은 값을 그려, 오류 등으로 문서를 다시 그려도 테마가 풀리지 않습니다.

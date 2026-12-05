@@ -5,7 +5,8 @@
 ## 1. 프로젝트 개요
 
 - 한 사람의 서브컬처 대장정(애니메이션·게임·라이트 노벨·판타지 소설·만화·웹툰·피규어·프라모델)을 소장품처럼 번호를 붙여 전시하는 박물관 사이트입니다.
-- 화면 축: 공개 전시실, 백오피스 데모(`/admin`, 아래 설명).
+- 화면 축: 공개 전시실, 인트로(`/intro`), 백오피스 데모(`/admin`, 아래 설명).
+- **인트로**(`/intro`): tradmontero.com 타이틀 화면의 연출 순서를 CSS만으로 옮긴 어두운 첫 화면입니다(`pages/intro`). 건너뛰기 링크·Esc·ArrowDown·휠·"Press ▼ to continue"로 `/`에 들어가고, 푸터 "인트로 다시 보기"로 다시 엽니다. 루트 레이아웃이 머리글·푸터를 그리지 않고, 검색에 싣지 않으며(`noindex`, 사이트맵 제외, `robots.txt`), 움직임 줄이기에서는 완성된 모습으로 보여 줍니다. 글꼴은 `intro-page.module.css`의 `--font-intro*` 변수 네 줄에 모았고(Google Fonts OFL, `public/intro-ref/fonts/`), 그림은 직접 그린 SVG(`intro-art.tsx`)입니다.
 - 운영: https://fanatic-museum-ryushin01.vercel.app/ · Storybook `/storybook/index.html` · 정적 API `/api/works.json`
 - **백오피스 데모**(`/admin`, `/admin/works`, `/admin/works/:slug`): 서버·계정 없이 브라우저 안에서만 돕니다. 인트로 로딩(erikte-travel.space HUD + 4goal.app 스크롤 다운 버튼) → "관리자로 둘러보기" 입장(`sessionStorage`) → 대시보드(aintronerd.com 레이아웃) / 전시 콘텐츠 목록·상세·편집(수정은 `localStorage`에만, 공개 사이트에는 반영 안 됨). 공개 사이트 동작은 건드리지 않습니다. 검색에 싣지 않습니다(`noindex`, 사이트맵 제외, `robots.txt`).
 - 작품 이미지는 저작권 때문에 저장소·배포본에 넣지 않고 관리자 컴퓨터(`~/Documents/Archive/Fanatic-Museum/`)에만 둡니다. 공개 사이트는 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
