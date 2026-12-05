@@ -80,6 +80,8 @@ test.describe('인트로와 데모 입장', () => {
     page,
   }) => {
     await page.goto('/admin');
+    // 하이드레이션이 끝나 Esc 처리기가 붙기 전에 누르면 무시되므로, 버튼이 초점을 받은 뒤에 누릅니다.
+    await expect(page.getByRole('button', { name: '인트로 건너뛰고 아래로 스크롤' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toBeHidden();
     await page.reload();

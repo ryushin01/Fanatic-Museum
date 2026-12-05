@@ -12,7 +12,12 @@ export async function expectNoAxeViolations(page: Page, { story = false } = {}) 
   const builder = new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .disableRules(disabled);
-  const result = await builder.analyze();
+  // Storybook 스토리 화면은 addon-a11y가 스스로 axe를 돌리므로, 겹치면 한 번 기다렸다가 다시 돌립니다.
+  const result = await builder.analyze().catch(async (error: unknown) => {
+    if (!(error instanceof Error) || !error.message.includes('Axe is already running')) throw error;
+    await page.waitForTimeout(1000);
+    return builder.analyze();
+  });
   expect(
     result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
   ).toEqual([]);
