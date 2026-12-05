@@ -39,7 +39,7 @@
   outline-offset: 6px;
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .scroll {
     width: 347px;
     background-size: contain;

@@ -9,7 +9,7 @@
   gap: 40px;
 }
 
-@media (min-width: 900px) {
+@media (width >= 900px) {
   .body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     gap: var(--gutter);
@@ -92,12 +92,12 @@
   text-decoration: none;
 }
 
-.pager a:hover strong {
-  text-decoration: underline;
-}
-
 .pager strong {
   font-size: var(--text-lg);
+}
+
+.pager a:hover strong {
+  text-decoration: underline;
 }
 
 .next {

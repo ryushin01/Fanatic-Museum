@@ -10,7 +10,7 @@
   padding-top: 20px;
 }
 
-@media (min-width: 900px) {
+@media (width >= 900px) {
   .section {
     grid-template-columns: 1fr 2fr;
     gap: var(--gutter);

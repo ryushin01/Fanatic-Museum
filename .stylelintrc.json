@@ -1,0 +1,24 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "ignoreFiles": [
+    "build/**",
+    ".react-router/**",
+    "storybook-static/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
+    "public/**",
+    ".lighthouseci/**"
+  ],
+  "rules": {
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "keyframes-name-pattern": null,
+    "selector-pseudo-class-no-unknown": [
+      true,
+      {
+        "ignorePseudoClasses": ["global"]
+      }
+    ]
+  }
+}

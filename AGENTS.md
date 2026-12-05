@@ -1,6 +1,6 @@
 # AGENTS.md — Fanatic Museum
 
-이 저장소에서 일하는 AI 에이전트(Codex, Claude Code 등)를 위한 안내입니다. 자세한 내용은 [개발 가이드](docs/development.md)에 있고, 여기에는 작업할 때 꼭 지킬 것만 모았습니다.
+이 저장소에서 일하는 AI 에이전트(Codex, Claude Code 등)를 위한 안내입니다. 자세한 내용은 [개발 가이드](docs/development.md)·[아키텍처](docs/ARCHITECTURE.md)·[배포](DEPLOYMENT.md)·[운영 매뉴얼](docs/RUNBOOK.md)·[로드맵](ROADMAP.md)·[보안 정책](SECURITY.md)·[ADR](docs/adr/)에 있고, 여기에는 작업할 때 꼭 지킬 것만 모았습니다.
 
 ## 1. 프로젝트 개요
 
@@ -21,7 +21,7 @@
   - 빌드에서만 도는 코드는 `*.server.ts`로 두고 `index.server.ts`로 공개합니다(소장품 데이터 `works`가 클라이언트 번들에 실리지 않게).
 - 상태 관리: 소장품 찾기의 검색 조건·결과만 MobX(`mobx`, `mobx-react-lite`)로 다룹니다. `WorkFilterStore`(`pages/works/model`)는 `observable`·`computed`, 컴포넌트는 `observer`. 스토어는 화면마다 새로 만들고 모듈 전역에 두지 않습니다(서버·요청 사이 공유 금지). 다른 상태는 억지로 옮기지 않습니다.
 - 애니메이션: Motion(`motion/react`). 루트 `MotionProvider`(`src/app/motion`)가 `MotionConfig reducedMotion="user"`로 감싸고, 쓰는 부품은 `shared/motion`의 `MotionFeatures`(`LazyMotion strict` + `domMax`)로 감싸 `motion/react-m`의 `m.*`만 씁니다(`shared/ui`·`shared/lib`에 두면 모든 페이지 JS에 실림). 전시 띠 끌기(`useStripDrag`), 갤러리 크게 보기 `layoutId` 전환에 씁니다.
-- **백오피스 레퍼런스 자산**(`public/admin-ref/`): 세 레퍼런스(aintronerd.com 스타일·모듈·3D 모델, erikte-travel.space HUD SVG·글꼴, 4goal.app 버튼 이미지)를 허락받고 받아 둔 원본입니다. 번들 밖 정적 파일이라 ESLint·Prettier 대상이 아니고(`eslint.config.js`, `.prettierignore`), 바꿀 때는 문구·접근성 보정만 최소로 합니다. 대시보드는 `dashboard.html`을 불러와 그린 뒤 `src/concept.js`를 `<script type="module">`로 한 번만 불러 움직입니다. 스타일은 라우트 `links`로 백오피스 경로에서만 불러오고, `/admin`은 루트 레이아웃이 공개 사이트 머리글·푸터를 그리지 않습니다. 백오피스 안 이동은 문서를 새로 읽는 `<a href>`입니다(원본 모듈을 확실히 멈추기 위해).
+- **백오피스 레퍼런스 자산**(`public/admin-ref/`): 세 레퍼런스(aintronerd.com 스타일·모듈·3D 모델, erikte-travel.space HUD SVG·글꼴, 4goal.app 버튼 이미지)를 허락받고 받아 둔 원본입니다. 번들 밖 정적 파일이라 ESLint·Prettier·Stylelint 대상이 아니고(`eslint.config.js`, `.prettierignore`, `.stylelintrc.json`), 바꿀 때는 문구·접근성 보정만 최소로 합니다. 대시보드는 `dashboard.html`을 불러와 그린 뒤 `src/concept.js`를 `<script type="module">`로 한 번만 불러 움직입니다. 스타일은 라우트 `links`로 백오피스 경로에서만 불러오고, `/admin`은 루트 레이아웃이 공개 사이트 머리글·푸터를 그리지 않습니다. 백오피스 안 이동은 문서를 새로 읽는 `<a href>`입니다(원본 모듈을 확실히 멈추기 위해).
 - 미리 그린 HTML과 다르게 그릴 값(주소의 검색 조건 등)은 하이드레이션이 끝난 뒤(`useHydrated()`)에 씁니다.
 
 ## 3. 설치·개발 명령
@@ -47,6 +47,7 @@ pnpm build && pnpm preview   # http://localhost:4173 (vite preview 대신 sirv)
 pnpm check          # 아래를 차례로(시각 회귀는 Docker, Lighthouse는 파일로만 남김)
 pnpm format:check   # Prettier
 pnpm lint           # ESLint (jsx-a11y strict)
+pnpm lint:css       # Stylelint (stylelint-config-standard)
 pnpm lint:fsd       # Steiger
 pnpm api:check      # OpenAPI 생성 타입이 커밋된 것과 같은지
 pnpm typecheck
@@ -66,7 +67,7 @@ pnpm lhci           # Lighthouse CI(성능 0.9, 접근성 1.0, LCP 2.5초 등)
 
 ## 5. 코드 스타일
 
-- Prettier(`printWidth: 100`, `singleQuote: true`), ESLint(`eslint-plugin-jsx-a11y` strict, react-hooks).
+- Prettier(`printWidth: 100`, `singleQuote: true`), ESLint(`eslint-plugin-jsx-a11y` strict, react-hooks), Stylelint(`.stylelintrc.json`). 커밋할 때 Husky + lint-staged(`.lintstagedrc.json`)가 바뀐 파일에 ESLint·Stylelint·Prettier를 돌립니다(`--no-verify` 금지). `public/admin-ref/`(레퍼런스 원본)는 세 도구 모두 대상이 아닙니다.
 - **TypeScript strict:** `tsconfig.json`에 `strict: true`. `any`·`as` 단언·`@ts-ignore`를 피하고 외부 입력은 검증합니다.
 - 버튼·검색·토글·대화상자는 React Aria Components로 만듭니다. 이전·다음 버튼은 `shared/ui`의 `StepButtons` 하나를 씁니다.
 - 페이지 메타는 `pageMeta()`(`shared/lib/meta.ts`)로 만듭니다. 사이트 주소가 바뀌면 `shared/config/site.ts`의 `url`과 사이트맵 `SITE_URL`을 함께 바꿉니다.

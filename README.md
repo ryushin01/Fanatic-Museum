@@ -1,7 +1,7 @@
 # Fanatic Museum - 서브컬처 대장정
 
-[![CI](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.12.1-12dcd4)
+[![CI](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-1.12.2-12dcd4)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 애니메이션, 게임, 라이트 노벨, 판타지 소설, 만화·웹툰, 피규어, 프라모델까지. 한 사람의 서브컬처 대장정을 소장품처럼 번호를 붙여 전시하는 박물관입니다.
@@ -146,11 +146,14 @@ src/
 
 ## 문서
 
-| 문서                                           | 내용                                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [개발 가이드](docs/development.md)             | FSD 구조, 사전 렌더링, 글꼴, 검색·공유 정보, 이미지 보관함, 모니터링, 접근성, 테스트 |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 빌드할 때 사전 렌더링과 이미지, 검색 조건을 주소에 남기기, 정적 JSON API             |
-| [버전 기록](CHANGELOG.md)                      | 버전별 변경 내용                                                                     |
+| 문서                                                                                    | 내용                                                                                 |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [개발 가이드](docs/development.md)                                                      | FSD 구조, 사전 렌더링, 글꼴, 검색·공유 정보, 이미지 보관함, 모니터링, 접근성, 테스트 |
+| [아키텍처](docs/ARCHITECTURE.md) · [ADR](docs/adr/001-react-router-정적-사전-렌더링.md) | 화면 축, FSD 계층, 렌더링·데이터 흐름, 백오피스 레퍼런스 자산                        |
+| [배포](DEPLOYMENT.md) · [운영 매뉴얼](docs/RUNBOOK.md)                                  | Vercel 배포·롤백, 장애 대응                                                          |
+| [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)                                         | 지나온 단계와 다음 후보, 취약점 제보 방법                                            |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md)                                          | 빌드할 때 사전 렌더링과 이미지, 검색 조건을 주소에 남기기, 정적 JSON API             |
+| [버전 기록](CHANGELOG.md)                                                               | 버전별 변경 내용                                                                     |
 
 ## 웹 폰트
 
