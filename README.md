@@ -1,12 +1,12 @@
 # Fanatic Museum - 서브컬처 대장정
 
 [![CI](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.13.0-12dcd4)
+![version](https://img.shields.io/badge/version-1.13.1-12dcd4)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 애니메이션, 게임, 라이트 노벨, 판타지 소설, 만화·웹툰, 피규어, 프라모델까지. 한 사람의 서브컬처 대장정을 소장품처럼 번호를 붙여 전시하는 박물관입니다.
 
-**[전시실 바로 보기](https://fanatic-museum-ryushin01.vercel.app/)** · [백오피스 데모](https://fanatic-museum-ryushin01.vercel.app/admin) · [Storybook](https://fanatic-museum-ryushin01.vercel.app/storybook/index.html) · [정적 API](https://fanatic-museum-ryushin01.vercel.app/api/works.json)
+**[전시실 바로 보기](https://fanatic-museum-ryushin01.ryushin01.workers.dev/)** · [백오피스 데모](https://fanatic-museum-ryushin01.ryushin01.workers.dev/admin) · [Storybook](https://fanatic-museum-ryushin01.ryushin01.workers.dev/storybook/index.html) · [정적 API](https://fanatic-museum-ryushin01.ryushin01.workers.dev/api/works.json)
 
 > **프로젝트 상태:** 포트폴리오 프로젝트입니다. 작품 이미지의 저작권은 각 저작권자에게 있어, 고화질 이미지는 관리자 컴퓨터에만 보관하고 공개 사이트에는 작품 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다. 이미지를 받는 곳과 글꼴의 출처는 아래 [출처](#출처)에 모았습니다.
 
@@ -79,7 +79,7 @@
 | 모니터링   | Sentry(`@sentry/react-router`), web-vitals                                                                                                  |
 | 성능 예산  | Lighthouse CI, size-limit, 반응형 이미지(`srcset`·`fetchpriority`), sharp WebP 변환                                                         |
 | 품질       | ESLint(`eslint-plugin-jsx-a11y` strict), Steiger(FSD), Prettier, Vitest + Testing Library, Storybook 10 스토리 테스트, Playwright + axe E2E |
-| 배포       | Vercel(보안 헤더·CSP), GitHub Actions, Dependabot                                                                                           |
+| 배포       | Cloudflare Workers 정적 자산(보안 헤더·CSP), GitHub Actions, Dependabot                                                                     |
 
 ## 시작하기
 
@@ -123,7 +123,7 @@ pnpm test:offline:prod      # 운영 배포본에서 바깥 요청(Sentry 등)�
 
 공개 전시실과 별개 화면인 백오피스(`/admin`) 데모입니다. 계정이나 서버는 없고, 화면과 데이터는 모두 브라우저 안에서만 돕니다.
 
-**[백오피스 열기](https://fanatic-museum-ryushin01.vercel.app/admin)**
+**[백오피스 열기](https://fanatic-museum-ryushin01.ryushin01.workers.dev/admin)**
 
 **들어가는 방법:** `/admin`을 열면 인트로 로딩 화면이 나옵니다. 화면 한가운데의 스크롤 다운 버튼(또는 Esc)을 누르면 바로 넘어가고, 가만히 두면 6초 뒤 자동으로 넘어갑니다. 이어서 **관리자로 둘러보기**를 누르면 대시보드로 들어갑니다. 인트로는 탭을 연 뒤 처음 한 번만 보입니다.
 
@@ -163,7 +163,7 @@ src/
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [개발 가이드](docs/development.md)                                                      | FSD 구조, 사전 렌더링, 글꼴, 검색·공유 정보, 이미지 보관함, 모니터링, 접근성, 테스트 |
 | [아키텍처](docs/ARCHITECTURE.md) · [ADR](docs/adr/001-react-router-정적-사전-렌더링.md) | 화면 축, FSD 계층, 렌더링·데이터 흐름, 백오피스 레퍼런스 자산                        |
-| [배포](DEPLOYMENT.md) · [운영 매뉴얼](docs/RUNBOOK.md)                                  | Vercel 배포·롤백, 장애 대응                                                          |
+| [배포](DEPLOYMENT.md) · [운영 매뉴얼](docs/RUNBOOK.md)                                  | Cloudflare 배포·롤백, 장애 대응                                                      |
 | [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)                                         | 지나온 단계와 다음 후보, 취약점 제보 방법                                            |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md)                                          | 빌드할 때 사전 렌더링과 이미지, 검색 조건을 주소에 남기기, 정적 JSON API             |
 | [버전 기록](CHANGELOG.md)                                                               | 버전별 변경 내용                                                                     |

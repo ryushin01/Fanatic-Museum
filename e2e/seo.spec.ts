@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { pages } from './pages';
 
-const SITE = 'https://fanatic-museum-ryushin01.vercel.app';
+const SITE = 'https://fanatic-museum-ryushin01.ryushin01.workers.dev';
 
 /** 구조화 데이터를 두지 않는 페이지(연표·소개). 나머지는 꼭 있어야 합니다. */
 const WITHOUT_JSON_LD = new Set(['/timeline', '/about']);

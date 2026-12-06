@@ -1,0 +1,11 @@
+// 정적 사이트(pnpm build:all → build/client)를 올리는 Worker. Worker 코드 없이 정적 자산만 둔다(DEPLOYMENT.md).
+// Pages 프로젝트가 계정 한도(20개)에 닿아 Workers 정적 자산을 쓴다. 헤더·리디렉션은 public/_headers·_redirects.
+{
+  "name": "fanatic-museum-ryushin01",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build/client",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

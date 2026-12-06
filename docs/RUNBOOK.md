@@ -2,7 +2,7 @@
 
 ## 보는 곳
 
-- 운영 사이트: https://fanatic-museum-ryushin01.vercel.app/ (Vercel 프로젝트 `fanatic-museum`)
+- 운영 사이트: https://fanatic-museum-ryushin01.ryushin01.workers.dev/ (Cloudflare Worker `fanatic-museum-ryushin01`)
 - 오류: Sentry(`VITE_SENTRY_DSN`이 있는 배포에서만 오류와 나쁜 Web Vitals를 받음)
 - CI: GitHub Actions `CI` 워크플로(`.github/workflows/ci.yml`)
 
@@ -18,12 +18,12 @@
 
 1. 운영 주소와 `/works`, `/admin`, `/api/works.json`이 200인지 `curl -I`로 확인합니다.
 2. 최근 배포(`main` 병합)와 발생 시점을 맞춰 봅니다.
-3. 배포 직후 문제면 코드 수정보다 먼저 Vercel에서 직전 정상 배포를 Promote to Production 합니다([DEPLOYMENT](../DEPLOYMENT.md)).
+3. 배포 직후 문제면 코드 수정보다 먼저 `npx wrangler rollback`으로 직전 정상 버전으로 되돌립니다([DEPLOYMENT](../DEPLOYMENT.md)).
 4. 원인을 고친 PR에는 실패하는 테스트를 함께 넣습니다.
 
 ## 자주 만나는 문제
 
-- **Vercel 배포가 rate limited로 실패:** 하루 100회 한도입니다. 병합·릴리스까지만 하고 다음 날 배포합니다(Vercel API `POST /v13/deployments`로 다시 걸 수 있음).
+- **병합했는데 배포가 안 올라옴:** Actions의 Deploy 실행 결과와 저장소 시크릿(`CLOUDFLARE_*`)을 확인합니다. 시크릿이 없으면 건너뜁니다. Deploy를 수동 실행하거나 깨끗한 worktree에서 `pnpm deploy`로 올립니다.
 - **작품 이미지가 안 보임:** 정상입니다. 배포본에는 이미지가 없고 자리 표시 그래픽을 보여 줍니다. 로컬 이미지가 깨지면 `public/media`와 보관함(`~/Documents/Archive/Fanatic-Museum/`)을 확인합니다.
 - **CI의 E2E가 가끔 실패:** 하이드레이션이 끝나기 전에 입력하는 테스트가 원인인 경우가 있었습니다(v1.12.1). 초점·하이드레이션을 기다리게 고칩니다.
 - **시각 회귀가 어긋남:** macOS 이미지는 쓰지 않습니다. `pnpm test:visual:docker --update-snapshots`로 다시 만듭니다.
