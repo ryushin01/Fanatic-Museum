@@ -1,7 +1,7 @@
 # Fanatic Museum - 서브컬처 대장정
 
 [![CI](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.15.0-12dcd4)
+![version](https://img.shields.io/badge/version-1.15.1-12dcd4)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 애니메이션, 게임, 라이트 노벨, 판타지 소설, 만화·웹툰, 피규어, 프라모델까지. 한 사람의 서브컬처 대장정을 소장품처럼 번호를 붙여 전시하는 박물관입니다.
@@ -68,18 +68,18 @@
 
 ![React, TypeScript, Vite, Vitest, pnpm](https://skillicons.dev/icons?i=react,ts,vite,vitest,pnpm)
 
-| 구분       | 사용 기술                                                                                                                                                                                                                                      |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 프레임워크 | React Router 8(프레임워크 모드, 정적 사전 렌더링), React 19, TypeScript 7                                                                                                                                                                      |
-| 상태 관리  | MobX 7 + mobx-react-lite(소장품 찾기의 검색 조건·결과 스토어)                                                                                                                                                                                  |
-| UI·접근성  | React Aria Components, CSS Modules, 웹 폰트(전시실 Archivo·국립박물관문화재단 클래식체, 인트로 New Rocker·Black And White Picture, 백오피스 Oxanium·갈무리11, 백오피스 인트로 Quantico, 공유 이미지는 MedievalSharp), CSS scroll-snap 스와이프 |
-| 애니메이션 | Motion(`motion/react`, `LazyMotion` + `m`): 전시 띠 끌어 넘기기(drag·관성), 갤러리 크게 보기 공유 레이아웃 전환(`layoutId`)                                                                                                                    |
-| API        | OpenAPI 3.1 문서와 openapi-typescript 타입 생성, 정적 JSON API                                                                                                                                                                                 |
-| 검색·공유  | canonical·Open Graph·JSON-LD(schema.org), 웹 앱 매니페스트, sitemap·robots                                                                                                                                                                     |
-| 모니터링   | Sentry(`@sentry/react-router`), web-vitals                                                                                                                                                                                                     |
-| 성능 예산  | Lighthouse CI, size-limit, 반응형 이미지(`srcset`·`fetchpriority`), sharp WebP 변환                                                                                                                                                            |
-| 품질       | ESLint(`eslint-plugin-jsx-a11y` strict), Steiger(FSD), Prettier, Vitest + Testing Library, Storybook 10 스토리 테스트, Playwright + axe E2E                                                                                                    |
-| 배포       | Cloudflare Workers 정적 자산(보안 헤더·CSP), GitHub Actions, Dependabot                                                                                                                                                                        |
+| 구분       | 사용 기술                                                                                                                                                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 프레임워크 | React Router 8(프레임워크 모드, 정적 사전 렌더링), React 19, TypeScript 7                                                                                                                                                     |
+| 상태 관리  | MobX 7 + mobx-react-lite(소장품 찾기의 검색 조건·결과 스토어)                                                                                                                                                                 |
+| UI·접근성  | React Aria Components, CSS Modules, 웹 폰트(전시실 Archivo·국립박물관문화재단 클래식체, 인트로 New Rocker·민산스, 백오피스 Oxanium·갈무리11, 백오피스 인트로 Quantico, 공유 이미지는 MedievalSharp), CSS scroll-snap 스와이프 |
+| 애니메이션 | Motion(`motion/react`, `LazyMotion` + `m`): 전시 띠 끌어 넘기기(drag·관성), 갤러리 크게 보기 공유 레이아웃 전환(`layoutId`)                                                                                                   |
+| API        | OpenAPI 3.1 문서와 openapi-typescript 타입 생성, 정적 JSON API                                                                                                                                                                |
+| 검색·공유  | canonical·Open Graph·JSON-LD(schema.org), 웹 앱 매니페스트, sitemap·robots                                                                                                                                                    |
+| 모니터링   | Sentry(`@sentry/react-router`), web-vitals                                                                                                                                                                                    |
+| 성능 예산  | Lighthouse CI, size-limit, 반응형 이미지(`srcset`·`fetchpriority`), sharp WebP 변환                                                                                                                                           |
+| 품질       | ESLint(`eslint-plugin-jsx-a11y` strict), Steiger(FSD), Prettier, Vitest + Testing Library, Storybook 10 스토리 테스트, Playwright + axe E2E                                                                                   |
+| 배포       | Cloudflare Workers 정적 자산(보안 헤더·CSP), GitHub Actions, Dependabot                                                                                                                                                       |
 
 ## 시작하기
 
@@ -174,14 +174,14 @@ src/
 | --------------------------- | ----------------------------------------------- | ------------ | -------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | Archivo                     | 영문·숫자 (제목·본문)                           | 100~900 가변 | Omnibus-Type                                       | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Archivo) · [Fontsource](https://fontsource.org/fonts/archivo)       |
 | New Rocker                  | 영문 (인트로 `/intro`)                          | 400          | The New Rocker Project Authors                     | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/New+Rocker) · [Fontsource](https://fontsource.org/fonts/new-rocker) |
-| Black And White Picture     | 한글 (인트로 `/intro`, 쓰는 글자만 남긴 서브셋) | 400          | AsiaSoft Inc.                                      | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Black+And+White+Picture)                                            |
+| 민산스 (Min Sans)           | 한글 (인트로 `/intro`, 쓰는 글자만 남긴 서브셋) | 400·700      | 김진성                                             | SIL OFL 1.1                          | [눈누](https://noonnu.cc/font_page/828)                                                                              |
 | Oxanium                     | 영문·숫자 (백오피스)                            | 400·500·700  | Severin Meyer 외 The Oxanium Project Authors       | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Oxanium) · [Fontsource](https://fontsource.org/fonts/oxanium)       |
 | Quantico                    | 영문 (백오피스 인트로 로딩)                     | 400·700      | Rodrigo Fuenzalida 외 The Quantico Project Authors | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Quantico) · [Fontsource](https://fontsource.org/fonts/quantico)     |
 | 갈무리11                    | 한글 (백오피스, 쓰는 글자만 남긴 서브셋)        | 400·700      | Lee Minseo(quiple)                                 | SIL OFL 1.1                          | [galmuri.quiple.dev](https://galmuri.quiple.dev/) · [npm galmuri](https://www.npmjs.com/package/galmuri)             |
 | MedievalSharp               | 공유 이미지의 영문 제목                         | 400          | Wojciech Kalinowski                                | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/MedievalSharp)                                                      |
 | 국립박물관문화재단 클래식체 | 한글 (제목·본문)                                | 500·700      | 국립박물관문화재단                                 | 무료(배포·웹 임베딩 가능, 수정 금지) | [눈누](https://noonnu.cc/font_page/326)                                                                              |
 
-모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 갈무리11과 Black And White Picture는 `pnpm fonts:galmuri`·`pnpm fonts:intro-ko`가 쓰는 글자만 남긴 서브셋을 만듭니다. 클래식체는 수정할 수 없어 원본 파일을 그대로 쓰고, 글자가 중간에 바뀌지 않게 다 받을 때까지 로딩 화면으로 덮습니다(동작은 [개발 가이드](docs/development.md#글꼴)). 라이선스 요지는 `src/app/fonts/museum-classic/LICENSE.txt`에 있습니다.
+모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 갈무리11과 민산스는 `pnpm fonts:galmuri`·`pnpm fonts:intro-ko`가 쓰는 글자만 남긴 서브셋을 만듭니다. 클래식체는 수정할 수 없어 원본 파일을 그대로 쓰고, 글자가 중간에 바뀌지 않게 다 받을 때까지 로딩 화면으로 덮습니다(동작은 [개발 가이드](docs/development.md#글꼴)). 라이선스 요지는 `src/app/fonts/museum-classic/LICENSE.txt`에 있습니다.
 
 ## 출처
 
