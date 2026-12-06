@@ -1,6 +1,6 @@
 {
   "name": "fanatic-museum",
-  "version": "1.13.1",
+  "version": "1.13.2",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.16.1",
@@ -82,7 +82,7 @@
     "size": "size-limit",
     "lhci": "lhci autorun",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build -o build/client/storybook",
+    "build-storybook": "storybook build -o build/client/storybook && node scripts/storybook-base.mjs",
     "build:all": "pnpm build && pnpm build-storybook",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

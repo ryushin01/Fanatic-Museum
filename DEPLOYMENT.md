@@ -12,7 +12,7 @@ PR 미리보기 배포는 없고, PR에서는 CI 검사만 돕니다. Pages 프�
 
 ## 빌드·배포 설정
 
-- 설정은 `wrangler.jsonc`(Worker 이름, 출력 `build/client`, `html_handling: drop-trailing-slash`, `404-page`), 응답 헤더는 `public/_headers`(보안 헤더·CSP·캐시·`/api/*`), 이 파일은 빌드 때 `build/client/_headers`로 복사됩니다. 규칙은 모두 합쳐 적용되므로 `/storybook/*`는 사이트용 CSP·`X-Frame-Options`를 `!`로 떼어 내고 자기 것을 붙입니다. 리디렉션 파일은 두지 않습니다(`/storybook/` → `index.html` 리디렉션은 Workers가 `index.html`을 떼어 무한 반복합니다).
+- 설정은 `wrangler.jsonc`(Worker 이름, 출력 `build/client`, `html_handling: drop-trailing-slash`, `404-page`), 응답 헤더는 `public/_headers`(보안 헤더·CSP·캐시·`/api/*`), 이 파일은 빌드 때 `build/client/_headers`로 복사됩니다. 규칙은 모두 합쳐 적용되므로 `/storybook/*`는 사이트용 CSP·`X-Frame-Options`를 `!`로 떼어 내고 자기 것을 붙입니다. 리디렉션 파일은 두지 않습니다(`/storybook/` → `index.html` 리디렉션은 Workers가 `index.html`을 떼어 무한 반복합니다). Workers는 `/storybook/`을 `/storybook`으로 돌려보내 Storybook의 상대 주소(`./sb-manager/…`)가 깨지므로, `build-storybook`이 `scripts/storybook-base.mjs`로 `index.html`에 `<base href="/storybook/">`를 넣고 `/storybook`(슬래시 없음)에도 Storybook용 헤더를 줍니다.
 - `pnpm deploy` = `CI=1 pnpm build:all && npx wrangler@4.161.0 deploy`. 빌드는 `react-router build`(사전 렌더링) → `scripts/prune-assets.mjs`(`VERCEL`·`CI`에서 `build/client/media` 삭제) → `scripts/sitemap.mjs`(사이트맵, `/admin` 제외) → Storybook입니다. **저작권 이미지가 배포에 들어가지 않도록 반드시 `CI=1`로 빌드합니다**(`pnpm deploy`가 넣음).
 - 환경 변수: `VITE_SENTRY_DSN`(선택), `VITE_RELEASE`(선택). 없어도 빌드됩니다.
 - 시크릿: 저장소 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`. 없으면 `deploy.yml`이 배포를 건너뜁니다. 손으로 올릴 때는 깨끗한 worktree에서 `wrangler login`(OAuth)이 된 Mac에서 `pnpm deploy`를 돌립니다.
