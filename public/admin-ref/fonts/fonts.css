@@ -1,0 +1,6 @@
+/* 백오피스 글꼴: 영문·숫자 Oxanium(SIL OFL, Fontsource latin), 한글 갈무리11(SIL OFL, scripts/fonts/build-galmuri.mjs의 서브셋). */
+@font-face{font-family:'Oxanium';src:url('./oxanium-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Oxanium';src:url('./oxanium-latin-500-normal.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Oxanium';src:url('./oxanium-latin-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url('./galmuri11-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF}
+@font-face{font-family:'Galmuri11';src:url('./galmuri11-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF}

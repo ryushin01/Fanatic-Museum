@@ -28,7 +28,7 @@ React Router 8 프레임워크 모드의 `appDirectory`를 FSD의 `app` 계층(`
 
 ## 글꼴
 
-영문·숫자는 Archivo(표준 너비), 한글은 국립박물관문화재단 클래식체입니다. MedievalSharp는 공유 이미지(`pnpm og:build`)의 영문 제목에만 씁니다. 모두 같은 사이트에서 냅니다(출처는 README의 웹 폰트 표).
+영문·숫자는 Archivo(표준 너비), 한글은 국립박물관문화재단 클래식체입니다. 인트로(`/intro`)는 영문 New Rocker(`public/intro-ref/fonts`)와 한글 Black And White Picture(`pnpm fonts:intro-ko`로 쓰는 글자만 남긴 서브셋을 만듦), 백오피스는 영문 Oxanium·한글 갈무리11(`public/admin-ref/fonts`, `pnpm fonts:galmuri`), 백오피스 인트로 로딩은 Quantico입니다. MedievalSharp는 공유 이미지(`pnpm og:build`)의 영문 제목에만 씁니다. 모두 같은 사이트에서 냅니다(출처는 README의 웹 폰트 표).
 
 - 클래식체는 수정할 수 없는 글꼴이라 원본 WOFF(굵기마다 약 0.7MB)를 서브셋이나 변환 없이 그대로 씁니다. `src/app/fonts/museum-classic`에 두면 Vite가 내용은 그대로 두고 이름에 해시를 붙여 `/assets`로 내보내므로, 한 번 받으면 1년 동안 다시 받지 않습니다.
 - 페이지를 열자마자 받기 시작하고(`preload`), 글자가 중간에 바뀌지 않게 다 받을 때까지 빈 액자에 조명이 지나가는 로딩 화면("전시실 조명을 켜는 중입니다")으로 덮습니다(`src/app/fonts/font-loader.tsx`).
