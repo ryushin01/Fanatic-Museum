@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 /**
  * 사전 렌더링된 HTML 목록으로 build/client/sitemap.xml과 robots.txt를 만듭니다.
- * 사이트 주소는 SITE_URL 환경 변수(기본 https://fanatic-museum-ryushin01.vercel.app)입니다.
+ * 사이트 주소는 SITE_URL 환경 변수(기본 https://fanatic-museum-ryushin01.ryushin01.workers.dev)입니다.
  */
 import { readdir, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
 const CLIENT = join(process.cwd(), 'build', 'client');
-const SITE = (process.env.SITE_URL ?? 'https://fanatic-museum-ryushin01.vercel.app').replace(
-  /\/$/,
-  '',
-);
+const SITE = (
+  process.env.SITE_URL ?? 'https://fanatic-museum-ryushin01.ryushin01.workers.dev'
+).replace(/\/$/, '');
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });

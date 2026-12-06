@@ -34,7 +34,7 @@ for (const file of files.filter((f) => f.includes('/assets/') && f.endsWith('.cs
 const { copyFile } = await import('node:fs/promises');
 await copyFile(join(CLIENT, '__spa-fallback.html'), join(CLIENT, '404.html'));
 
-// 안전장치: 배포(Vercel)·CI 빌드에는 저작권 이미지 변환본(public/media)이 절대 들어가지 않게 지웁니다.
+// 안전장치: 배포·CI 빌드에는 저작권 이미지 변환본(public/media)이 절대 들어가지 않게 지웁니다.
 if (process.env.VERCEL || process.env.CI) {
   const media = join(CLIENT, 'media');
   if (

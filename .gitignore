@@ -16,3 +16,4 @@ test-results/
 /public/media/
 .vercel
 .env*
+.wrangler

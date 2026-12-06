@@ -29,7 +29,7 @@ sequenceDiagram
         작품->>미디어: 이미지 목록 (처음 한 번만 읽고 재사용)
         alt public/media/index.json 있음
             미디어-->>작품: 작품별 이미지 목록
-        else 없음 (CI, Vercel)
+        else 없음 (CI, 배포)
             미디어-->>작품: 빈 목록
         end
         작품-->>로더: 번호순 소장품 + 이미지(대체 텍스트 포함)
@@ -37,7 +37,7 @@ sequenceDiagram
         빌드->>빌드: HTML 생성 (이미지가 없으면 번호·대표색 자리 표시)
     end
     빌드->>정리: 참조 없는 CSS 삭제, 404.html 생성
-    alt VERCEL 또는 CI 환경
+    alt CI(또는 VERCEL) 환경
         정리->>정리: build/client/media 삭제 (저작권 이미지 배포 방지)
     end
     빌드->>지도: 사전 렌더링된 HTML 목록
@@ -83,7 +83,7 @@ sequenceDiagram
     participant 빌드 as react-router build
     participant 라우트 as API 라우트<br/>(app/routes/api.*.ts)
     participant 작품 as getWorks / getWork<br/>(entities/work)
-    participant 호스팅 as Vercel 정적 호스팅
+    participant 호스팅 as Cloudflare 정적 호스팅
     actor 이용자 as API 이용자
 
     loop /api/works.json, /api/works/:slug.json, categories, authors

@@ -39,7 +39,7 @@
 
 ## 빌드와 배포
 
-`pnpm build:all` = 앱 사전 렌더링 + `scripts/prune-assets.mjs` + `scripts/sitemap.mjs` + Storybook. 결과 `build/client`를 Vercel(`main`만 배포)이 올립니다([DEPLOYMENT](../DEPLOYMENT.md)). 보안 헤더는 `vercel.json`에 있습니다.
+`pnpm build:all` = 앱 사전 렌더링 + `scripts/prune-assets.mjs` + `scripts/sitemap.mjs` + Storybook. 결과 `build/client`를 Cloudflare Workers 정적 자산(`main`만 배포)이 올립니다([DEPLOYMENT](../DEPLOYMENT.md)). 보안 헤더는 `public/_headers`에 있습니다.
 
 ## 검사
 

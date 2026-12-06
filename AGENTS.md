@@ -7,7 +7,7 @@
 - 한 사람의 서브컬처 대장정(애니메이션·게임·라이트 노벨·판타지 소설·만화·웹툰·피규어·프라모델)을 소장품처럼 번호를 붙여 전시하는 박물관 사이트입니다.
 - 화면 축: 공개 전시실, 인트로(`/intro`), 백오피스 데모(`/admin`, 아래 설명).
 - **인트로**(`/intro`): tradmontero.com 타이틀 화면의 연출 순서를 CSS만으로 옮긴 어두운 첫 화면입니다(`pages/intro`). 건너뛰기 링크·Esc·ArrowDown·휠·"Press ▼ to continue"로 `/`에 들어가고, 푸터 "인트로 다시 보기"로 다시 엽니다. 루트 레이아웃이 머리글·푸터를 그리지 않고, 검색에 싣지 않으며(`noindex`, 사이트맵 제외, `robots.txt`), 움직임 줄이기에서는 완성된 모습으로 보여 줍니다. 글꼴은 `intro-page.module.css`의 `--font-intro*` 변수 네 줄에 모았고(Google Fonts OFL, `public/intro-ref/fonts/`), 그림은 직접 그린 SVG(`intro-art.tsx`)입니다.
-- 운영: https://fanatic-museum-ryushin01.vercel.app/ · Storybook `/storybook/index.html` · 정적 API `/api/works.json`
+- 운영: https://fanatic-museum-ryushin01.ryushin01.workers.dev/ · Storybook `/storybook/index.html` · 정적 API `/api/works.json`
 - **백오피스 데모**(`/admin`, `/admin/works`, `/admin/works/:slug`): 서버·계정 없이 브라우저 안에서만 돕니다. 인트로 로딩(erikte-travel.space HUD + 4goal.app 스크롤 다운 버튼) → "관리자로 둘러보기" 입장(`sessionStorage`) → 대시보드(aintronerd.com 레이아웃) / 전시 콘텐츠 목록·상세·편집(수정은 `localStorage`에만, 공개 사이트에는 반영 안 됨). 공개 사이트 동작은 건드리지 않습니다. 검색에 싣지 않습니다(`noindex`, 사이트맵 제외, `robots.txt`).
 - 작품 이미지는 저작권 때문에 저장소·배포본에 넣지 않고 관리자 컴퓨터(`~/Documents/Archive/Fanatic-Museum/`)에만 둡니다. 공개 사이트는 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
 - **이미지 다운로더**(`scripts/media/`): 출처·검색 태그는 `scripts/media/sources.json`에서 작품 slug별로 정합니다. `pnpm media:download`로 받고 `pnpm media:build`로 `public/media/`에 WebP 변환본을 만듭니다. macOS LaunchAgent로 등록해 자동으로 돌립니다.
@@ -91,8 +91,8 @@ pnpm lhci           # Lighthouse CI(성능 0.9, 접근성 1.0, LCP 2.5초 등)
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 `fanatic-museum`. `vercel.json`의 `git.deploymentEnabled`로 **`main`만 운영 배포**하고 PR 미리보기 배포는 끕니다. `buildCommand`는 `pnpm build:all`, 출력은 `build/client`.
-- 보안 헤더(CSP 등)는 `vercel.json`에 있습니다. 새 외부 출처를 쓰면 CSP를 함께 고칩니다.
+- Cloudflare Worker `fanatic-museum-ryushin01`(정적 자산, `wrangler.jsonc`). `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy`(= `CI=1 pnpm build:all` → `wrangler deploy`)로 **`main`만 운영 배포**합니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). PR 미리보기는 없습니다. 2026-12-06 Vercel 팀 일시 중지로 옮겼고 되돌리는 방법은 `DEPLOYMENT.md`. **배포 빌드는 반드시 `CI=1`**(저작권 이미지 삭제).
+- 보안 헤더(CSP 등)는 `public/_headers`에 있습니다. 새 외부 출처를 쓰면 CSP를 함께 고칩니다.
 - 사용자가 배포일을 정해 두면 그 전에는 병합하지 않고 PR만 올려 둡니다.
 - 릴리스: 병합 커밋(전체 SHA)에 태그 `vX.Y.Z`, GitHub 릴리스 제목 `vX.Y.Z`, 본문은 CHANGELOG의 해당 내용.
 - 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`(DONE 확인), 보관함 계획 문서 `~/Documents/Obsidian Vault/Fanatic-Museum v1.0.0 고도화 계획.md`에 날짜와 진행 기록. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
@@ -100,11 +100,11 @@ pnpm lhci           # Lighthouse CI(성능 0.9, 접근성 1.0, LCP 2.5초 등)
 ## 8. 보안·주의사항
 
 - 비밀값과 `.env`는 커밋하지 않습니다. Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리를 모으지 않습니다.
-- 작품 이미지(`media/`, `public/media/`)는 저장소·배포본에 넣지 않습니다. `.vercelignore`에서 빼고, `VERCEL`·`CI` 빌드는 `build/client/media`를 지웁니다(`scripts/prune-assets.mjs`).
+- 작품 이미지(`media/`, `public/media/`)는 저장소·배포본에 넣지 않습니다. `VERCEL`·`CI` 빌드는 `build/client/media`를 지웁니다(`scripts/prune-assets.mjs`).
 - 다운로드는 일반 등급만 받고 선정적 태그·성인 등급·AI 생성 작품을 거릅니다. 이 기준을 느슨하게 바꾸지 않습니다.
 - 클래식체 글꼴은 수정 금지 라이선스라 서브셋·변환하지 않고 원본을 그대로 씁니다.
 - 상태(CI·배포·릴리스·주소)는 명령 결과(`gh run`, `curl` 등)로 확인한 것만 말합니다.
-- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`react-router.config.ts`, `vite.config.ts`, `vercel.json`, 워크플로) 변경.
+- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`react-router.config.ts`, `vite.config.ts`, `wrangler.jsonc`, `public/_headers`, 워크플로) 변경.
 - 절대 금지: 비밀값을 `VITE_*`에 넣기(클라이언트 번들에 실림, `VITE_SENTRY_DSN`처럼 공개해도 되는 값만), `.env` 커밋, 작품 이미지 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main`에 직접 푸시.
 
 ## 9. 공통 규칙
@@ -115,7 +115,7 @@ pnpm lhci           # Lighthouse CI(성능 0.9, 접근성 1.0, LCP 2.5초 등)
 - 허락을 묻지 않고 끝까지 진행한 뒤 결과를 한 번에 보고합니다. 비용·비밀값 생성·디자인 결정·되돌리기 어려운 일·다른 조직 저장소에 공개로 글 올리기는 진행 전에 보고하고 결정을 받습니다.
 - 사용자의 진행 중인 작업을 보호합니다. 로컬에 커밋하지 않은 변경이나 원격에 없는 브랜치가 있으면 `git worktree add`로 따로 작업하고 끝나면 지웁니다.
 - 기여자는 ryushin01만 남깁니다(커밋 작성자·`Co-Authored-By`·Actions·Dependabot 규칙은 6절).
-- Vercel은 Hobby 요금제로 계정 전체 하루 100회 배포 한도가 있습니다. 배포가 많은 날은 버전 단위로 묶고, 한도에 걸리면 병합·릴리스까지만 하고 다음 날 반영합니다.
+- Cloudflare Workers 무료는 하루 요청 10만이 한도지만 정적 자산 요청은 Worker 코드를 거치지 않고, 배포 횟수 한도는 따로 없습니다.
 - 공개 데모에 실제 DB 접속 정보·유료 API 키·로컬 `.env` 값을 넣지 않고, 데모 모드가 꺼지면 원래 동작이 그대로여야 합니다.
 - 병합 뒤 릴리스·백업·보관함 기록·프로필 README 갱신은 7절을 따릅니다.
 - 다른 세션에 보내는 공지는 ryushin01 그룹 세션에만 보냅니다.

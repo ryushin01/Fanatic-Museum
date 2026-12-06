@@ -18,7 +18,7 @@ export type MediaIndex = Record<string, MediaEntry[]>;
 let cache: Promise<MediaIndex> | undefined;
 
 /**
- * 배포(Vercel)·CI 빌드는 scripts/prune-assets.mjs가 build/client/media를 지우므로 로컬 이미지를 쓰지 않습니다.
+ * 배포·CI 빌드는 scripts/prune-assets.mjs가 build/client/media를 지우므로 로컬 이미지를 쓰지 않습니다.
  * (보관함이 있는 컴퓨터에서 CI=1로 빌드해도 HTML이 지워진 이미지를 가리키지 않게)
  */
 export function usesLocalMedia(env: Readonly<Record<string, string | undefined>>): boolean {

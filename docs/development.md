@@ -18,12 +18,12 @@ React Router 8 프레임워크 모드의 `appDirectory`를 FSD의 `app` 계층(`
 
 ## 렌더링과 배포
 
-`ssr: false`와 `prerender`로 모든 주소를 빌드할 때 HTML로 미리 그립니다(`build/client`). 서버 없이 정적 호스팅(Vercel)에 올립니다.
+`ssr: false`와 `prerender`로 모든 주소를 빌드할 때 HTML로 미리 그립니다(`build/client`). 서버 없이 정적 호스팅(Cloudflare Workers 정적 자산)에 올립니다.
 
 - 없는 주소는 `404.html`(앱 셸)이 404 화면을 그립니다. 없는 작품·카테고리·작가(`/works/없는-slug` 등)는 그 라우트의 404 경계(`NotFoundBoundary`)가 같은 안내(`NotFoundNotice`)를 그립니다. 루트 오류 경계까지 올라가면 문서 전체를 다시 그리므로, 404는 라우트에서 받고 다른 오류만 루트로 넘깁니다.
 - 미리 그린 HTML과 다르게 그려야 하는 값(주소의 검색 조건 등)은 하이드레이션이 끝난 뒤(`useHydrated()`가 true)에 씁니다. 하이드레이션 중에 다르게 그리면 React가 문서를 다시 그리며 `html`의 테마 속성 같은 것을 지웁니다.
 - 루트 로더는 빌드할 때 푸터의 소장품 수만 넘깁니다. 화면 JS에 소장품 데이터가 실리지 않게 하려는 것입니다.
-- 보안 헤더는 `vercel.json`에 둡니다. 모든 주소에 `nosniff`·Referrer-Policy·Permissions-Policy를 보냅니다. 사이트 화면에는 CSP(`frame-ancestors 'none'`, Sentry 수집 주소 허용)를 보냅니다. 인라인 스크립트(테마·글꼴 로더·React Router 하이드레이션 데이터)가 페이지마다 달라 `script-src`에 `'unsafe-inline'`을 둡니다. Storybook(`/storybook/`)은 미리보기 iframe 때문에 `frame-ancestors 'self'`만 둡니다.
+- 보안 헤더는 `public/_headers`에 둡니다. 모든 주소에 `nosniff`·Referrer-Policy·Permissions-Policy를 보냅니다. 사이트 화면에는 CSP(`frame-ancestors 'none'`, Sentry 수집 주소 허용)를 보냅니다. 인라인 스크립트(테마·글꼴 로더·React Router 하이드레이션 데이터)가 페이지마다 달라 `script-src`에 `'unsafe-inline'`을 둡니다. Storybook(`/storybook/`)은 미리보기 iframe 때문에 `frame-ancestors 'self'`만 둡니다.
 - 미리보기는 `pnpm preview`(sirv)로 합니다. `vite preview`는 폴더의 `index.html` 대신 루트 `index.html`을 돌려줘서 하이드레이션 오류가 납니다.
 
 ## 글꼴
@@ -73,7 +73,7 @@ pnpm build && pnpm preview
 - 보관함을 옮긴 뒤에는 `FANATIC_MEDIA_DIR=<새 위치> pnpm media:agent install 200`으로 다시 등록합니다. 등록할 때 위치가 에이전트 설정에 들어가서, 다시 등록하지 않으면 다운로더와 진행 알림이 옛 위치를 계속 씁니다. `pnpm media:build`는 보관함 폴더가 없으면 `public/media/index.json`을 그대로 두고 오류로 멈춥니다.
 - `public/media/`가 없으면(CI, 배포) 로더가 빈 목록을 받고, 화면은 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
 - 외부 자료의 출처는 화면이 아니라 README의 `## 출처`에 모읍니다(모든 프로젝트 공통 규칙). 출처 종류를 더하면(`sources.json`) README의 표도 고칩니다. 이미지마다의 원본 페이지는 로컬 목록(`manifest.jsonl`, `public/media/index.json`의 `sourcePage`)에만 있어 README에 두지 않고, 로컬 뷰어의 '원본 출처'로 보여 줍니다.
-- Vercel CLI는 `.gitignore`를 따르지 않으므로 `.vercelignore`에서 `media/`·`public/media/`를 뺍니다. 그래도 들어가는 일이 없도록 `VERCEL`·`CI` 환경의 빌드는 `build/client/media`를 지웁니다(`scripts/prune-assets.mjs`).
+- wrangler는 `build/client` 전체를 올리므로 저작권 이미지가 들어가는 일이 없도록 `VERCEL`·`CI` 환경의 빌드는 `build/client/media`를 지웁니다(`scripts/prune-assets.mjs`).
 
 ## 검색·공유 정보
 
@@ -146,4 +146,4 @@ CI(GitHub Actions)는 `pnpm check <단계>`를 작업별로 나눠 함께 돌립
 
 ## PR 미리보기 배포
 
-Vercel의 하루 배포 한도를 아끼려고 PR 미리보기 배포를 껐습니다(`vercel.json`의 `git.deploymentEnabled`). `main`에 머지할 때만 운영으로 배포하고, PR에서는 CI 검사만 돕니다. 미리보기가 꼭 필요하면 그 브랜치를 `deploymentEnabled`에 잠시 넣습니다.
+PR 미리보기 배포는 없습니다. `main`에 머지할 때만 운영으로 배포하고(`.github/workflows/deploy.yml`), PR에서는 CI 검사만 돕니다. 미리보기가 꼭 필요하면 이 Mac에서 `wrangler versions upload`로 올립니다.
