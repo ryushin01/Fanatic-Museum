@@ -4,25 +4,10 @@
  * 그림(메달·장식·실루엣)은 직접 그린 SVG이고, 글꼴은 아래 --font-intro* 변수에만 모아 두어 바꾸기 쉽습니다.
  */
 @font-face {
-  font-family: 'Grenze Gotisch';
-  font-weight: 700;
-  font-display: swap;
-  src: url('/intro-ref/fonts/grenze-gotisch-700-latin.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Marcellus SC';
+  font-family: 'New Rocker';
   font-weight: 400;
   font-display: swap;
-  src: url('/intro-ref/fonts/marcellus-sc-latin.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: Alegreya;
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/intro-ref/fonts/alegreya-italic-latin.woff2') format('woff2');
+  src: url('/intro-ref/fonts/new-rocker-latin.woff2') format('woff2');
 }
 
 @font-face {
@@ -36,9 +21,9 @@
 
 .stage {
   /* 글꼴 교체는 이 네 줄만 고치면 됩니다. 한글은 뒤따르는 사이트 글꼴이 맡습니다. */
-  --font-intro: 'Grenze Gotisch', var(--font-sans);
-  --font-intro-label: 'Marcellus SC', var(--font-sans);
-  --font-intro-body: alegreya, var(--font-sans);
+  --font-intro: 'New Rocker', var(--font-sans);
+  --font-intro-label: 'New Rocker', var(--font-sans);
+  --font-intro-body: 'New Rocker', var(--font-sans);
   --font-intro-pixel: 'Jacquarda Bastarda 9', var(--font-sans);
   --gold: #e8c776;
   --gold-soft: #cfae62;

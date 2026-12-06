@@ -5,6 +5,8 @@ import type { LinksFunction } from 'react-router';
  * 원본 페이지가 불러오는 순서 그대로입니다. 백오피스 경로에서만 불러오도록 라우트의 links로 내보냅니다.
  */
 export const ADMIN_STYLESHEETS = [
+  // 백오피스 글꼴: 영문 Oxanium, 한글 갈무리11(쓰는 글자만 남긴 서브셋)
+  '/admin-ref/fonts/fonts.css',
   '/admin-ref/src/legal.css',
   '/admin-ref/src/intro.css',
   '/admin-ref/src/concept.css',

@@ -8,7 +8,7 @@ import styles from './intro-page.module.css';
 import { Corner, Emblem, Flourish, Frame, Skyline } from './intro-art';
 
 /** 첫 화면 글꼴은 미리 받기 시작해, 연출이 시작될 때 글자 모양이 바뀌지 않게 합니다. */
-const FONT_FILES = ['grenze-gotisch-700-latin', 'marcellus-sc-latin', 'alegreya-italic-latin'];
+const FONT_FILES = ['new-rocker-latin'];
 
 export const introLinks: LinksFunction = () =>
   FONT_FILES.map((name) => ({

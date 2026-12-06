@@ -1,9 +1,10 @@
 /*
- * 글꼴: 영문·숫자는 Archivo(표준 너비), 한글은 국립박물관문화재단 클래식체.
+ * 글꼴: 영문·숫자는 Syncopate(넓은 너비), 한글은 국립박물관문화재단 클래식체.
  * 클래식체는 수정할 수 없는 글꼴이라 원본 파일(src/app/fonts/museum-classic, 해시 이름으로 내보냄)을 그대로 쓰고,
  * 굵기마다 약 0.7MB라 다 받을 때까지 FontLoader가 로딩 화면을 보여 줍니다(맨 아래 .font-loader).
  */
-@import url('@fontsource-variable/archivo/wdth.css');
+@import url('@fontsource/syncopate/latin-400.css');
+@import url('@fontsource/syncopate/latin-700.css');
 
 /*
  * 디자인 토큰(2.0): 레퍼런스(riotters.com)에서 읽은 계산값 그대로의 흰 바탕·거의 검은 글자(#0a0b16)·청록 강조(#12dcd4).
@@ -13,8 +14,7 @@
   color-scheme: light dark;
 
   --font-sans:
-    'Archivo Variable', 'Museum Classic', system-ui, -apple-system, 'Apple SD Gothic Neo',
-    sans-serif;
+    'Syncopate', 'Museum Classic', system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
   --font-display: var(--font-sans);
   --color-bg: #fff;
   --color-surface: #f8f8f8;
