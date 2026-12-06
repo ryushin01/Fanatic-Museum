@@ -77,7 +77,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        CategorySlug: "game" | "novel" | "light-novel" | "comic" | "animation" | "figure" | "plastic-model";
+        CategorySlug: "game" | "novel" | "light-novel" | "comic" | "animation" | "movie" | "figure" | "plastic-model";
         Category: {
             slug: components["schemas"]["CategorySlug"];
             /** @example 게임 */

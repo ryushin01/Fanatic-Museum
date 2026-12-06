@@ -1,7 +1,7 @@
 # Fanatic Museum - 서브컬처 대장정
 
 [![CI](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.13.2-12dcd4)
+![version](https://img.shields.io/badge/version-1.14.0-12dcd4)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 애니메이션, 게임, 라이트 노벨, 판타지 소설, 만화·웹툰, 피규어, 프라모델까지. 한 사람의 서브컬처 대장정을 소장품처럼 번호를 붙여 전시하는 박물관입니다.
@@ -62,7 +62,7 @@
 | 인트로    | `/intro`: 어두운 타이틀 화면(광선·불꽃·메달·블랙레터 제목·리본). 건너뛰기 링크·Esc·"Press ▼ to continue"로 전시실에 들어감(푸터의 "인트로 다시 보기"로 다시 엶) |
 | 백오피스  | `/admin` 데모: 인트로 로딩, 관리자로 둘러보기, 대시보드, 전시 콘텐츠 목록·상세·편집(아래 [백오피스 데모](#백오피스-데모))                                       |
 
-소장품 30점(애니메이션·게임·라이트 노벨·한국 판타지 소설·한국 만화와 웹툰·피규어·프라모델), 라이트·다크·시스템 테마, 키보드와 화면 낭독기 사용을 지원합니다. 링크를 공유하면 작품마다 미리보기 그림이 함께 나옵니다.
+소장품 33점(애니메이션·영화·게임·라이트 노벨·한국 판타지 소설·한국 만화와 웹툰·피규어·프라모델), 라이트·다크·시스템 테마, 키보드와 화면 낭독기 사용을 지원합니다. 링크를 공유하면 작품마다 미리보기 그림이 함께 나옵니다.
 
 ## 기술 스택
 

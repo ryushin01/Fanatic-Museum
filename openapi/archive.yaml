@@ -69,7 +69,7 @@ components:
   schemas:
     CategorySlug:
       type: string
-      enum: [game, novel, light-novel, comic, animation, figure, plastic-model]
+      enum: [game, novel, light-novel, comic, animation, movie, figure, plastic-model]
     Category:
       type: object
       required: [slug, name, englishName, description]

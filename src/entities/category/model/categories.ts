@@ -32,6 +32,12 @@ export const categories = [
     description: 'TV 시리즈와 극장판으로 기억되는 애니메이션.',
   },
   {
+    slug: 'movie',
+    name: '영화',
+    englishName: 'Movies',
+    description: '소설과 만화를 원작으로 한 실사 영화와 극장판.',
+  },
+  {
     slug: 'figure',
     name: '피규어',
     englishName: 'Figures',
