@@ -5,6 +5,9 @@
 
 .search {
   display: grid;
+
+  /* 입력칸의 고유 너비(넓은 글꼴일수록 큼)가 열을 늘려 좁은 화면에서 가로 넘침이 생기지 않게 합니다. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   max-width: 560px;
 }
