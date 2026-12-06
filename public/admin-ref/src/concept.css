@@ -4,7 +4,7 @@ html,body{margin:0;background:#000;color:#5e6d88}main{position:relative}.cloud-s
 .has-outro .cloud-stage{height:62svh;min-height:320px}@media(max-width:540px){.has-outro .cloud-stage{height:55svh}}
 
 /* Glacier / Arctic Blue — supplied reference palette, with ice-white text accents. */
-:root{--terminal-font:SFMono-Regular,Consolas,"Liberation Mono",monospace;--glacier:#114f99;--arctic:#4f99ff;--royal:#0049bb;--deep:#002c79;--midnight:#001a42}
+:root{--terminal-font:Oxanium,Galmuri11,SFMono-Regular,Consolas,"Liberation Mono",monospace;--glacier:#114f99;--arctic:#4f99ff;--royal:#0049bb;--deep:#002c79;--midnight:#001a42}
 .portrait-outro{color:#b6cce5;font-size:16px;line-height:1.75;max-width:840px;font-family:var(--terminal-font)}
 .portrait-outro h1{font-size:clamp(26px,3.6vw,42px);line-height:1.25;margin-bottom:24px;font-family:var(--terminal-font)}
 .outro-line-0-0{color:#e2f0ff}
