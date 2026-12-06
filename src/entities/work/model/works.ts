@@ -463,6 +463,69 @@ export const works = [
     accent: '#2b2d6e',
     related: [],
   },
+  {
+    slug: 'ima-ai-ni-yukimasu',
+    number: 31,
+    title: '지금, 만나러 갑니다',
+    originalTitle: 'いま、会いにゆきます',
+    categories: ['movie'],
+    creators: [
+      { role: '감독', name: '도이 노부히로' },
+      { role: '원작', name: '이치카와 타쿠지' },
+      { role: '출연', name: '다케우치 유코' },
+      { role: '출연', name: '나카무라 시도' },
+    ],
+    origin: '일본',
+    firstReleased: 2004,
+    summary:
+      '아내 미오를 먼저 떠나보내고 아들 유지와 둘이 사는 타쿠미 앞에, 장마철이 오자 미오가 돌아옵니다. 이치카와 타쿠지의 소설을 영화로 만든 작품입니다.',
+    notes: ['2004년 10월 30일 일본에서, 2005년 3월 25일 한국에서 개봉했습니다.'],
+    accent: '#3b6ea5',
+    related: ['tada-kimi-wo-aishiteru'],
+  },
+  {
+    slug: 'tada-kimi-wo-aishiteru',
+    number: 32,
+    title: '다만, 널 사랑하고 있어',
+    originalTitle: 'ただ、君を愛してる',
+    categories: ['movie'],
+    creators: [
+      { role: '감독', name: '신조 타케히코' },
+      { role: '원작', name: '이치카와 타쿠지' },
+      { role: '출연', name: '타마키 히로시' },
+      { role: '출연', name: '미야자키 아오이' },
+    ],
+    origin: '일본',
+    firstReleased: 2006,
+    summary:
+      '사진을 좋아하는 대학생 세가와 마코토와 사토나카 시즈루의 사랑 이야기. 이치카와 타쿠지의 소설을 영화로 만든 작품입니다.',
+    notes: ['2006년 10월 28일 일본에서, 2007년 8월 15일 한국에서 개봉했습니다.'],
+    accent: '#7a8f5a',
+    related: ['ima-ai-ni-yukimasu'],
+  },
+  {
+    slug: 'kimi-no-suizou',
+    number: 33,
+    title: '너의 췌장을 먹고 싶어',
+    originalTitle: '君の膵臓をたべたい',
+    categories: ['movie'],
+    creators: [
+      { role: '감독', name: '쓰키카와 쇼' },
+      { role: '원작', name: '스미노 요루' },
+      { role: '출연', name: '하마베 미나미' },
+      { role: '출연', name: '키타무라 타쿠미' },
+    ],
+    origin: '일본',
+    firstReleased: 2017,
+    summary:
+      '췌장 병으로 남은 시간이 얼마 없는 소녀 야마우치 사쿠라와, 그 비밀을 알게 된 같은 반 소년의 이야기. 스미노 요루의 소설을 실사 영화로 만든 작품입니다.',
+    notes: [
+      '원작 소설은 2015년 6월 19일 후타바샤에서 나왔습니다.',
+      '실사 영화는 2017년 7월 28일 일본에서, 2017년 10월 25일 한국에서 개봉했습니다. 2018년 9월 1일에는 애니메이션 영화도 개봉했습니다.',
+    ],
+    accent: '#c06b8b',
+    related: [],
+  },
 ] as const satisfies readonly WorkRecord[];
 
 export const WORK_SLUGS: readonly string[] = works.map((w) => w.slug);
