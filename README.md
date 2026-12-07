@@ -1,7 +1,7 @@
 # Fanatic Museum - 서브컬처 대장정
 
 [![CI](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.15.1-12dcd4)
+![version](https://img.shields.io/badge/version-1.15.2-12dcd4)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 애니메이션, 게임, 라이트 노벨, 판타지 소설, 만화·웹툰, 피규어, 프라모델까지. 한 사람의 서브컬처 대장정을 소장품처럼 번호를 붙여 전시하는 박물관입니다.
@@ -174,6 +174,7 @@ src/
 | --------------------------- | ----------------------------------------------- | ------------ | -------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | Archivo                     | 영문·숫자 (제목·본문)                           | 100~900 가변 | Omnibus-Type                                       | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Archivo) · [Fontsource](https://fontsource.org/fonts/archivo)       |
 | New Rocker                  | 영문 (인트로 `/intro`)                          | 400          | The New Rocker Project Authors                     | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/New+Rocker) · [Fontsource](https://fontsource.org/fonts/new-rocker) |
+| Marcellus SC                | 영문 (인트로 `/intro` 하단 버튼)                | 400          | Astigmatic                                         | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Marcellus+SC)                                                       |
 | 민산스 (Min Sans)           | 한글 (인트로 `/intro`, 쓰는 글자만 남긴 서브셋) | 400·700      | 김진성                                             | SIL OFL 1.1                          | [눈누](https://noonnu.cc/font_page/828)                                                                              |
 | Oxanium                     | 영문·숫자 (백오피스)                            | 400·500·700  | Severin Meyer 외 The Oxanium Project Authors       | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Oxanium) · [Fontsource](https://fontsource.org/fonts/oxanium)       |
 | Quantico                    | 영문 (백오피스 인트로 로딩)                     | 400·700      | Rodrigo Fuenzalida 외 The Quantico Project Authors | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/Quantico) · [Fontsource](https://fontsource.org/fonts/quantico)     |
