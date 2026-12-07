@@ -2738,6 +2738,10 @@
         "type": "bgg",
         "id": 177508,
         "name": "Pathfinder Adventure Card Game: Wrath of the Righteous Adventure Deck 6 – City of Locusts"
+      },
+      {
+        "type": "steam",
+        "appids": [480640]
       }
     ],
     "boardgame-ascension": [
@@ -3781,6 +3785,37 @@
         "type": "pixiv",
         "tag": "スタークラフト",
         "pages": 8
+      }
+    ],
+    "pathfinder-pc-game": [
+      {
+        "type": "steam",
+        "appids": [640820, 1184370, 2388460]
+      }
+    ],
+    "honkai-star-rail-kafka": [
+      {
+        "type": "konachan",
+        "tags": "kafka_(honkai:_star_rail)"
+      },
+      {
+        "type": "yandere",
+        "tags": "kafka_(honkai:_star_rail)"
+      },
+      {
+        "type": "safebooru",
+        "tags": "kafka_(honkai:_star_rail)"
+      },
+      {
+        "type": "pixiv",
+        "tag": "カフカ(崩壊スターレイル)",
+        "pages": 20
+      }
+    ],
+    "baeknyeon-game": [
+      {
+        "type": "naver",
+        "titleId": 751999
       }
     ]
   }
