@@ -125,10 +125,13 @@ export function IntroPage() {
         </p>
         <div className={styles.actions}>
           <Link className={styles.primary} to="/">
-            전시실 들어가기
+            <span className={styles.sealText}>전시실 들어가기</span>
+            <svg className={styles.sealArrow} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h15m-6-6 6 6-6 6" />
+            </svg>
           </Link>
           <Link className={styles.secondary} to="/works">
-            소장품 찾아보기
+            <span className={styles.sealText}>소장품 찾아보기</span>
           </Link>
         </div>
         <button type="button" className={styles.press} onClick={() => void navigate('/')}>
