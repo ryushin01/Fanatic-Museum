@@ -14,9 +14,9 @@ export function ArrowLink({ to, children, tone = 'default', className }: ArrowLi
   return (
     <Link
       to={to}
+      // 공통 버튼 모양 클래스에 호출한 쪽의 클래스를 덧붙입니다.
       className={className ? `arrow-button ${className}` : 'arrow-button'}
       data-tone={tone === 'brand' ? 'brand' : undefined}
-      viewTransition
       prefetch="intent"
     >
       <span className="arrow-button__label">{children}</span>
@@ -37,6 +37,7 @@ export function ArrowIcon({ direction = 'right' }: { direction?: 'left' | 'right
       strokeWidth="1.2"
       aria-hidden="true"
       focusable="false"
+      // 왼쪽 방향은 오른쪽 화살표를 좌우로 뒤집어 씁니다.
       style={direction === 'left' ? { transform: 'scaleX(-1)' } : undefined}
     >
       <path d="M1 6h9.5M6.5 2l4 4-4 4" />

@@ -1,6 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { usesLocalMedia } from './media.server';
+import { parseMediaIndex, usesLocalMedia } from './media.server';
+
+const ENTRY = {
+  key: 'a',
+  kind: 'illustration',
+  src: '/media/saekano/a-1280.webp',
+  srcSet: '/media/saekano/a-640.webp 640w',
+  width: 1280,
+  height: 1600,
+  sourcePage: null,
+  origin: null,
+};
 
 const readFile = vi.hoisted(() => vi.fn<(path: string, encoding: string) => Promise<string>>());
 vi.mock('node:fs/promises', () => ({ readFile }));
@@ -26,9 +37,9 @@ describe('loadMediaIndex', () => {
   it('로컬 빌드는 public/media/index.json을 한 번만 읽어 돌려준다', async () => {
     vi.stubEnv('CI', '');
     vi.stubEnv('VERCEL', '');
-    readFile.mockResolvedValue(JSON.stringify({ saekano: [{ key: 'a' }] }));
+    readFile.mockResolvedValue(JSON.stringify({ saekano: [ENTRY] }));
     const { loadMediaIndex } = await import('./media.server');
-    await expect(loadMediaIndex()).resolves.toEqual({ saekano: [{ key: 'a' }] });
+    await expect(loadMediaIndex()).resolves.toEqual({ saekano: [ENTRY] });
     await loadMediaIndex();
     expect(readFile).toHaveBeenCalledTimes(1);
     expect(readFile.mock.calls[0]?.[0]).toMatch(/public[\\/]media[\\/]index\.json$/);
@@ -47,5 +58,19 @@ describe('loadMediaIndex', () => {
     const { loadMediaIndex } = await import('./media.server');
     await expect(loadMediaIndex()).resolves.toEqual({});
     expect(readFile).not.toHaveBeenCalled();
+  });
+});
+
+describe('parseMediaIndex', () => {
+  it('모양이 틀린 항목과 목록은 버리고 맞는 항목만 남긴다', () => {
+    const text = JSON.stringify({
+      saekano: [ENTRY, { key: 'b' }, { ...ENTRY, kind: 'video' }],
+      broken: 'not-a-list',
+    });
+    expect(parseMediaIndex(text)).toEqual({ saekano: [ENTRY], broken: [] });
+  });
+
+  it('최상위가 객체가 아니면 빈 목록이다', () => {
+    expect(parseMediaIndex('[]')).toEqual({});
   });
 });

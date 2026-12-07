@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { Link, useNavigate, type LinksFunction } from 'react-router';
 
 import { site } from '@/shared/config';
@@ -61,21 +61,26 @@ const EMBERS = [
 export function IntroPage() {
   const navigate = useNavigate();
 
+  const enter = useEffectEvent(() => void navigate('/'));
+
   useEffect(() => {
-    const enter = () => void navigate('/');
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' || event.key === 'ArrowDown') enter();
-    };
-    const onWheel = (event: WheelEvent) => {
-      if (event.deltaY > 20) enter();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    window.addEventListener('wheel', onWheel, { passive: true });
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('wheel', onWheel);
-    };
-  }, [navigate]);
+    const controller = new AbortController();
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' || event.key === 'ArrowDown') enter();
+      },
+      controller,
+    );
+    window.addEventListener(
+      'wheel',
+      (event) => {
+        if (event.deltaY > 20) enter();
+      },
+      { passive: true, signal: controller.signal },
+    );
+    return () => controller.abort();
+  }, []);
 
   return (
     <div className={styles.stage}>

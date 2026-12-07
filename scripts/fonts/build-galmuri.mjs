@@ -11,6 +11,8 @@ import { join } from 'node:path';
 
 import subsetFont from 'subset-font';
 
+import { stripComments } from './visible-text.mjs';
+
 const VERSION = '2.40.3';
 const FACES = [
   { file: 'Galmuri11.woff2', out: 'galmuri11-400.woff2' },
@@ -26,7 +28,7 @@ async function walk(dir) {
   return files.flat();
 }
 
-/** 소스·마크업에 적힌 글자 전부 + 영문·숫자·기호(0x20–0x7E)와 자주 쓰는 문장 부호 */
+/** 소스·마크업에 적힌 글자(주석 제외) + 영문·숫자·기호(0x20–0x7E)와 자주 쓰는 문장 부호 */
 export async function collectChars(root = process.cwd()) {
   const files = [
     ...(await walk(join(root, 'src'))),
@@ -34,7 +36,8 @@ export async function collectChars(root = process.cwd()) {
   ].filter((f) => /\.(tsx?|css|html|js|json|md)$/.test(f) && !f.includes('.test.'));
   const set = new Set();
   for (const f of files)
-    for (const c of await readFile(f, 'utf8')) if (c.charCodeAt(0) > 0x7e) set.add(c);
+    for (const c of stripComments(await readFile(f, 'utf8'), f))
+      if (c.charCodeAt(0) > 0x7e) set.add(c);
   const base = Array.from({ length: 0x7e - 0x20 + 1 }, (_, i) =>
     String.fromCharCode(0x20 + i),
   ).join('');

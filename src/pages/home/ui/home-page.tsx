@@ -31,9 +31,12 @@ export function meta() {
 
 export function HomePage() {
   const { works, categories } = useLoaderData<typeof loader>();
+  // 나라 수를 세려고 중복을 없앱니다.
   const origins = new Set(works.map((w) => w.origin));
   const years = works.flatMap((w) => (w.firstReleased ? [w.firstReleased] : []));
-  const since = Math.min(...years);
+  // 연도가 하나도 없으면 Math.min()이 Infinity가 되므로 빈칸으로 둡니다.
+  const since = years.length > 0 ? Math.min(...years) : '—';
+  // 소장품이 없는 카테고리는 칩으로 보이지 않게 합니다.
   const shown = categories.filter((c) => c.count > 0);
 
   return (
@@ -50,6 +53,7 @@ export function HomePage() {
             소장품처럼 번호를 붙여 전시합니다.
           </p>
         </div>
+        {/* 배경 선 연출 위에 소장품 번호 범위를 얹습니다. */}
         <LineField>
           <span className={styles.fieldMark}>
             <span className="num">
@@ -62,12 +66,7 @@ export function HomePage() {
           <ul className={styles.chips}>
             {shown.map((category) => (
               <li key={category.slug}>
-                <Link
-                  to={`/categories/${category.slug}`}
-                  className={styles.chip}
-                  viewTransition
-                  prefetch="intent"
-                >
+                <Link to={`/categories/${category.slug}`} className={styles.chip} prefetch="intent">
                   <span className={styles.chipName}>{category.name}</span>
                   <span className="visually-hidden">, {category.count}점</span>
                   <span className={styles.chipHover} aria-hidden="true">

@@ -1,10 +1,10 @@
 import { Link, useLoaderData } from 'react-router';
 
-import { findCategory } from '@/entities/category';
+import { categoryNames, findCategory } from '@/entities/category';
 import { OriginalTitle } from '@/entities/work';
 import { site } from '@/shared/config';
 import { breadcrumbList, padNumber, pageMeta } from '@/shared/lib';
-import { errorTitle, PageHeader } from '@/shared/ui';
+import { errorMeta, PageHeader } from '@/shared/ui';
 import { WorkGallery } from './work-gallery';
 import { WorkIndex } from '@/widgets/work-index';
 
@@ -19,7 +19,8 @@ export function meta({
   loaderData?: Awaited<ReturnType<typeof loader>>;
   error?: unknown;
 }) {
-  if (!loaderData) return [{ title: errorTitle(error) }, { name: 'robots', content: 'noindex' }];
+  // 로더가 실패했거나 없는 소장품이면 오류 제목과 noindex를 씁니다.
+  if (!loaderData) return errorMeta(error);
   const { work } = loaderData;
   const path = `/works/${work.slug}`;
   return pageMeta({
@@ -51,8 +52,7 @@ export function WorkPage() {
       <PageHeader
         eyebrow={
           <span className="num">
-            No. {padNumber(work.number)} ·{' '}
-            {work.categories.map((c) => findCategory(c)?.name).join(' / ')}
+            No. {padNumber(work.number)} · {categoryNames(work.categories, ' / ')}
           </span>
         }
         title={work.title}
@@ -73,6 +73,7 @@ export function WorkPage() {
                 ))}
               </dd>
             </div>
+            {/* 제작진마다 역할을 이름표로, 이름을 값으로 보여 줍니다. */}
             {work.creators.map((creator) => (
               <div key={`${creator.role}-${creator.name}`} className={styles.fact}>
                 <dt>{creator.role}</dt>
@@ -100,6 +101,7 @@ export function WorkPage() {
           </dl>
           <div>
             <p className={styles.summary}>{work.summary}</p>
+            {/* 전시 메모가 있을 때만 목록을 그립니다. */}
             {work.notes && work.notes.length > 0 && (
               <ul className={styles.notes} aria-label="전시 메모">
                 {work.notes.map((note) => (
@@ -114,6 +116,7 @@ export function WorkPage() {
           <WorkGallery work={work} />
         </div>
 
+        {/* 연결된 소장품이 있을 때만 "함께 보면 좋은 소장품" 구역을 둡니다. */}
         {related.length > 0 && (
           <section className={styles.related} aria-labelledby="related-title">
             <h2 id="related-title" className={styles.relatedTitle}>
@@ -123,10 +126,11 @@ export function WorkPage() {
           </section>
         )}
 
+        {/* 번호순으로 이웃한 소장품으로 이동합니다(처음·끝에서는 한쪽이 비어 있음). */}
         <nav className={styles.pager} aria-label="이전·다음 소장품">
           <div>
             {previous && (
-              <Link to={`/works/${previous.slug}`} viewTransition prefetch="intent">
+              <Link to={`/works/${previous.slug}`} prefetch="intent">
                 <span className="label">이전 소장품 {padNumber(previous.number)}</span>
                 <strong>{previous.title}</strong>
               </Link>
@@ -134,7 +138,7 @@ export function WorkPage() {
           </div>
           <div className={styles.next}>
             {next && (
-              <Link to={`/works/${next.slug}`} viewTransition prefetch="intent">
+              <Link to={`/works/${next.slug}`} prefetch="intent">
                 <span className="label">다음 소장품 {padNumber(next.number)}</span>
                 <strong>{next.title}</strong>
               </Link>

@@ -31,10 +31,12 @@ export function WorkCover({
   priority = false,
   alt,
 }: WorkCoverProps) {
+  // 불러오지 못한 이미지 주소를 기억해 자리 표시 그래픽으로 바꾸게 합니다.
   const { failed, track } = useImageFailures();
+  // 이미지가 없거나 받지 못했으면 undefined로 두어 자리 표시 그래픽을 그립니다.
   const shown = image && !failed.has(image.src) ? image : undefined;
   return (
-    <div className={styles.cover} style={ratio ? { ['--ratio' as string]: ratio } : undefined}>
+    <div className={styles.cover} style={ratio ? { '--ratio': ratio } : undefined}>
       {shown ? (
         <img
           {...track(shown.src)}
@@ -44,16 +46,19 @@ export function WorkCover({
           sizes={sizes}
           width={shown.width}
           height={shown.height}
+          // 호출한 쪽이 alt를 주면(꾸밈용 빈 문자열 포함) 그것을, 아니면 이미지 목록의 설명을 씁니다.
           alt={alt ?? shown.alt}
+          // 첫 화면 이미지만 바로 불러오고 나머지는 보일 때 불러옵니다.
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
         />
       ) : (
+        // 자리 표시 그래픽은 번호·제목을 이미 다른 곳에서 읽어 주므로 숨깁니다.
         <div className={styles.artFrame} aria-hidden="true">
           <div
             className={`${styles.art} ${isLightColor(accent) ? styles.artLight : ''}`}
-            style={{ ['--accent' as string]: accent }}
+            style={{ '--accent': accent }}
           >
             <span className={styles.artNumber}>{padNumber(number)}</span>
             <span className={styles.artTitle}>{title}</span>

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useLoaderData } from 'react-router';
 
-import { categories } from '@/entities/category';
+import { categoryNames } from '@/entities/category';
 import {
   applyEdit,
+  formatCreators,
   resetWorkEdit,
   saveWorkEdit,
   toDraft,
@@ -11,7 +12,7 @@ import {
   type WorkEdit,
 } from '@/entities/work';
 import { site } from '@/shared/config';
-import { errorTitle } from '@/shared/ui';
+import { errorMeta } from '@/shared/ui';
 import { padNumber, pageMeta } from '@/shared/lib';
 import { AdminFrame } from '@/widgets/admin-shell';
 
@@ -26,7 +27,8 @@ export function meta({
   loaderData?: Awaited<ReturnType<typeof loader>>;
   error?: unknown;
 }) {
-  if (!loaderData) return [{ title: errorTitle(error) }, { name: 'robots', content: 'noindex' }];
+  // 로더가 실패했거나 없는 소장품이면 오류 제목과 noindex를 씁니다.
+  if (!loaderData) return errorMeta(error);
   const { work } = loaderData;
   return pageMeta({
     title: `${work.title} 편집 — 백오피스 — ${site.name}`,
@@ -40,9 +42,11 @@ export function AdminWorkPage() {
   const { work: original } = useLoaderData<typeof loader>();
   const edits = useWorkEdits();
   const [message, setMessage] = useState<{ text: string; warn?: boolean } | null>(null);
+  // 이 소장품에 저장된 수정이 있으면 원본 위에 덮어씌워 보여 줍니다.
   const edit = edits[original.slug];
   const work = applyEdit(original, edit);
 
+  // 저장 성공·실패를 role="status" 문구로 알립니다(저장소가 막힌 브라우저 대비).
   const save = (next: WorkEdit) => {
     setMessage(
       saveWorkEdit(original.slug, next)
@@ -53,6 +57,7 @@ export function AdminWorkPage() {
           },
     );
   };
+  // 수정을 지우면 원본 내용으로 돌아갑니다.
   const reset = () => {
     resetWorkEdit(original.slug);
     setMessage({ text: '수정을 되돌려 원래 내용으로 돌아갔습니다.' });
@@ -65,8 +70,7 @@ export function AdminWorkPage() {
       </a>
       <div className={styles.head}>
         <p className={styles.kicker}>
-          No. {padNumber(work.number)} ·{' '}
-          {work.categories.map((c) => categories.find((x) => x.slug === c)?.name ?? c).join(' / ')}
+          No. {padNumber(work.number)} · {categoryNames(work.categories, ' / ')}
         </p>
         <h1 className={styles.title}>{work.title}</h1>
       </div>
@@ -90,11 +94,12 @@ export function AdminWorkPage() {
             </div>
             <div>
               <dt>제작진</dt>
-              <dd>{work.creators.map((c) => `${c.role} ${c.name}`).join(' · ')}</dd>
+              <dd>{formatCreators(work.creators)}</dd>
             </div>
             <div>
               <dt>대표 색</dt>
               <dd>
+                {/* 대표 색을 눈으로 보여 주는 장식 칸입니다(색 이름은 옆 글자로 읽힙니다). */}
                 <span className={styles.swatch} style={{ background: work.accent }} />
                 {work.accent}
               </dd>
@@ -124,6 +129,7 @@ export function AdminWorkPage() {
             </div>
           </dl>
         </section>
+        {/* 편집 양식 영역입니다. */}
         <section className={styles.panel} aria-labelledby="admin-work-edit">
           <h2 className={styles.panelTitle} id="admin-work-edit">
             편집

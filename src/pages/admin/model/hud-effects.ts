@@ -1,3 +1,5 @@
+import { isRecord } from '@/shared/lib';
+
 /**
  * 인트로 HUD(erikte-travel.space의 로딩 화면)의 움직임을 계산하는 순수 함수.
  * 원본은 Tilda의 글자 바꿔 치기 스크립트(tw_transform), 타이핑 블록(t635, typed.js),
@@ -98,9 +100,6 @@ export interface SbsStep {
   op: number;
   ro: number;
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 const num = (value: unknown, fallback: number): number => {
   const n = typeof value === 'string' || typeof value === 'number' ? Number(value) : Number.NaN;

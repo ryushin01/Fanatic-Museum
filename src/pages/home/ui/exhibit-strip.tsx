@@ -2,7 +2,7 @@ import * as m from 'motion/react-m';
 import { useId } from 'react';
 import { Link } from 'react-router';
 
-import { findCategory } from '@/entities/category';
+import { categoryNames } from '@/entities/category';
 import { WorkCover } from '@/entities/work';
 import type { Work } from '@/shared/api';
 import { padNumber } from '@/shared/lib';
@@ -33,7 +33,9 @@ export function ExhibitStrip(props: ExhibitStripProps) {
 
 function Strip({ title, description, works }: ExhibitStripProps) {
   const headingId = useId();
+  // 이전·다음 버튼이 조작하는 목록을 가리키는 id(aria-controls)입니다.
   const listId = useId();
+  // 끌기·스냅·현재 칸 번호를 한곳에서 다루는 훅입니다.
   const { trackRef, index, goTo, dragProps, viewportProps } = useStripDrag<HTMLOListElement>(
     works.length,
   );
@@ -55,6 +57,7 @@ function Strip({ title, description, works }: ExhibitStripProps) {
           className={styles.controls}
           buttonClassName={styles.step}
         >
+          {/* 시각용 진행 표시입니다. 위치 안내는 버튼 쪽에서 읽어 주므로 숨깁니다. */}
           <p className={`label num ${styles.counter}`} aria-hidden="true">
             {padNumber(index + 1, 2)} <span>{'\\'}</span> {padNumber(works.length, 2)}
           </p>
@@ -64,12 +67,8 @@ function Strip({ title, description, works }: ExhibitStripProps) {
         <m.ol id={listId} ref={trackRef} className={styles.track} {...dragProps}>
           {works.map((work, i) => (
             <li key={work.slug}>
-              <Link
-                to={`/works/${work.slug}`}
-                className={styles.link}
-                viewTransition
-                prefetch="intent"
-              >
+              <Link to={`/works/${work.slug}`} className={styles.link} prefetch="intent">
+                {/* 앞의 두 장만 즉시 불러(priority) 첫 화면 속도를 지킵니다. */}
                 <div className={styles.coverWrap}>
                   <WorkCover
                     number={work.number}
@@ -86,10 +85,11 @@ function Strip({ title, description, works }: ExhibitStripProps) {
                   <span className={styles.metaLines}>
                     <span className={styles.name}>{work.title}</span>
                     <span className="label">
-                      {work.categories.map((slug) => findCategory(slug)?.name ?? slug).join(' · ')}
+                      {categoryNames(work.categories)}
                       {work.firstReleased ? ` · ${work.firstReleased}` : ''}
                     </span>
                   </span>
+                  {/* 번호는 장식이고, 읽을 정보는 제목·분류에 있습니다. */}
                   <span className={`label ${styles.num}`} aria-hidden="true">
                     {padNumber(work.number)}
                   </span>

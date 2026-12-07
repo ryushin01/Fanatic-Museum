@@ -2,7 +2,7 @@ import { useLoaderData } from 'react-router';
 
 import { site } from '@/shared/config';
 import { absoluteUrl, breadcrumbList, pageMeta } from '@/shared/lib';
-import { errorTitle, PageHeader } from '@/shared/ui';
+import { errorMeta, PageHeader } from '@/shared/ui';
 import { WorkIndex } from '@/widgets/work-index';
 
 import type { loader } from '../api/loader.server';
@@ -15,7 +15,8 @@ export function meta({
   loaderData?: Awaited<ReturnType<typeof loader>>;
   error?: unknown;
 }) {
-  if (!loaderData) return [{ title: errorTitle(error) }, { name: 'robots', content: 'noindex' }];
+  // 로더가 실패했거나 없는 작가이면 오류 제목과 noindex를 씁니다.
+  if (!loaderData) return errorMeta(error);
   const { author } = loaderData;
   const path = `/authors/${author.slug}`;
   return pageMeta({
@@ -29,6 +30,7 @@ export function meta({
         name: author.name,
         jobTitle: author.occupation,
         description: author.summary,
+        // 출생 연도를 모를 때는 이 항목을 아예 뺍니다.
         ...(author.born && { birthDate: String(author.born) }),
         url: absoluteUrl(path),
         sameAs: [author.reference],
@@ -66,6 +68,7 @@ export function AuthorPage() {
             <dd className="num">{works.length}점</dd>
           </div>
         </dl>
+        {/* 새 창으로 열리는 외부 링크라 스크린 리더용 안내를 덧붙입니다. */}
         <a className={styles.reference} href={author.reference} rel="noreferrer" target="_blank">
           참고 문서(나무위키)<span className="visually-hidden">, 새 창</span>
         </a>
