@@ -61,7 +61,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   // 푸터에 쓸 소장품 수를 루트 로더에서 가져옵니다.
   const root = useRouteLoaderData<typeof loader>('root');
   // 백오피스(/admin)와 인트로(/intro)는 공개 사이트의 머리글·푸터·글꼴 로딩 화면 없이 자기 화면을 그립니다.
-  const admin = /^\/(admin|intro)(\/|$)/.test(useLocation().pathname);
+  const { pathname } = useLocation();
+  const admin = /^\/(admin|intro)(\/|$)/.test(pathname);
   return (
     // 저장된 테마는 그리기 전에 인라인 스크립트가 data-theme으로 적용하므로 html 속성 차이는 허용합니다.
     // 하이드레이션 뒤에는 React도 같은 값을 그려, 오류 등으로 문서를 다시 그려도 테마가 풀리지 않습니다.
@@ -112,7 +113,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <SiteHeader />
               <main id="main" tabIndex={-1}>
                 {/* 화면 전환 효과입니다. 움직임 줄이기에서는 꺼집니다. */}
-                <ViewTransition>{children}</ViewTransition>
+                {/* 경로가 바뀔 때만 전환하고, 같은 화면 안의 변화(검색 조건 등)는 전환 없이 바로 바꿉니다. */}
+                <ViewTransition key={pathname} update="none">
+                  {children}
+                </ViewTransition>
               </main>
               <SiteFooter workCount={root?.workCount} />
               <RouteAnnouncer />
