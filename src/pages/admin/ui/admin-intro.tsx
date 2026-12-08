@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+
+import { prefersReducedMotion } from '@/shared/lib';
 import { Button } from 'react-aria-components';
 
 import styles from './admin-intro.module.css';
@@ -10,8 +12,6 @@ export const INTRO_DURATION_MS = 6000;
 export const INTRO_FADE_MS = 600;
 /** 움직임 줄이기: 움직임 없이 정지한 화면을 잠깐만 보여 줍니다. */
 export const INTRO_REDUCED_MS = 1500;
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export interface AdminIntroProps {
   /** 인트로가 끝나(자동으로 또는 버튼으로) 화면에서 사라진 뒤 부릅니다. */
@@ -27,11 +27,7 @@ export function AdminIntro({ onDone }: AdminIntroProps) {
   const hudRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [leaving, setLeaving] = useState(false);
-  const onDoneRef = useRef(onDone);
-
-  useEffect(() => {
-    onDoneRef.current = onDone;
-  });
+  const finish = useEffectEvent(() => onDone());
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
@@ -49,19 +45,20 @@ export function AdminIntro({ onDone }: AdminIntroProps) {
 
   // 안내 대화상자 안 어디에 초점이 있든 Esc로 바로 들어갑니다.
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLeaving(true);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    const controller = new AbortController();
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape') setLeaving(true);
+      },
+      controller,
+    );
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(
-      () => onDoneRef.current(),
-      prefersReducedMotion() ? 0 : INTRO_FADE_MS,
-    );
+    const timer = window.setTimeout(() => finish(), prefersReducedMotion() ? 0 : INTRO_FADE_MS);
     return () => window.clearTimeout(timer);
   }, [leaving]);
 

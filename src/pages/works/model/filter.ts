@@ -1,3 +1,4 @@
+import { compareByRelease } from '@/entities/work';
 import type { CategorySlug, Work } from '@/shared/api';
 
 /** 정렬: 전시 번호순(기본), 처음 나온 해 순, 가나다순 */
@@ -62,14 +63,7 @@ function choseongPattern(needle: string): RegExp | null {
 const collator = new Intl.Collator('ko');
 
 function sortWorks(works: Work[], sort: WorkSort): Work[] {
-  if (sort === 'year') {
-    // 연도를 모르는 소장품은 뒤로 보냅니다.
-    return works.sort(
-      (a, b) =>
-        (a.firstReleased ?? Number.MAX_SAFE_INTEGER) -
-          (b.firstReleased ?? Number.MAX_SAFE_INTEGER) || a.number - b.number,
-    );
-  }
+  if (sort === 'year') return works.sort(compareByRelease);
   if (sort === 'title') return works.sort((a, b) => collator.compare(a.title, b.title));
   return works.sort((a, b) => a.number - b.number);
 }

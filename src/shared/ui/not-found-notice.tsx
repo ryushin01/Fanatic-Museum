@@ -1,4 +1,4 @@
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
+import { isRouteErrorResponse, Link, useRouteError, type MetaDescriptor } from 'react-router';
 
 import { site } from '@/shared/config';
 
@@ -34,4 +34,9 @@ export function errorTitle(error: unknown): string {
   return isRouteErrorResponse(error) && error.status === 404
     ? `찾을 수 없는 페이지 — ${site.name}`
     : `문제가 생겼습니다 — ${site.name}`;
+}
+
+/** 로더가 오류를 던졌을 때 라우트 meta가 돌려줄 값: 오류 제목과 검색 제외 */
+export function errorMeta(error: unknown): MetaDescriptor[] {
+  return [{ title: errorTitle(error) }, { name: 'robots', content: 'noindex' }];
 }

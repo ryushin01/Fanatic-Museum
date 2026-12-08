@@ -1,4 +1,5 @@
-import type { Category, CategorySlug } from '@/shared/api';
+// 카테고리 목록(데이터)입니다. 순서가 홈·메뉴·필터에 그대로 쓰이므로 바꿀 때는 화면에서의 순서도 함께 봅니다.
+import type { Category, CategorySlug, CategorySummary } from '@/shared/api';
 
 export const categories = [
   {
@@ -55,4 +56,19 @@ export const CATEGORY_SLUGS: readonly CategorySlug[] = categories.map((c) => c.s
 
 export function findCategory(slug: string): Category | undefined {
   return categories.find((c) => c.slug === slug);
+}
+
+/** slug 목록을 이름으로 바꿔 잇습니다. ['game', 'novel'] → '게임 · 소설' */
+export function categoryNames(slugs: readonly string[], separator = ' · '): string {
+  return slugs.map((slug) => findCategory(slug)?.name ?? slug).join(separator);
+}
+
+/** 카테고리마다 소장품 수를 붙입니다. 홈 화면과 정적 API가 함께 씁니다. */
+export function withWorkCounts(
+  works: readonly { categories: readonly CategorySlug[] }[],
+): CategorySummary[] {
+  return categories.map((category) => ({
+    ...category,
+    count: works.filter((work) => work.categories.includes(category.slug)).length,
+  }));
 }

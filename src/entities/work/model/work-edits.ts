@@ -1,4 +1,5 @@
 import type { Work } from '@/shared/api';
+import { isRecord } from '@/shared/lib';
 
 /**
  * 백오피스 데모의 소장품 수정 기록.
@@ -41,13 +42,11 @@ export type DraftErrors = Partial<Record<keyof WorkDraft, string>>;
 
 export type EditedWork<T extends Work = Work> = T & { status: WorkStatus };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 const isStatus = (value: unknown): value is WorkStatus =>
   typeof value === 'string' && WORK_STATUSES.some((status) => status === value);
 
 function parseEdit(value: unknown): WorkEdit | undefined {
+  // 저장소 값은 믿을 수 없으므로 필드마다 타입을 확인해 통과한 것만 옮깁니다.
   if (!isRecord(value)) return undefined;
   const edit: WorkEdit = {};
   if (typeof value.title === 'string') edit.title = value.title;
@@ -84,8 +83,10 @@ export function parseWorkEdits(raw: string | null): WorkEdits {
 
 /** 원본 소장품에 수정 기록을 덮어 씁니다. 비운 선택 필드는 지웁니다. */
 export function applyEdit<T extends Work>(work: T, edit?: WorkEdit): EditedWork<T> {
+  // 비울 수 있는 필드는 따로 떼어, 아래에서 "비웠는지"를 키 유무로 가려 처리합니다.
   const { status = DEFAULT_STATUS, firstReleased, originalTitle, nickname, ...rest } = edit ?? {};
   const merged: EditedWork<T> = { ...work, ...rest, status };
+  // 키가 있고 값이 빈 문자열이면 원본 값도 지웁니다(수정 기록이 원본보다 우선).
   if (edit && 'originalTitle' in edit) merged.originalTitle = originalTitle || undefined;
   if (edit && 'nickname' in edit) merged.nickname = nickname || undefined;
   if (edit && 'firstReleased' in edit) merged.firstReleased = firstReleased ?? undefined;
@@ -104,6 +105,7 @@ export function toDraft(work: EditedWork): WorkDraft {
   };
 }
 
+// 내년 발매 예정작까지 허용합니다.
 const MAX_YEAR = new Date().getFullYear() + 1;
 
 export function validateDraft(draft: WorkDraft): DraftErrors {
@@ -113,6 +115,7 @@ export function validateDraft(draft: WorkDraft): DraftErrors {
   const year = draft.firstReleased.trim();
   if (year) {
     const value = Number(year);
+    // 소수·문자·범위 밖 연도를 모두 오류로 봅니다.
     if (!Number.isInteger(value) || value < 1900 || value > MAX_YEAR) {
       errors.firstReleased = `1900부터 ${MAX_YEAR} 사이의 연도를 입력해 주세요.`;
     }
@@ -127,6 +130,7 @@ export function draftToEdit(draft: WorkDraft): WorkEdit {
     title: draft.title.trim(),
     originalTitle: draft.originalTitle.trim(),
     nickname: draft.nickname.trim(),
+    // 연도를 비우면 null로 저장해 "원본 연도 지우기"로 처리합니다.
     firstReleased: year ? Number(year) : null,
     summary: draft.summary.trim(),
     notes: draft.notes

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { prefersReducedMotion } from './reduced-motion';
+
 /** 스크롤 이벤트가 이만큼 멈추면 스크롤이 끝난 것으로 봅니다. */
 const SETTLE_MS = 150;
 
@@ -21,7 +23,7 @@ export function useSnapIndex<T extends HTMLElement>(count: number) {
     let frame = 0;
     let settle = 0;
     const measure = () => {
-      const items = Array.from(track.children) as HTMLElement[];
+      const items = Array.from(track.children);
       const start = track.getBoundingClientRect().left;
       let best = 0;
       let bestDistance = Number.POSITIVE_INFINITY;
@@ -52,19 +54,20 @@ export function useSnapIndex<T extends HTMLElement>(count: number) {
         setIndex(measure());
       }, SETTLE_MS);
     };
-    track.addEventListener('scroll', update, { passive: true });
+    const controller = new AbortController();
+    track.addEventListener('scroll', update, { passive: true, signal: controller.signal });
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(settle);
-      track.removeEventListener('scroll', update);
+      controller.abort();
     };
   }, [count]);
 
   const goTo = useCallback((next: number) => {
     const track = trackRef.current;
-    const item = track?.children[next] as HTMLElement | undefined;
+    const item = track?.children[next];
     if (!track || !item) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = prefersReducedMotion();
     // 항목이 붙는 자리(scroll-padding 안쪽)로 정확히 보냅니다.
     const padding = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
     const offset = item.getBoundingClientRect().left - track.getBoundingClientRect().left;

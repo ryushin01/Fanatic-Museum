@@ -1,5 +1,5 @@
 import * as m from 'motion/react-m';
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { Button, Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 
 import type { WorkImage } from '@/shared/api';
@@ -42,16 +42,19 @@ export function ImageViewer({
   // 썸네일은 받았어도 큰 변환본을 받지 못할 수 있습니다(보관함에서 지움, 네트워크 끊김).
   const { failed, track } = useImageFailures();
 
-  // 열려 있는 동안 좌우 화살표 키로 넘깁니다.
-  useEffect(() => {
+  const open = index !== null;
+  const onArrowKey = useEffectEvent((event: KeyboardEvent) => {
     if (index === null) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowRight' && index < total - 1) onIndexChange(index + 1);
-      if (event.key === 'ArrowLeft' && index > 0) onIndexChange(index - 1);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [index, total, onIndexChange]);
+    if (event.key === 'ArrowRight' && index < total - 1) onIndexChange(index + 1);
+    if (event.key === 'ArrowLeft' && index > 0) onIndexChange(index - 1);
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    document.addEventListener('keydown', (event) => onArrowKey(event), controller);
+    return () => controller.abort();
+  }, [open]);
 
   return (
     <ModalOverlay

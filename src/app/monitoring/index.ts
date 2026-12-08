@@ -4,7 +4,7 @@ import type * as SentryExports from './sentry';
 
 type SentryModule = typeof SentryExports;
 
-const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+const dsn = import.meta.env.VITE_SENTRY_DSN;
 
 /** Sentry를 받기 전에 모아 둘 오류 수. 오류가 반복돼도 메모리를 계속 쓰지 않게 합니다. */
 const MAX_EARLY_ERRORS = 20;
@@ -46,7 +46,7 @@ export function initMonitoring() {
         Sentry.init({
           dsn,
           environment: import.meta.env.MODE,
-          release: import.meta.env.VITE_RELEASE as string | undefined,
+          release: import.meta.env.VITE_RELEASE,
           // 오류 내용만 남깁니다. 사용자 정보·쿠키·헤더·쿼리 문자열은 모으지 않습니다.
           dataCollection: {
             userInfo: false,

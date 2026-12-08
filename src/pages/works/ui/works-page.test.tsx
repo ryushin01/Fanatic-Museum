@@ -47,7 +47,10 @@ function renderPage(initial = '/works') {
 describe('WorksPage', () => {
   it('소장품 전체를 번호순 목록으로 보여 준다', async () => {
     renderPage();
-    expect(await screen.findByRole('heading', { level: 1, name: '소장품' })).toBeInTheDocument();
+    // 파일의 첫 테스트는 React Aria 등을 처음 불러오느라 1초(기본 대기)를 넘길 수 있어 넉넉히 기다립니다.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: '소장품' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /^\d+번 / })).toHaveLength(3);
     expect(screen.getByRole('status')).toHaveTextContent('소장품 3점');
   });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useLocation, useNavigationType, useSearchParams } from 'react-router';
 
 import type { CategorySlug, Work } from '@/shared/api';
@@ -8,9 +8,7 @@ import { WORK_SORTS, type WorkFilter, type WorkSort } from './filter';
 import { EMPTY_FILTER, WorkFilterStore } from './work-filter-store';
 
 function readCategories(params: URLSearchParams, valid: readonly CategorySlug[]): CategorySlug[] {
-  return (params.get('c')?.split(',') ?? []).filter((c): c is CategorySlug =>
-    valid.includes(c as CategorySlug),
-  );
+  return valid.filter((slug) => params.get('c')?.split(',').includes(slug));
 }
 
 function readSort(params: URLSearchParams): WorkSort {
@@ -37,30 +35,35 @@ function readFilter(params: URLSearchParams, valid: readonly CategorySlug[]): Wo
 export function useWorkFilter(works: readonly Work[], validCategories: readonly CategorySlug[]) {
   const [params, setParams] = useSearchParams();
   const hydrated = useHydrated();
+  // 처음 그릴 때 이미 하이드레이션이 끝나 있었는지(다른 화면에서 들어옴). 이후 바뀌지 않는 값입니다.
+  const [startedHydrated] = useState(hydrated);
   const [store] = useState(
     () => new WorkFilterStore(works, hydrated ? readFilter(params, validCategories) : EMPTY_FILTER),
   );
+  const { key } = useLocation();
+  const navigationType = useNavigationType();
 
   useEffect(() => store.setWorks(works), [store, works]);
 
-  // 하이드레이션이 끝나면 주소의 조건을 한 번 읽습니다. (처음부터 주소대로 그렸다면 같은 값이라 그대로입니다)
-  const readUrl = useRef(hydrated);
+  // 주소의 조건을 화면 상태로 옮깁니다. 그때의 주소를 읽지만, 주소가 바뀐다고 저절로 다시 돌지는 않습니다.
+  const syncFromUrl = useEffectEvent(() => store.setFilter(readFilter(params, validCategories)));
+
+  // 하이드레이션이 끝나면 주소의 조건을 한 번 읽습니다(처음부터 주소대로 그렸다면 건너뜁니다).
   useEffect(() => {
-    if (!hydrated || readUrl.current) return;
-    readUrl.current = true;
-    store.setFilter(readFilter(params, validCategories));
-  }, [hydrated, params, validCategories, store]);
+    if (hydrated && !startedHydrated) syncFromUrl();
+  }, [hydrated, startedHydrated]);
 
   // 뒤로·앞으로 가기로 주소가 바뀌었을 때만 화면 상태를 주소에 맞춥니다.
   // (입력 중에는 화면 상태가 앞서 있으므로 아직 반영되지 않은 주소로 덮어쓰지 않습니다)
-  const { key } = useLocation();
-  const navigationType = useNavigationType();
+  const onLocationChange = useEffectEvent(() => {
+    if (navigationType === 'POP') syncFromUrl();
+  });
   const syncedKey = useRef(key);
   useEffect(() => {
     if (key === syncedKey.current) return;
     syncedKey.current = key;
-    if (navigationType === 'POP') store.setFilter(readFilter(params, validCategories));
-  }, [key, navigationType, params, validCategories, store]);
+    onLocationChange();
+  }, [key]);
 
   const onChange = useCallback(
     (next: WorkFilter) => {

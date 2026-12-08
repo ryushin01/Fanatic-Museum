@@ -32,15 +32,12 @@ export function GalleryHalls({ categories, works }: GalleryHallsProps) {
       </p>
       <ol className={styles.list}>
         {categories.map((category, i) => {
+          // 이 카테고리의 소장품 앞쪽 몇 점을 대표작으로 겁니다.
           const pieces = works.filter((w) => w.categories.includes(category.slug)).slice(0, PIECES);
           return (
             <li key={category.slug} className={styles.hall}>
-              <Link
-                to={`/categories/${category.slug}`}
-                className={styles.room}
-                viewTransition
-                prefetch="intent"
-              >
+              <Link to={`/categories/${category.slug}`} className={styles.room} prefetch="intent">
+                {/* 대표작 그림은 장식이라 스크린 리더에는 숨깁니다(이름·설명이 아래에 있음). */}
                 <span className={styles.wall} aria-hidden="true">
                   {pieces.map((work, p) => (
                     <span key={work.slug} className={styles.piece} data-depth={p}>
@@ -56,6 +53,7 @@ export function GalleryHalls({ categories, works }: GalleryHallsProps) {
                   ))}
                 </span>
                 <span className={styles.caption}>
+                  {/* 전시관 순번은 장식입니다. */}
                   <span className={`label ${styles.hallNo}`} aria-hidden="true">
                     Hall {padNumber(i + 1, 2)}
                   </span>

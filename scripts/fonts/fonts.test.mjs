@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { hangulOf } from './build-intro-ko.mjs';
+import { stripComments } from './visible-text.mjs';
 
 /** CSS 안의 url('...') 중 상대 경로 글꼴 파일 */
 function fontUrls(cssPath) {
@@ -39,5 +40,17 @@ describe('백오피스·인트로 글꼴 파일', () => {
 describe('인트로 한글 서브셋', () => {
   it('글에서 한글 자모·음절만 중복 없이 모은다', () => {
     expect(hangulOf('ab 가나가 ㅎ! 1')).toBe('ㅎ가나');
+  });
+});
+
+describe('서브셋 글자에서 주석 빼기', () => {
+  it('코드의 블록·줄 주석은 빼고 문자열과 주소는 남긴다', () => {
+    const code = "/** 설명 */\nconst a = '전시'; // 메모\nconst u = 'https://예시';\n{/* 장식 */}";
+    expect(hangulOf(stripComments(code, 'a.tsx'))).toBe(hangulOf('전시예시'));
+  });
+
+  it('CSS·HTML 주석을 뺀다', () => {
+    expect(stripComments('a{} /* 주석 */', 'a.css')).toBe('a{} ');
+    expect(stripComments('<p>글</p><!-- 주석 -->', 'a.html')).toBe('<p>글</p>');
   });
 });

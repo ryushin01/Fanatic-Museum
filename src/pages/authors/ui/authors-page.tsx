@@ -37,10 +37,12 @@ export function AuthorsPage() {
           <li key={author.slug} className={styles.item}>
             <p className="label">
               {author.occupation}
+              {/* 출생 연도가 있는 작가만 덧붙입니다. */}
               {'born' in author && ` · ${author.born}년생`}
             </p>
             <h2 className={styles.name}>
-              <Link to={`/authors/${author.slug}`} viewTransition prefetch="intent">
+              {/* 가리키거나 초점이 갈 때 미리 불러와 이동을 빠르게 합니다. */}
+              <Link to={`/authors/${author.slug}`} prefetch="intent">
                 {author.name}
               </Link>
             </h2>

@@ -1,1 +1,7 @@
-export { categories, CATEGORY_SLUGS, findCategory } from './model/categories';
+export {
+  categories,
+  categoryNames,
+  CATEGORY_SLUGS,
+  findCategory,
+  withWorkCounts,
+} from './model/categories';

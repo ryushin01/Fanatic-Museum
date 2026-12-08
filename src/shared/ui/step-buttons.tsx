@@ -59,22 +59,19 @@ export function StepButtons({
     const previous = previousRef.current;
     const next = nextRef.current;
     if (!previous || !next) return;
-    const onBlur = (event: FocusEvent) => {
-      const button = event.currentTarget as HTMLButtonElement;
-      if (event.relatedTarget !== null || !button.disabled) return;
-      const other = button === previous ? next : previous;
-      // 두 버튼이 한 번에 바뀌면(항목이 둘일 때) blur가 반대쪽 버튼이 풀리기 전에 날 수 있어,
-      // 그리기를 마친 뒤 초점이 여전히 body에 있을 때만 옮깁니다.
-      queueMicrotask(() => {
-        if (!other.disabled && document.activeElement === document.body) other.focus();
-      });
-    };
-    previous.addEventListener('blur', onBlur);
-    next.addEventListener('blur', onBlur);
-    return () => {
-      previous.removeEventListener('blur', onBlur);
-      next.removeEventListener('blur', onBlur);
-    };
+    const controller = new AbortController();
+    const moveFocus =
+      (button: HTMLButtonElement, other: HTMLButtonElement) => (event: FocusEvent) => {
+        if (event.relatedTarget !== null || !button.disabled) return;
+        // 두 버튼이 한 번에 바뀌면(항목이 둘일 때) blur가 반대쪽 버튼이 풀리기 전에 날 수 있어,
+        // 그리기를 마친 뒤 초점이 여전히 body에 있을 때만 옮깁니다.
+        queueMicrotask(() => {
+          if (!other.disabled && document.activeElement === document.body) other.focus();
+        });
+      };
+    previous.addEventListener('blur', moveFocus(previous, next), controller);
+    next.addEventListener('blur', moveFocus(next, previous), controller);
+    return () => controller.abort();
   }, []);
 
   return (

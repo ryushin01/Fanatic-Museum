@@ -2,6 +2,7 @@ import { animate, useMotionValue, useReducedMotionConfig } from 'motion/react';
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -121,6 +122,10 @@ export function useStripDrag<T extends HTMLElement>(count: number) {
     select(next);
   }, [ready, select, x]);
 
+  // 휠이 멈췄을 때 붙이는 일은 그때의 goTo(하이드레이션·움직임 줄이기 상태)를 써야 하지만,
+  // 그 상태가 바뀔 때마다 휠 리스너를 다시 달 필요는 없어 Effect Event로 뺍니다.
+  const snapTo = useEffectEvent((next: number) => goTo(next));
+
   // 트랙패드 가로 스크롤(또는 Shift+휠)로도 띠를 옮기고, 멈추면 가까운 항목에 붙입니다.
   useEffect(() => {
     const track = trackRef.current;
@@ -138,18 +143,18 @@ export function useStripDrag<T extends HTMLElement>(count: number) {
       x.stop();
       x.set(-position);
       window.clearTimeout(settle);
-      settle = window.setTimeout(() => goTo(nearest(snaps, position)), WHEEL_SETTLE_MS);
+      settle = window.setTimeout(() => snapTo(nearest(snaps, position)), WHEEL_SETTLE_MS);
     };
     // 링크·이미지의 기본 끌어 놓기(drag and drop)가 띠 끌기를 가로채지 않게 합니다.
     const onNativeDragStart = (event: DragEvent) => event.preventDefault();
-    viewport.addEventListener('wheel', onWheel, { passive: false });
-    track.addEventListener('dragstart', onNativeDragStart);
+    const controller = new AbortController();
+    viewport.addEventListener('wheel', onWheel, { passive: false, signal: controller.signal });
+    track.addEventListener('dragstart', onNativeDragStart, controller);
     return () => {
       window.clearTimeout(settle);
-      viewport.removeEventListener('wheel', onWheel);
-      track.removeEventListener('dragstart', onNativeDragStart);
+      controller.abort();
     };
-  }, [goTo, x]);
+  }, [x]);
 
   /** 놓을 때 관성으로 멈출 자리를 가장 가까운 항목에 맞춥니다. */
   const modifyTarget = useCallback(

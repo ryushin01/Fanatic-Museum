@@ -10,7 +10,7 @@ import {
   ToggleButtonGroup,
 } from 'react-aria-components';
 
-import type { Category, CategorySlug } from '@/shared/api';
+import type { Category } from '@/shared/api';
 
 import { WORK_SORTS, type WorkFilter as WorkFilterValue, type WorkSort } from '../model/filter';
 import styles from './work-filter.module.css';
@@ -23,6 +23,7 @@ export interface WorkFilterProps {
   total: number;
 }
 
+// 정렬 기준마다 화면에 보일 이름입니다.
 const SORT_LABELS: Record<WorkSort, string> = {
   number: '번호순',
   year: '처음 나온 해',
@@ -32,6 +33,7 @@ const SORT_LABELS: Record<WorkSort, string> = {
 /** 소장품 검색어 입력, 분류 선택(여러 개), 정렬(하나). */
 export function WorkFilter({ value, onChange, categories, resultCount, total }: WorkFilterProps) {
   const groupLabelId = useId();
+  // 검색어나 분류 조건이 하나라도 있으면 "거른 상태"로 봅니다.
   const filtered = value.query !== '' || value.categories.length > 0;
 
   return (
@@ -63,9 +65,8 @@ export function WorkFilter({ value, onChange, categories, resultCount, total }: 
           onSelectionChange={(keys) =>
             onChange({
               ...value,
-              categories: categories
-                .map((c) => c.slug)
-                .filter((slug) => keys.has(slug)) as CategorySlug[],
+              // 선택된 키를 분류 순서대로 되돌려, 누른 순서와 상관없이 같은 주소가 되게 합니다.
+              categories: categories.map((c) => c.slug).filter((slug) => keys.has(slug)),
             })
           }
         >
@@ -83,6 +84,7 @@ export function WorkFilter({ value, onChange, categories, resultCount, total }: 
         orientation="horizontal"
         value={value.sort}
         onChange={(next) => {
+          // 문자열을 단언 없이 정렬 키로 좁힙니다(알 수 없는 값은 무시).
           const sort = WORK_SORTS.find((key) => key === next);
           if (sort) onChange({ ...value, sort });
         }}
@@ -97,6 +99,7 @@ export function WorkFilter({ value, onChange, categories, resultCount, total }: 
         </div>
       </RadioGroup>
 
+      {/* 조건이 바뀌어 결과 수가 달라지면 스크린 리더가 읽어 줍니다. */}
       <p className={styles.count} role="status">
         {filtered ? `${total}점 가운데 ${resultCount}점을 찾았습니다.` : `소장품 ${total}점`}
       </p>

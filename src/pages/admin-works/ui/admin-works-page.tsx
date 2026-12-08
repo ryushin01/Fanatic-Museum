@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { useLoaderData } from 'react-router';
 
-import { categories } from '@/entities/category';
+import { categories, categoryNames } from '@/entities/category';
 import { applyEdit, useWorkEdits, WORK_STATUSES, type WorkStatus } from '@/entities/work';
 import { site } from '@/shared/config';
 import { padNumber, pageMeta } from '@/shared/lib';
@@ -19,6 +19,7 @@ export function meta() {
   });
 }
 
+// 상태 이름마다 배지 모양(색)을 정합니다.
 const STATUS_CLASS: Record<WorkStatus, string> = {
   공개: styles.badge ?? '',
   초안: `${styles.badge} ${styles.badgeDraft}`,
@@ -27,7 +28,9 @@ const STATUS_CLASS: Record<WorkStatus, string> = {
 
 export function AdminWorksPage() {
   const { works } = useLoaderData<typeof loader>();
+  // 브라우저에 저장된 수정본(localStorage)입니다. 공개 사이트에는 반영되지 않습니다.
   const edits = useWorkEdits();
+  // 레이블과 입력칸을 잇는 고유 id입니다.
   const searchId = useId();
   const categoryId = useId();
   const statusId = useId();
@@ -35,14 +38,17 @@ export function AdminWorksPage() {
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState('');
 
+  // 원본 소장품에 저장된 수정을 덮어씌운 목록입니다.
   const rows = useMemo(
     () => works.map((work) => applyEdit(work, edits[work.slug])),
     [works, edits],
   );
   const visible = useMemo(() => {
+    // 대소문자·앞뒤 공백을 무시하고 찾습니다.
     const needle = query.trim().toLowerCase();
     return rows.filter(
       (work) =>
+        // 분류·상태·검색어를 모두 만족하는 것만 남깁니다(비어 있으면 거르지 않음).
         (!category || work.categories.some((c) => c === category)) &&
         (!status || work.status === status) &&
         (!needle ||
@@ -56,6 +62,7 @@ export function AdminWorksPage() {
     <AdminFrame current="works">
       <div className={styles.head}>
         <h1 className={styles.title}>전시 콘텐츠</h1>
+        {/* 조건이 바뀌어 개수가 달라지면 스크린 리더가 읽어 줍니다. */}
         <p className={styles.count} role="status">
           {visible.length === rows.length
             ? `소장품 ${rows.length}점`
@@ -127,16 +134,14 @@ export function AdminWorksPage() {
                   <tr key={work.slug}>
                     <td className={styles.num}>{padNumber(work.number)}</td>
                     <td>
+                      {/* 백오피스 안 이동은 문서를 새로 읽는 링크입니다(원본 모듈을 확실히 멈추기 위해). */}
                       <a className={styles.link} href={`/admin/works/${work.slug}`}>
                         {work.title}
                       </a>
+                      {/* 이 브라우저에서 고친 소장품에만 표시합니다. */}
                       {edits[work.slug] && <span className={styles.edited}>수정함</span>}
                     </td>
-                    <td>
-                      {work.categories
-                        .map((slug) => categories.find((c) => c.slug === slug)?.name ?? slug)
-                        .join(' / ')}
-                    </td>
+                    <td>{categoryNames(work.categories, ' / ')}</td>
                     <td>{work.firstReleased ?? '—'}</td>
                     <td>
                       <span className={STATUS_CLASS[work.status]}>{work.status}</span>
