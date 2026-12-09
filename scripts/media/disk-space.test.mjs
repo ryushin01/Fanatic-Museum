@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MIN_FREE_BYTES, SPACE_CHECK_MS, waitForFreeSpace } from './disk-space.mjs';
+import { MIN_FREE_BYTES, SPACE_CHECK_MS, parseSetting, waitForFreeSpace } from './disk-space.mjs';
 
 const GB = 1000 ** 3;
 
@@ -63,5 +63,25 @@ describe('waitForFreeSpace', () => {
 
     expect(waited).toBe(0);
     expect(sleep).not.toHaveBeenCalled();
+  });
+});
+
+describe('parseSetting', () => {
+  const text = '# 주석\nMIN_FREE_GB=30\nART_MAX_COUNT=1000\nBAD=abc\nZERO=0\n';
+
+  it('KEY=값 줄에서 숫자를 읽는다', () => {
+    expect(parseSetting(text, 'MIN_FREE_GB', 20)).toBe(30);
+    expect(parseSetting(text, 'ART_MAX_COUNT', 1)).toBe(1000);
+  });
+
+  it('없거나 숫자가 아니거나 0 이하이면 기본값을 쓴다', () => {
+    expect(parseSetting(text, 'NOPE', 20)).toBe(20);
+    expect(parseSetting(text, 'BAD', 20)).toBe(20);
+    expect(parseSetting(text, 'ZERO', 20)).toBe(20);
+    expect(parseSetting('', 'MIN_FREE_GB', 20)).toBe(20);
+  });
+
+  it('줄 중간의 같은 글자나 주석 처리된 줄은 읽지 않는다', () => {
+    expect(parseSetting('X_MIN_FREE_GB=5\n# MIN_FREE_GB=7\n', 'MIN_FREE_GB', 20)).toBe(20);
   });
 });
