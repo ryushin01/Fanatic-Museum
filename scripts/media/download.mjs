@@ -41,6 +41,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { notify } from './alert.mjs';
 import { MIN_FREE_BYTES, waitForFreeSpace } from './disk-space.mjs';
+import { WALLHAVEN_PAGES, wallhavenItems, wallhavenUrl } from './wallhaven.mjs';
 import {
   OFFLINE_ALERT_MS,
   RESTART_QUIET_MS,
@@ -413,6 +414,13 @@ const adapters = {
       origin: p.source || null,
       author: p.owner || null,
     }));
+  },
+  /** Wallhaven 검색(공식 API, 로그인 없이 전체 이용가만). 주소·응답 변환은 wallhaven.mjs. */
+  async wallhaven(source, page) {
+    if (page > (source.pages ?? WALLHAVEN_PAGES)) return null;
+    const json = await getJson(wallhavenUrl(source, page));
+    const items = wallhavenItems(json.data ?? []);
+    return items.length ? items : null;
   },
   /**
    * 교보문고 검색 결과의 책 표지(원본 약 1000px 폭). 소설·만화 단행본에 씁니다.
