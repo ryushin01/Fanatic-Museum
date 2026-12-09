@@ -32,6 +32,7 @@ import {
   rename,
   rm,
   link,
+  statfs,
 } from 'node:fs/promises';
 import { homedir, uptime } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -39,6 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { notify } from './alert.mjs';
+import { MIN_FREE_BYTES, waitForFreeSpace } from './disk-space.mjs';
 import {
   OFFLINE_ALERT_MS,
   RESTART_QUIET_MS,
@@ -307,6 +309,37 @@ async function waitForNetwork() {
       });
     }
   }
+}
+
+/** 맥의 남은 공간이 모자라면 이미지를 받지 않고 비워질 때까지 기다립니다(기준·간격은 disk-space.mjs). */
+async function freeBytes() {
+  const s = await statfs(MEDIA);
+  return s.bavail * s.bsize;
+}
+function waitForSpaceOnce() {
+  return waitForFreeSpace({
+    freeBytes,
+    sleep,
+    onWait: async (free) => {
+      await log(
+        `디스크 남은 공간 부족(${(free / 1e9).toFixed(1)}GB < ${MIN_FREE_BYTES / 1e9}GB), 비워질 때까지 기다립니다.`,
+      );
+      notify(MEDIA, {
+        subtitle: '디스크 공간이 부족합니다',
+        body: `남은 공간이 ${MIN_FREE_BYTES / 1e9}GB보다 적어 멈췄습니다. 비우면 자동으로 이어서 받습니다.`,
+      });
+    },
+    onResume: (waited) => log(`디스크 공간을 확보했습니다(${formatGap(waited)} 기다림).`),
+  });
+}
+/** 여러 작업자가 동시에 불러도 기다림·로그·알림은 하나만 두도록 대기를 공유합니다. */
+let spaceWait = null;
+function waitForSpace() {
+  if (DRY_RUN) return Promise.resolve();
+  spaceWait ??= waitForSpaceOnce().finally(() => {
+    spaceWait = null;
+  });
+  return spaceWait;
 }
 
 async function getJson(url) {
@@ -705,6 +738,7 @@ async function download(item, slug, onBytes = () => true) {
   const file = `${item.key}.${item.ext}`;
   const target = join(dir, file);
   const partial = `${target}.part`;
+  await waitForSpace();
   let res = await fetchFile(item.fileUrl, item.headers);
   if (!res.ok && item.fallbackUrl) {
     await res.body?.cancel();
