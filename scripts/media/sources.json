@@ -28,6 +28,10 @@
         "type": "pixiv",
         "tag": "風見ハヤト",
         "pages": 30
+      },
+      {
+        "type": "wallhaven",
+        "query": "Cyber Formula"
       }
     ],
     "asurada-figure": [
@@ -65,6 +69,10 @@
         "type": "pixiv",
         "tag": "冴えカノ",
         "pages": 30
+      },
+      {
+        "type": "wallhaven",
+        "query": "Saekano"
       }
     ],
     "fate": [
@@ -101,6 +109,18 @@
         "type": "pixiv",
         "tag": "Fate/Zero",
         "pages": 30
+      },
+      {
+        "type": "wallhaven",
+        "query": "Fate/stay night"
+      },
+      {
+        "type": "wallhaven",
+        "query": "Fate/Grand Order"
+      },
+      {
+        "type": "wallhaven",
+        "query": "Fate/Zero"
       }
     ],
     "sword-art-online": [
@@ -126,6 +146,10 @@
         "type": "pixiv",
         "tag": "ソードアート・オンライン",
         "pages": 30
+      },
+      {
+        "type": "wallhaven",
+        "query": "Sword Art Online"
       }
     ],
     "final-fantasy": [
@@ -153,6 +177,14 @@
         "type": "pixiv",
         "tag": "ファイナルファンタジー",
         "pages": 30
+      },
+      {
+        "type": "wallhaven",
+        "query": "Final Fantasy VII"
+      },
+      {
+        "type": "wallhaven",
+        "query": "Final Fantasy VII Remake"
       }
     ],
     "genesis-war": [
@@ -210,6 +242,10 @@
         "type": "pixiv",
         "tag": "ガンダムW",
         "pages": 30
+      },
+      {
+        "type": "wallhaven",
+        "query": "Wing Gundam"
       }
     ],
     "gunpla": [
@@ -221,6 +257,10 @@
         "type": "pixiv",
         "tag": "ガンプラ",
         "pages": 30
+      },
+      {
+        "type": "wallhaven",
+        "query": "Gunpla"
       }
     ],
     "figures": [
