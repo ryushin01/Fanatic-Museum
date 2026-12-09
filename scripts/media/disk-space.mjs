@@ -2,8 +2,18 @@
  * 맥의 남은 공간이 모자라면 비워질 때까지 기다립니다(조회·잠자기·알림은 밖에서 받아 테스트할 수 있게 합니다).
  */
 
-/** 남은 공간이 이보다 적으면 이미지를 받지 않고 기다립니다. */
+/** 남은 공간이 이보다 적으면 이미지를 받지 않고 기다립니다(기본 20GB, 공통 설정 MIN_FREE_GB로 바꿈). */
 export const MIN_FREE_BYTES = 20 * 1000 ** 3;
+
+/**
+ * 공통 설정 파일 내용("KEY=값" 줄들)에서 양수 값을 읽습니다. 없거나 올바르지 않으면 fallback.
+ * 세 다운로더(art-search, 인물, Fanatic)가 같은 파일(~/Documents/Archive/Database/.tools/downloaders.conf)을 씁니다.
+ */
+export function parseSetting(text, name, fallback) {
+  const match = text.match(new RegExp(`^${name}=(\\S+)`, 'm'));
+  const value = match ? Number(match[1]) : Number.NaN;
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
 /** 공간이 모자랄 때 다시 확인하는 간격 */
 export const SPACE_CHECK_MS = 5 * 60_000;
 

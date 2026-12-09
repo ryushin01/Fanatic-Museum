@@ -40,7 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { notify } from './alert.mjs';
-import { MIN_FREE_BYTES, waitForFreeSpace } from './disk-space.mjs';
+import { MIN_FREE_BYTES, parseSetting, waitForFreeSpace } from './disk-space.mjs';
 import { WALLHAVEN_PAGES, wallhavenItems, wallhavenUrl } from './wallhaven.mjs';
 import {
   OFFLINE_ALERT_MS,
@@ -312,6 +312,20 @@ async function waitForNetwork() {
   }
 }
 
+/** 세 다운로더 공통 설정 파일. 없거나 읽지 못하면 기본값(20GB)을 씁니다. */
+const SHARED_CONF =
+  process.env.DOWNLOADERS_CONF ??
+  join(homedir(), 'Documents', 'Archive', 'Database', '.tools', 'downloaders.conf');
+function minFreeBytes() {
+  try {
+    return (
+      parseSetting(readFileSync(SHARED_CONF, 'utf8'), 'MIN_FREE_GB', MIN_FREE_BYTES / 1e9) * 1e9
+    );
+  } catch {
+    return MIN_FREE_BYTES;
+  }
+}
+const MIN_FREE = minFreeBytes();
 /** 맥의 남은 공간이 모자라면 이미지를 받지 않고 비워질 때까지 기다립니다(기준·간격은 disk-space.mjs). */
 async function freeBytes() {
   const s = await statfs(MEDIA);
@@ -319,15 +333,16 @@ async function freeBytes() {
 }
 function waitForSpaceOnce() {
   return waitForFreeSpace({
+    minBytes: MIN_FREE,
     freeBytes,
     sleep,
     onWait: async (free) => {
       await log(
-        `디스크 남은 공간 부족(${(free / 1e9).toFixed(1)}GB < ${MIN_FREE_BYTES / 1e9}GB), 비워질 때까지 기다립니다.`,
+        `디스크 남은 공간 부족(${(free / 1e9).toFixed(1)}GB < ${MIN_FREE / 1e9}GB), 비워질 때까지 기다립니다.`,
       );
       notify(MEDIA, {
         subtitle: '디스크 공간이 부족합니다',
-        body: `남은 공간이 ${MIN_FREE_BYTES / 1e9}GB보다 적어 멈췄습니다. 비우면 자동으로 이어서 받습니다.`,
+        body: `남은 공간이 ${MIN_FREE / 1e9}GB보다 적어 멈췄습니다. 비우면 자동으로 이어서 받습니다.`,
       });
     },
     onResume: (waited) => log(`디스크 공간을 확보했습니다(${formatGap(waited)} 기다림).`),
