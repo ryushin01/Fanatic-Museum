@@ -1,12 +1,12 @@
 name: CI
 
-# 문서만 바꾼 커밋은 검사하지 않습니다(앱·Storybook·API에 들어가지 않음).
+# main 푸시는 문서만 바꾼 커밋을 검사하지 않습니다(앱·Storybook·API에 들어가지 않음).
+# PR은 늘 돌고, 문서만 바뀌면 changes 잡이 빌드 뒤 작업을 건너뛰어 필수 검사 check가 통과로 끝납니다.
 on:
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**', 'LICENSE', '.github/dependabot.yml']
   pull_request:
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE', '.github/dependabot.yml']
 
 # 같은 브랜치에 새로 푸시하면 이전 실행을 취소합니다.
 concurrency:
@@ -15,6 +15,33 @@ concurrency:
 
 # 각 작업은 로컬과 같은 `pnpm check <단계>`(scripts/check.mjs)를 부릅니다. 로컬에서 전부: pnpm check
 jobs:
+  changes:
+    name: 바뀐 파일
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - id: filter
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$BASE" HEAD)
+          else
+            files='(비교 기준 없음)'
+          fi
+          echo "$files"
+          if echo "$files" | grep -qvE '(\.md$|^docs/|^LICENSE$|^\.github/dependabot\.yml$)'; then
+            echo 'code=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'code=false' >> "$GITHUB_OUTPUT"
+          fi
+
   static:
     name: Format · Lint · FSD · API · Typecheck · Test(커버리지)
     runs-on: ubuntu-latest
@@ -34,6 +61,8 @@ jobs:
 
   build:
     name: Build · Size
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -57,6 +86,8 @@ jobs:
 
   storybook:
     name: Storybook(axe)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -138,3 +169,14 @@ jobs:
           name: lighthouse-report
           path: .lighthouseci/
           retention-days: 7
+
+  # main 보호 규칙의 필수 검사로 거는 잡입니다. 문서만 바뀐 PR은 빌드 뒤 잡을 건너뛰므로 건너뜀도 통과로 봅니다.
+  check:
+    name: check
+    needs: [changes, static, build, storybook, e2e, visual, lighthouse]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success" or .value.result == "skipped")'
