@@ -769,6 +769,8 @@ async function download(item, slug, onBytes = () => true) {
   const target = join(dir, file);
   const partial = `${target}.part`;
   await waitForSpace();
+  // 실행 중에 이미지 폴더를 백업해 옮겨도 그 폴더의 이미지를 놓치지 않도록, 받기 직전에 폴더를 다시 만듭니다.
+  await mkdir(dir, { recursive: true });
   let res = await fetchFile(item.fileUrl, item.headers);
   if (!res.ok && item.fallbackUrl) {
     await res.body?.cancel();
