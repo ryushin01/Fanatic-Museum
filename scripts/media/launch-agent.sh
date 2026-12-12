@@ -89,6 +89,7 @@ case "$1" in
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
   <key>ThrottleInterval</key><integer>60</integer>
+  <key>StartInterval</key><integer>21600</integer>
   <key>StandardOutPath</key><string>$X_MEDIA/launchd.out.log</string>
   <key>StandardErrorPath</key><string>$X_MEDIA/launchd.err.log</string>
 </dict>
