@@ -1,6 +1,6 @@
 # AGENTS.md — Fanatic Museum
 
-이 저장소에서 일하는 AI 에이전트(Codex, Claude Code 등)를 위한 안내입니다. 자세한 내용은 [개발 가이드](docs/development.md)·[아키텍처](docs/ARCHITECTURE.md)·[배포](DEPLOYMENT.md)·[운영 매뉴얼](docs/RUNBOOK.md)·[로드맵](ROADMAP.md)·[보안 정책](SECURITY.md)·[ADR](docs/adr/)에 있고, 여기에는 작업할 때 꼭 지킬 것만 모았습니다.
+이 저장소에서 일하는 AI 에이전트(Codex, Claude Code 등)를 위한 안내입니다. 자세한 내용은 [개발 가이드](docs/DEVELOPMENT.md)·[아키텍처](docs/ARCHITECTURE.md)·[배포](DEPLOYMENT.md)·[운영 매뉴얼](docs/RUNBOOK.md)·[로드맵](ROADMAP.md)·[보안 정책](SECURITY.md)·[ADR](docs/adr/)에 있고, 여기에는 작업할 때 꼭 지킬 것만 모았습니다.
 
 ## 1. 프로젝트 개요
 
