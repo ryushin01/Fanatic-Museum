@@ -755,6 +755,24 @@ async function readManifest(slug) {
     .map((l) => JSON.parse(l));
 }
 
+// 받은 목록(원장): 이미지 폴더를 지우거나 백업해 옮겨도 이미 받은 이미지를 다시 받지 않도록 폴더 밖에 둡니다.
+// 폴더마다 key를 한 줄씩 적습니다(하위 폴더 구분 /는 __로 바꿉니다).
+const LEDGER_DIR = join(MEDIA, '.ledger');
+// 전체 탐색을 다시 시작하는 간격(3일)
+const RESCAN_MS = 3 * 24 * 60 * 60 * 1000;
+const ledgerFile = (slug) => join(LEDGER_DIR, `${slug.replaceAll('/', '__')}.txt`);
+
+async function readLedger(slug) {
+  const text = await readFile(ledgerFile(slug), 'utf8').catch(() => '');
+  return text.split('\n').filter(Boolean);
+}
+
+async function appendLedger(slug, keys) {
+  if (DRY_RUN || !keys.length) return;
+  await mkdir(LEDGER_DIR, { recursive: true });
+  await appendFile(ledgerFile(slug), `${keys.join('\n')}\n`);
+}
+
 /** onBytes(n)이 false를 돌려주면(용량 한도) 받기를 멈춥니다. */
 async function download(item, slug, onBytes = () => true) {
   const dir = join(MEDIA, slug);
@@ -849,6 +867,18 @@ async function main() {
   ]);
   await mkdir(MEDIA, { recursive: true });
   const state = await loadJson(STATE_FILE, { cursors: {}, done: {} });
+  // 마지막 전체 탐색을 끝낸 지 RESCAN_MS가 지났으면 완료 표시와 쪽 번호를 지우고 처음부터 다시 훑습니다.
+  // 새로 올라온 이미지를 찾기 위해서이며, 받은 목록(원장)이 있어 이미 받은 이미지는 건너뜁니다.
+  // 훑는 도중에 멈춘 경우(용량 한도 등)에는 처음부터 다시 하지 않고 이어서 합니다.
+  const scanUnfinished =
+    state.scanStartedAt && (!state.completedAt || state.completedAt < state.scanStartedAt);
+  if (!scanUnfinished && (!state.completedAt || Date.now() - state.completedAt > RESCAN_MS)) {
+    state.done = {};
+    state.cursors = {};
+    state.scanStartedAt = Date.now();
+    if (!DRY_RUN) await writeFile(STATE_FILE, JSON.stringify(state, null, 2));
+    await log('전체 탐색을 처음부터 다시 시작합니다(새 이미지 확인).');
+  }
 
   // 이미 받은 파일로 현재 사용량과 중복 키를 계산합니다.
   // 다른 폴더에 이미 있는 이미지는 다시 받지 않고 하드 링크로 연결합니다(용량을 쓰지 않습니다).
@@ -864,7 +894,15 @@ async function main() {
       }
     }
     const entries = await readManifest(slug);
-    seen.set(slug, new Set(entries.map((e) => e.key)));
+    // 폴더 안 목록에 원장을 합쳐, 폴더를 지운 뒤에도 이미 받은 이미지를 건너뜁니다.
+    const ledger = await readLedger(slug);
+    // 이전 방식으로 받은 폴더는 원장이 없으므로, 폴더 안 목록으로 한 번 채워 둡니다.
+    if (!ledger.length)
+      await appendLedger(
+        slug,
+        entries.map((e) => e.key),
+      );
+    seen.set(slug, new Set([...ledger, ...entries.map((e) => e.key)]));
     for (const e of entries) if (!e.linked) everywhere.set(e.key, { ...e, dir: slug });
     used += entries.reduce((sum, e) => sum + (e.linked ? 0 : e.bytes), 0);
   }
@@ -883,6 +921,7 @@ async function main() {
   let reserved = 0;
   let inflight = 0;
   let stoppedByLimit = false;
+  const usedAtStart = used;
   // 작품마다 한 번씩 돌아가며 한 페이지씩 받습니다.
   while (queue.length && used < LIMIT_BYTES) {
     const task = queue.shift();
@@ -946,6 +985,7 @@ async function main() {
               join(MEDIA, task.slug, 'manifest.jsonl'),
               JSON.stringify(entry) + '\n',
             );
+            await appendLedger(task.slug, [item.key]);
             continue;
           } catch (error) {
             // 같은 폴더에 이미 같은 파일이 있으면 중복이므로 건너뜁니다.
@@ -994,6 +1034,7 @@ async function main() {
             downloadedAt: now(),
           };
           await appendFile(join(MEDIA, task.slug, 'manifest.jsonl'), JSON.stringify(entry) + '\n');
+          await appendLedger(task.slug, [item.key]);
           everywhere.set(item.key, { ...entry, dir: task.slug });
           if (entry.md5 && !md5Index.has(entry.md5))
             md5Index.set(entry.md5, { ...entry, dir: task.slug });
@@ -1035,13 +1076,22 @@ async function main() {
       ? '용량 한도에 도달해 멈췄습니다.'
       : '모든 출처를 받았습니다.';
   await log(`${result} 누적 ${(used / 1e9).toFixed(2)}GB`);
-  markStopped('done', {
-    subtitle:
-      stoppedByLimit || used >= LIMIT_BYTES
-        ? '용량 한도에 도달해 멈췄습니다'
-        : '다운로드를 마쳤습니다',
-    body: `모두 ${(used / 1e9).toFixed(1)}GB를 받았습니다.`,
-  });
+  const limited = stoppedByLimit || used >= LIMIT_BYTES;
+  // 모든 출처를 끝까지 훑었으면 시각을 남겨, 다음 전체 탐색 시점을 정합니다.
+  if (!limited && !queue.length) {
+    state.completedAt = Date.now();
+    if (!DRY_RUN) await writeFile(STATE_FILE, JSON.stringify(state, null, 2));
+  }
+  // 주기적으로 다시 켜지므로, 새로 받은 이미지가 없으면 알림 없이 기록만 남깁니다.
+  markStopped(
+    'done',
+    used > usedAtStart || limited
+      ? {
+          subtitle: limited ? '용량 한도에 도달해 멈췄습니다' : '다운로드를 마쳤습니다',
+          body: `모두 ${(used / 1e9).toFixed(1)}GB를 받았습니다.`,
+        }
+      : null,
+  );
 }
 
 /**
