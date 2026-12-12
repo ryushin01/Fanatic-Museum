@@ -40,6 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { notify } from './alert.mjs';
+import { appendLedger as appendLedgerFile, readLedger, shouldRescan } from './ledger.mjs';
 import { MIN_FREE_BYTES, parseSetting, waitForFreeSpace } from './disk-space.mjs';
 import { WALLHAVEN_PAGES, wallhavenItems, wallhavenUrl } from './wallhaven.mjs';
 import {
@@ -755,23 +756,11 @@ async function readManifest(slug) {
     .map((l) => JSON.parse(l));
 }
 
-// 받은 목록(원장): 이미지 폴더를 지우거나 백업해 옮겨도 이미 받은 이미지를 다시 받지 않도록 폴더 밖에 둡니다.
-// 폴더마다 key를 한 줄씩 적습니다(하위 폴더 구분 /는 __로 바꿉니다).
-const LEDGER_DIR = join(MEDIA, '.ledger');
-// 전체 탐색을 다시 시작하는 간격(3일)
-const RESCAN_MS = 3 * 24 * 60 * 60 * 1000;
-const ledgerFile = (slug) => join(LEDGER_DIR, `${slug.replaceAll('/', '__')}.txt`);
-
-async function readLedger(slug) {
-  const text = await readFile(ledgerFile(slug), 'utf8').catch(() => '');
-  return text.split('\n').filter(Boolean);
-}
-
-async function appendLedger(slug, keys) {
-  if (DRY_RUN || !keys.length) return;
-  await mkdir(LEDGER_DIR, { recursive: true });
-  await appendFile(ledgerFile(slug), `${keys.join('\n')}\n`);
-}
+// 받은 목록(원장)은 폴더 밖 .ledger/에 둡니다(자세한 내용은 ledger.mjs). 드라이런에서는 쓰지 않습니다.
+const readSeen = (slug) => readLedger(MEDIA, slug);
+const appendLedger = async (slug, keys) => {
+  if (!DRY_RUN) await appendLedgerFile(MEDIA, slug, keys);
+};
 
 /** onBytes(n)이 false를 돌려주면(용량 한도) 받기를 멈춥니다. */
 async function download(item, slug, onBytes = () => true) {
@@ -870,9 +859,7 @@ async function main() {
   // 마지막 전체 탐색을 끝낸 지 RESCAN_MS가 지났으면 완료 표시와 쪽 번호를 지우고 처음부터 다시 훑습니다.
   // 새로 올라온 이미지를 찾기 위해서이며, 받은 목록(원장)이 있어 이미 받은 이미지는 건너뜁니다.
   // 훑는 도중에 멈춘 경우(용량 한도 등)에는 처음부터 다시 하지 않고 이어서 합니다.
-  const scanUnfinished =
-    state.scanStartedAt && (!state.completedAt || state.completedAt < state.scanStartedAt);
-  if (!scanUnfinished && (!state.completedAt || Date.now() - state.completedAt > RESCAN_MS)) {
+  if (shouldRescan(state, Date.now())) {
     state.done = {};
     state.cursors = {};
     state.scanStartedAt = Date.now();
@@ -895,7 +882,7 @@ async function main() {
     }
     const entries = await readManifest(slug);
     // 폴더 안 목록에 원장을 합쳐, 폴더를 지운 뒤에도 이미 받은 이미지를 건너뜁니다.
-    const ledger = await readLedger(slug);
+    const ledger = await readSeen(slug);
     // 이전 방식으로 받은 폴더는 원장이 없으므로, 폴더 안 목록으로 한 번 채워 둡니다.
     if (!ledger.length)
       await appendLedger(
