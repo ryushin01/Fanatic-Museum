@@ -31,6 +31,11 @@ const shots = [
     height: 900,
     wait: 3000,
   },
+  // 백오피스 데모(/admin): 인트로 로딩 → 데모 입장 → 대시보드 → 전시 콘텐츠 편집
+  { name: 'admin-intro', path: '/admin', width: 1440, height: 900, admin: 'intro' },
+  { name: 'admin-gate', path: '/admin', width: 1440, height: 900, admin: 'gate' },
+  { name: 'admin-dashboard', path: '/admin', width: 1440, height: 900, admin: 'dashboard' },
+  { name: 'admin-work', path: '/admin/works/fate', width: 1440, height: 900, admin: 'work' },
 ];
 
 const onlyIndex = process.argv.indexOf('--only');
@@ -62,6 +67,43 @@ while (true) {
   await new Promise((resolve) => setTimeout(resolve, Math.min(1000, deadline - Date.now())));
 }
 
+/**
+ * 백오피스 화면을 찍습니다. 대시보드는 WebGL 장면이 계속 그려져 '네트워크가 조용해질 때'를 기다리면
+ * 부하가 클 때 제한 시간을 넘기므로, 문서만 읽고 화면마다 준비된 조건을 넉넉한 제한(2분)으로 기다립니다.
+ */
+async function shootAdmin(page, shot) {
+  const timeout = 120_000;
+  // 인트로를 이미 본 것으로, 대시보드·편집 화면은 데모에 들어간 것으로 표시합니다(화면이 쓰는 sessionStorage 키).
+  await page.addInitScript((kind) => {
+    if (kind !== 'intro') sessionStorage.setItem('fm-admin-intro-seen', '1');
+    if (kind === 'dashboard' || kind === 'work') sessionStorage.setItem('fm-admin-demo', '1');
+  }, shot.admin);
+  await page.goto(base + shot.path, { waitUntil: 'domcontentloaded', timeout });
+  if (shot.admin === 'intro') {
+    // 인트로는 몇 초 뒤 스스로 닫히므로, 한가운데 버튼과 안내 문구가 보이는 즉시 찍습니다.
+    await page
+      .getByRole('button', { name: '인트로 건너뛰고 아래로 스크롤' })
+      .waitFor({ state: 'visible', timeout });
+    await page.getByText('travel arrangements in progress').waitFor({ state: 'visible', timeout });
+  }
+  if (shot.admin === 'gate') {
+    await page.getByRole('heading', { level: 1, name: '백오피스 데모' }).waitFor({ timeout });
+  }
+  if (shot.admin === 'dashboard') {
+    // 부팅(01 BOOT)이 끝나고 스캔 단계(머리글 'SYSTEM / SCAN')에 들어가 점 구름이 그려졌을 때 찍습니다.
+    await page.locator('.mission-core canvas').first().waitFor({ state: 'visible', timeout });
+    await page.getByText(/SYSTEM\s*\/\s*SCAN/).waitFor({ state: 'visible', timeout });
+    // 점 구름이 몇 프레임 그려질 시간입니다(헤드리스 WebGL은 느려 스캔이 얼마나 나아갔는지는 실행마다 다릅니다).
+    await page.waitForTimeout(3000);
+  }
+  if (shot.admin === 'work') {
+    await page.getByRole('heading', { level: 1 }).waitFor({ timeout });
+    await page.getByRole('textbox', { name: /제목/ }).waitFor({ timeout });
+  }
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `docs/images/${shot.name}.jpg`, type: 'jpeg', quality: 82 });
+}
+
 const browser = await chromium.launch();
 for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   const page = await browser.newPage({
@@ -69,6 +111,12 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
     deviceScaleFactor: shot.width < 500 ? 2 : 1,
     colorScheme: shot.dark ? 'dark' : 'light',
   });
+  if (shot.admin) {
+    await shootAdmin(page, shot);
+    await page.close();
+    console.log(shot.name);
+    continue;
+  }
   await page.goto(base + shot.path, { waitUntil: 'networkidle' });
   // 앱 화면은 통파일 글꼴(클래식체)을 다 받아 로딩 화면이 걷힐 때까지 기다립니다(Storybook은 앱 화면이 아니라 건너뜀).
   // 받지 못한 채(8초 제한으로) 열려 글꼴 정의가 꺼졌으면 기존 화면을 덮어쓰지 않고 멈춥니다.
