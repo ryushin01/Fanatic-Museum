@@ -8,6 +8,7 @@ import { padNumber, pageMeta } from '@/shared/lib';
 import { AdminFrame } from '@/widgets/admin-shell';
 
 import type { loader } from '../api/loader.server';
+import { DEFAULT_SORT, nextSort, sortWorks, type SortKey } from '../model/sort';
 import styles from './admin-works-page.module.css';
 
 export function meta() {
@@ -26,6 +27,15 @@ const STATUS_CLASS: Record<WorkStatus, string> = {
   숨김: `${styles.badge} ${styles.badgeHidden}`,
 };
 
+// 표의 열. sortKey가 있는 열만 머리글이 정렬 버튼이 됩니다(분류는 여러 개라 정렬하지 않음).
+const COLUMNS: { label: string; sortKey?: SortKey }[] = [
+  { label: '번호', sortKey: 'number' },
+  { label: '제목', sortKey: 'title' },
+  { label: '분류' },
+  { label: '처음 나온 해', sortKey: 'firstReleased' },
+  { label: '상태', sortKey: 'status' },
+];
+
 export function AdminWorksPage() {
   const { works } = useLoaderData<typeof loader>();
   // 브라우저에 저장된 수정본(localStorage)입니다. 공개 사이트에는 반영되지 않습니다.
@@ -34,9 +44,12 @@ export function AdminWorksPage() {
   const searchId = useId();
   const categoryId = useId();
   const statusId = useId();
+  const editedId = useId();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState('');
+  const [editedOnly, setEditedOnly] = useState(false);
+  const [sort, setSort] = useState(DEFAULT_SORT);
 
   // 원본 소장품에 저장된 수정을 덮어씌운 목록입니다.
   const rows = useMemo(
@@ -46,17 +59,21 @@ export function AdminWorksPage() {
   const visible = useMemo(() => {
     // 대소문자·앞뒤 공백을 무시하고 찾습니다.
     const needle = query.trim().toLowerCase();
-    return rows.filter(
+    const matched = rows.filter(
       (work) =>
         // 분류·상태·검색어를 모두 만족하는 것만 남깁니다(비어 있으면 거르지 않음).
         (!category || work.categories.some((c) => c === category)) &&
         (!status || work.status === status) &&
+        // 켜면 이 브라우저에서 고친 소장품만 남깁니다.
+        (!editedOnly || Boolean(edits[work.slug])) &&
         (!needle ||
           [work.title, work.originalTitle, work.nickname, String(work.number)]
             .filter(Boolean)
             .some((text) => text?.toLowerCase().includes(needle))),
     );
-  }, [rows, query, category, status]);
+    // 거른 뒤에 고른 열 순서로 늘어놓습니다.
+    return sortWorks(matched, sort);
+  }, [rows, edits, query, category, status, editedOnly, sort]);
 
   return (
     <AdminFrame current="works">
@@ -113,20 +130,50 @@ export function AdminWorksPage() {
               ))}
             </select>
           </label>
+          <label className={styles.check} htmlFor={editedId}>
+            <input
+              id={editedId}
+              type="checkbox"
+              checked={editedOnly}
+              onChange={(event) => setEditedOnly(event.target.checked)}
+            />
+            수정한 것만
+          </label>
         </div>
         {visible.length === 0 ? (
           <p className={styles.empty}>조건에 맞는 소장품이 없습니다.</p>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <caption>번호순 소장품. 제목을 누르면 상세와 편집 화면으로 갑니다.</caption>
+              <caption>
+                소장품 목록. 열 이름을 누르면 그 열로 정렬하고, 제목을 누르면 상세와 편집 화면으로
+                갑니다.
+              </caption>
               <thead>
                 <tr>
-                  <th scope="col">번호</th>
-                  <th scope="col">제목</th>
-                  <th scope="col">분류</th>
-                  <th scope="col">처음 나온 해</th>
-                  <th scope="col">상태</th>
+                  {COLUMNS.map(({ label, sortKey }) => {
+                    const active = sortKey !== undefined && sort.key === sortKey;
+                    return (
+                      // aria-sort는 지금 정렬 중인 열 하나에만 둡니다.
+                      <th key={label} scope="col" aria-sort={active ? sort.direction : undefined}>
+                        {sortKey ? (
+                          <button
+                            type="button"
+                            className={styles.sort}
+                            onClick={() => setSort((current) => nextSort(current, sortKey))}
+                          >
+                            {label}
+                            {/* 방향 화살표는 꾸밈입니다. 방향은 th의 aria-sort가 알립니다. */}
+                            <span className={styles.sortMark} aria-hidden="true">
+                              {active ? (sort.direction === 'ascending' ? '▲' : '▼') : ''}
+                            </span>
+                          </button>
+                        ) : (
+                          label
+                        )}
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>

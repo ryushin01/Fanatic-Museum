@@ -61,6 +61,30 @@
   font: 13px/1.4 var(--terminal-font, ui-monospace, monospace);
 }
 
+/* 체크박스 한 줄: 다른 칸의 입력 높이(40px)에 맞춰 아래로 정렬합니다. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  align-self: end;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #8eabc9;
+  cursor: pointer;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #8cbfff;
+}
+
+.check input:focus-visible {
+  outline: 2px solid #91d8ff;
+  outline-offset: 2px;
+}
+
 .control:focus-visible {
   outline: 2px solid #91d8ff;
   outline-offset: 2px;
@@ -98,6 +122,37 @@
   font-weight: 400;
   letter-spacing: 0.12em;
   color: #8eabc9;
+}
+
+/* 정렬 버튼은 머리글 글자 모양을 그대로 물려받고, 누르는 영역만 24px 이상으로 넓힙니다. */
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sort:hover {
+  color: #daeaff;
+}
+
+.sort:focus-visible {
+  outline: 2px solid #91d8ff;
+  outline-offset: 3px;
+}
+
+.sortMark {
+  display: inline-block;
+  width: 1em;
+  font-size: 8px;
+  color: #8cbfff;
 }
 
 .table tbody tr:hover {
