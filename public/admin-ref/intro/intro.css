@@ -21,6 +21,8 @@
 .admin-intro .tn-atom{border-width:0}
 .admin-intro .hud-cursor{display:inline-block;margin-left:1px;animation:hud-blink .7s steps(1) infinite}
 @keyframes hud-blink{50%{opacity:0}}
+/* 안내 문구(travel arrangements in progress): 글꼴을 Quantico로 바꾼 뒤 원본 칸 너비보다 넓어져 두 줄로 꺾이며 아래 타자 문구를 덮으므로 한 줄로 둡니다. */
+.admin-intro .tn-elem[data-elem-id="1682614109671"] .tn-atom{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.admin-intro{transition:none}.admin-intro .hud-cursor{animation:none}}
 
 /* ---- 원본 rec 스타일(선택자만 .admin-intro로 바꿈) ---- */

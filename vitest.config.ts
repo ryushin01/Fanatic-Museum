@@ -24,15 +24,17 @@ export default defineConfig({
         // 검사·CI를 부르기만 하는 실행 스크립트
         'scripts/check.mjs',
         'scripts/ci/coverage-summary.mjs',
+        // 브라우저를 띄워 README 화면을 찍기만 하는 실행 스크립트(단위 테스트로 돌릴 수 없음)
+        'scripts/screenshots.mjs',
       ],
       reporter: ['text-summary', 'json-summary', 'html'],
       reportsDirectory: 'coverage',
       thresholds: {
-        // 2026-12-05 기준선(문장 47.99%, 분기 45.63%, 함수 60%, 줄 48.21%). 다운로더 본체(download.mjs 등)는 실행하지 않아 낮습니다.
-        statements: 47,
-        branches: 45,
-        functions: 59,
-        lines: 48,
+        // 2026-12-14 기준선(문장 49.24%, 분기 47.2%, 함수 61.01%, 줄 49.34%, 촬영 스크립트를 대상에서 뺀 뒤). 다운로더 본체(download.mjs 등)는 실행하지 않아 낮습니다.
+        statements: 49,
+        branches: 47,
+        functions: 61,
+        lines: 49,
         'src/shared/lib/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
         'src/**/model/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
         'src/**/api/**': { lines: 80, statements: 80, functions: 80, branches: 80 },
