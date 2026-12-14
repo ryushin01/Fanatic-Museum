@@ -71,4 +71,44 @@ describe('AdminWorksPage', () => {
     expect(screen.getByText('수정함')).toBeInTheDocument();
     expect(within(screen.getByRole('table')).getByText('초안')).toBeInTheDocument();
   });
+
+  it('열 머리글을 눌러 정렬하고 aria-sort로 방향을 알린다', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const table = await screen.findByRole('table');
+    const titles = () =>
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getByRole('link').textContent);
+    expect(within(table).getByRole('columnheader', { name: /번호/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
+    expect(titles()).toEqual(['소드 아트 온라인', '브레이커', '파이널 판타지']);
+
+    await user.click(within(table).getByRole('button', { name: /제목/ }));
+    expect(titles()).toEqual(['브레이커', '소드 아트 온라인', '파이널 판타지']);
+    const title = within(table).getByRole('columnheader', { name: /제목/ });
+    expect(title).toHaveAttribute('aria-sort', 'ascending');
+    // 정렬하지 않는 열에는 aria-sort를 두지 않는다
+    expect(within(table).getByRole('columnheader', { name: /번호/ })).not.toHaveAttribute(
+      'aria-sort',
+    );
+
+    await user.click(within(table).getByRole('button', { name: /제목/ }));
+    expect(title).toHaveAttribute('aria-sort', 'descending');
+    expect(titles()).toEqual(['파이널 판타지', '소드 아트 온라인', '브레이커']);
+  });
+
+  it('이 브라우저에서 고친 소장품만 모아 볼 수 있다', async () => {
+    const user = userEvent.setup();
+    saveWorkEdit('breaker', { status: '초안' });
+    renderPage();
+    await screen.findByRole('table');
+    await user.click(screen.getByRole('checkbox', { name: '수정한 것만' }));
+    expect(screen.getByRole('status')).toHaveTextContent('소장품 3점 중 1점');
+    expect(screen.getByRole('link', { name: '브레이커' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '파이널 판타지' })).not.toBeInTheDocument();
+  });
 });
