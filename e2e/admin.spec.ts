@@ -76,6 +76,29 @@ test.describe('인트로와 데모 입장', () => {
     await expectNoAxeViolations(page);
   });
 
+  for (const width of [1920, 1440, 1024, 390]) {
+    test(`인트로 안내 문구는 ${width}px에서 한 줄이라 아래 상태 문구와 겹치지 않는다`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/admin');
+      const notice = page.getByText('travel arrangements in progress');
+      await expect(notice).toBeVisible();
+      // 글꼴(Quantico)이 바뀐 뒤의 너비로 재야 하므로 글꼴을 다 받은 뒤에 잽니다.
+      await page.evaluate(() => document.fonts.ready);
+      const { height, lineHeight } = await notice.evaluate((element) => {
+        const style = getComputedStyle(element);
+        // 줄 높이는 글자 크기의 1.3배(원본 값)입니다.
+        return {
+          height: element.getBoundingClientRect().height,
+          lineHeight: parseFloat(style.fontSize) * 1.3,
+        };
+      });
+      // 두 줄로 꺾이면 높이가 줄 높이의 두 배가 되어 바로 아래 타자 문구를 덮습니다.
+      expect(height).toBeLessThan(lineHeight * 1.5);
+    });
+  }
+
   test('Esc로도 인트로를 건너뛰고, 건너뛴 뒤 같은 탭에서 다시 열면 인트로가 없다', async ({
     page,
   }) => {
