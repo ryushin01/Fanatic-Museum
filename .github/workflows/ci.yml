@@ -131,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     # 기준 이미지를 만든 것과 같은 Playwright 공식 이미지에서 비교합니다(pnpm test:visual:docker).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
