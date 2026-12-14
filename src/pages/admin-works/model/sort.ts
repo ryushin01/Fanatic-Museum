@@ -23,13 +23,16 @@ const collator = new Intl.Collator('ko');
 
 /** 같은 열을 다시 누르면 방향을 뒤집고, 다른 열을 누르면 오름차순부터 시작합니다. */
 export function nextSort(current: SortState, key: SortKey): SortState {
+  // 열을 바꾸면 앞 열의 방향을 물려받지 않습니다(처음 누른 열이 내림차순으로 시작하면 헷갈림).
   if (current.key !== key) return { key, direction: 'ascending' };
   return { key, direction: current.direction === 'ascending' ? 'descending' : 'ascending' };
 }
 
 /** 고른 열과 방향으로 늘어놓습니다. 원본 배열은 바꾸지 않습니다. */
 export function sortWorks<T extends SortableWork>(works: readonly T[], sort: SortState): T[] {
+  // 오름차순은 1, 내림차순은 -1을 곱해 같은 비교식으로 방향만 뒤집습니다.
   const sign = sort.direction === 'ascending' ? 1 : -1;
+  // toSorted는 새 배열을 돌려주는 안정 정렬이라, 값이 같은 줄은 받은 순서(번호순)를 지킵니다.
   return works.toSorted((a, b) => {
     switch (sort.key) {
       case 'title':
@@ -44,6 +47,7 @@ export function sortWorks<T extends SortableWork>(works: readonly T[], sort: Sor
         }
         return (a.firstReleased - b.firstReleased) * sign;
       default:
+        // 남은 열은 번호입니다. 소장품 번호는 겹치지 않아 항상 순서가 정해집니다.
         return (a.number - b.number) * sign;
     }
   });
