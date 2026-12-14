@@ -48,6 +48,7 @@ export function AdminWorksPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState('');
+  // 거르기·정렬 조건은 주소나 저장소에 남기지 않습니다(화면을 다시 열면 번호 오름차순으로 돌아감).
   const [editedOnly, setEditedOnly] = useState(false);
   const [sort, setSort] = useState(DEFAULT_SORT);
 
@@ -152,6 +153,7 @@ export function AdminWorksPage() {
               <thead>
                 <tr>
                   {COLUMNS.map(({ label, sortKey }) => {
+                    // 정렬할 수 있는 열이면서 지금 그 열로 정렬 중일 때만 참입니다.
                     const active = sortKey !== undefined && sort.key === sortKey;
                     return (
                       // aria-sort는 지금 정렬 중인 열 하나에만 둡니다.
