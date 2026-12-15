@@ -23,7 +23,7 @@ React Router 8 프레임워크 모드의 `appDirectory`를 FSD의 `app` 계층(`
 - 없는 주소는 `404.html`(앱 셸)이 404 화면을 그립니다. 없는 작품·카테고리·작가(`/works/없는-slug` 등)는 그 라우트의 404 경계(`NotFoundBoundary`)가 같은 안내(`NotFoundNotice`)를 그립니다. 루트 오류 경계까지 올라가면 문서 전체를 다시 그리므로, 404는 라우트에서 받고 다른 오류만 루트로 넘깁니다.
 - 미리 그린 HTML과 다르게 그려야 하는 값(주소의 검색 조건 등)은 하이드레이션이 끝난 뒤(`useHydrated()`가 true)에 씁니다. 하이드레이션 중에 다르게 그리면 React가 문서를 다시 그리며 `html`의 테마 속성 같은 것을 지웁니다.
 - 루트 로더는 빌드할 때 푸터의 소장품 수만 넘깁니다. 화면 JS에 소장품 데이터가 실리지 않게 하려는 것입니다.
-- 보안 헤더는 `public/_headers`에 둡니다. 모든 주소에 `nosniff`·Referrer-Policy·Permissions-Policy를 보냅니다. 사이트 화면에는 CSP(`frame-ancestors 'none'`, Sentry 수집 주소 허용)를 보냅니다. 인라인 스크립트(테마·글꼴 로더·React Router 하이드레이션 데이터)가 페이지마다 달라 `script-src`에 `'unsafe-inline'`을 둡니다. Storybook(`/storybook/`)은 미리보기 iframe 때문에 `frame-ancestors 'self'`만 둡니다.
+- 보안 헤더는 `public/_headers`에 둡니다. 모든 주소에 `nosniff`·Referrer-Policy·Permissions-Policy·HSTS(`max-age=31536000`, Storybook 규칙도 떼어 내지 않음)를 보냅니다. 사이트 화면에는 CSP(`frame-ancestors 'none'`, Sentry 수집 주소 허용)를 보냅니다. 인라인 스크립트(테마·글꼴 로더·React Router 하이드레이션 데이터)가 페이지마다 달라 `script-src`에 `'unsafe-inline'`을 둡니다. Storybook(`/storybook/`)은 미리보기 iframe 때문에 `frame-ancestors 'self'`만 둡니다.
 - 미리보기는 `pnpm preview`(sirv)로 합니다. `vite preview`는 폴더의 `index.html` 대신 루트 `index.html`을 돌려줘서 하이드레이션 오류가 납니다.
 
 ## 글꼴
