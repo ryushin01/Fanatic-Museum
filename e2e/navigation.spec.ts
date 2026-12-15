@@ -8,7 +8,8 @@ const plasticModels = works.filter((w) =>
 ).length;
 
 test('본문 바로가기 링크가 첫 초점을 받고 본문으로 이동한다', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium');
+  // WebKit(Safari)은 기본 설정에서 Tab이 링크로 초점을 옮기지 않아(Option+Tab 필요) 브라우저별 동작이 달라 Chromium에서만 본다
+  test.skip(browserName !== 'chromium', 'Tab 키 초점 이동이 브라우저마다 달라 Chromium에서만 검사');
   await page.goto('/');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: '본문 바로가기' });
