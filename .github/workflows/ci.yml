@@ -2,10 +2,8 @@ name: CI
 
 # main 푸시는 문서만 바꾼 커밋을 검사하지 않습니다(앱·Storybook·API에 들어가지 않음).
 # PR은 늘 돌고, 문서만 바뀌면 changes 잡이 빌드 뒤 작업을 건너뛰어 필수 검사 check가 통과로 끝납니다.
+# main 병합 뒤에는 다시 돌리지 않음: 같은 코드를 PR에서 이미 검사했고, 배포는 deploy.yml이 따로 함(2026-12-16 코드 제로 단계 시간 단축 H)
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE', '.github/dependabot.yml']
   pull_request:
 
 # 같은 브랜치에 새로 푸시하면 이전 실행을 취소합니다.
