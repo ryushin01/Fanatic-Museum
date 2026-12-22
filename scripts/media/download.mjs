@@ -31,7 +31,6 @@ import {
   stat,
   rename,
   rm,
-  link,
   statfs,
 } from 'node:fs/promises';
 import { homedir, uptime } from 'node:os';
@@ -41,6 +40,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { notify } from './alert.mjs';
 import { appendLedger as appendLedgerFile, readLedger, shouldRescan } from './ledger.mjs';
+import { linkExisting } from './link-existing.mjs';
 import { MIN_FREE_BYTES, parseSetting, waitForFreeSpace } from './disk-space.mjs';
 import { WALLHAVEN_PAGES, wallhavenItems, wallhavenUrl } from './wallhaven.mjs';
 import {
@@ -957,10 +957,17 @@ async function main() {
           everywhere.get(item.key) ?? (item.md5 ? md5Index.get(item.md5) : undefined);
         if (existing) {
           try {
-            await link(
+            const linked = await linkExisting(
               join(MEDIA, existing.dir, existing.file),
               join(MEDIA, task.slug, existing.file),
             );
+            // 같은 폴더에 이미 같은 파일이 있으면 중복이므로 건너뜁니다.
+            if (linked === 'duplicate') continue;
+            // 원본을 보관함 밖으로 옮겼으면(백업) 이미 가진 그림이므로, 원장에만 적고 다시 받지 않습니다.
+            if (linked === 'moved') {
+              await appendLedger(task.slug, [item.key]);
+              continue;
+            }
             added++;
             const entry = {
               ...existing,
@@ -977,8 +984,6 @@ async function main() {
             await appendLedger(task.slug, [item.key]);
             continue;
           } catch (error) {
-            // 같은 폴더에 이미 같은 파일이 있으면 중복이므로 건너뜁니다.
-            if (error.code === 'EEXIST') continue;
             await log(`${task.slug} ${item.key} 링크 실패: ${error.message}`);
           }
         }
