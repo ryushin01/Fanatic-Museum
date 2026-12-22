@@ -1,12 +1,13 @@
 # 아키텍처
 
-한 사람의 서브컬처 대장정을 소장품처럼 전시하는 정적 사이트입니다. 서버·데이터베이스·계정이 없습니다. 선택 이유는 [ADR-001](adr/001-react-router-정적-사전-렌더링.md), 구체적인 규칙은 [개발 가이드](DEVELOPMENT.md)에 있습니다.
+한 사람의 서브컬처 대장정을 소장품처럼 전시하는 정적 사이트입니다. 서버·데이터베이스·계정이 없습니다. 선택 이유는 [ADR-001](adr/001-react-router-정적-사전-렌더링.md), 구체적인 규칙은 [개발 가이드](DEVELOPMENT.md), 색·글꼴·부품은 [디자인 시스템](DESIGN_SYSTEM.md), 흐름별 그림은 [시퀀스 다이어그램](sequence-diagrams.md), 운영은 [운영 매뉴얼](RUNBOOK.md)에 있습니다.
 
 ## 화면 축
 
 | 축            | 주소                                                                                                    | 설명                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 공개 전시실   | `/`, `/works`, `/works/:slug`, `/categories/:slug`, `/authors`, `/authors/:slug`, `/timeline`, `/about` | 소장품·작가·연표                                                                                                                                            |
+| 인트로        | `/intro`                                                                                                | 어두운 타이틀 화면(CSS 연출, 직접 그린 SVG). 건너뛰기·Esc·ArrowDown·휠로 `/`에 들어감. `noindex`·사이트맵 제외                                              |
 | 백오피스 데모 | `/admin`, `/admin/works`, `/admin/works/:slug`                                                          | 브라우저 안에서만 도는 데모. 입장 표시는 `sessionStorage`, 수정은 `localStorage`에만 남고 공개 사이트에 반영되지 않음. `noindex`·`robots.txt`·사이트맵 제외 |
 | 정적 JSON API | `/api/works.json`, `/api/works/:file`, `/api/categories.json`, `/api/authors.json`                      | 빌드할 때 만든 파일. 스키마는 `openapi/archive.yaml`                                                                                                        |
 | Storybook     | `/storybook/index.html`                                                                                 | 공용 부품 스토리와 axe 검사                                                                                                                                 |
