@@ -1,8 +1,8 @@
 # Fanatic Museum - 서브컬처 대장정
 
 [![CI](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Fanatic-Museum/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.18.1-12dcd4)
-![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
+![version](https://img.shields.io/badge/version-1.18.2-12dcd4)
+![Storybook](https://img.shields.io/badge/Storybook-11-FF4785?logo=storybook&logoColor=white)
 
 애니메이션, 게임, 라이트 노벨, 판타지 소설, 만화·웹툰, 피규어, 프라모델까지. 한 사람의 서브컬처 대장정을 소장품처럼 번호를 붙여 전시하는 박물관입니다.
 
@@ -101,7 +101,7 @@
 | 검색·공유  | canonical·Open Graph·JSON-LD(schema.org), 웹 앱 매니페스트, sitemap·robots                                                                                                                                                    |
 | 모니터링   | Sentry(`@sentry/react-router`), web-vitals                                                                                                                                                                                    |
 | 성능 예산  | Lighthouse CI, size-limit, 반응형 이미지(`srcset`·`fetchpriority`), sharp WebP 변환                                                                                                                                           |
-| 품질       | ESLint(`eslint-plugin-jsx-a11y` strict), Steiger(FSD), Prettier, Vitest + Testing Library, Storybook 10 스토리 테스트, Playwright + axe E2E                                                                                   |
+| 품질       | ESLint(`eslint-plugin-jsx-a11y` strict), Steiger(FSD), Prettier, Vitest + Testing Library, Storybook 11 스토리 테스트, Playwright + axe E2E                                                                                   |
 | 배포       | Cloudflare Workers 정적 자산(보안 헤더·CSP), GitHub Actions, Dependabot                                                                                                                                                       |
 
 ## 시작하기
