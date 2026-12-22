@@ -7,7 +7,7 @@
 
 /*
  * 디자인 토큰(2.0): 레퍼런스(riotters.com)에서 읽은 계산값 그대로의 흰 바탕·거의 검은 글자(#0a0b16)·청록 강조(#12dcd4).
- * 레퍼런스는 글자색이 하나뿐이라 보조 글자색(--color-muted)도 같은 값입니다. 글자 대비는 사용자 지시로 따로 맞추지 않습니다.
+ * 레퍼런스는 글자색이 하나뿐이라 보조 글자색(--color-muted)도 같은 값입니다. 글자 대비는 E2E·Storybook의 axe(color-contrast)가 검사합니다.
  */
 :root {
   color-scheme: light dark;
