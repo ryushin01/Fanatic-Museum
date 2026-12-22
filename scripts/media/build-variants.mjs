@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * 로컬 보관함(기본 ~/Documents/Archive/Fanatic-Museum/<slug>/)의 원본에서 작품마다 이미지를 골라
+ * 로컬 보관함(기본 ~/Documents/Archive/Database/Fanatic-Museum/<slug>/)의 원본에서 작품마다 이미지를 골라
  * 화면용 WebP 변환본(public/media/<slug>/)과 목록(public/media/index.json)을 만듭니다.
  *
  * - <slug>/ 폴더에 직접 넣은 1.png, 2.jpg … 가 있으면 가장 앞에 둡니다(파일만 넣으면 교체, manifest.jsonl 불필요).
  * - 원본 순서(출처의 점수순)를 따르되, 한 출처에 쏠리지 않게 출처를 번갈아 고릅니다.
  * - 너비 640·1280·2048 세 가지를 만들고, 원본보다 크게 늘리지 않습니다.
  * - 이미 만든 변환본은 건너뜁니다.
+ * - 원본을 백업으로 옮겨 보관함에 없어도, 변환본이 남아 있는 이미지는 목록에 그대로 둡니다.
  *
  * 사용: node scripts/media/build-variants.mjs [--per-work 24]
  */
@@ -15,11 +16,13 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { availableEntries } from './available.mjs';
 import { manualEntries } from './manual-files.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ORIGINALS =
-  process.env.FANATIC_MEDIA_DIR ?? join(homedir(), 'Documents', 'Archive', 'Fanatic-Museum');
+  process.env.FANATIC_MEDIA_DIR ??
+  join(homedir(), 'Documents', 'Archive', 'Database', 'Fanatic-Museum');
 const OUT = join(ROOT, 'public', 'media');
 const WIDTHS = [640, 1280, 2048];
 
@@ -81,16 +84,31 @@ async function main() {
   });
   const slugs = entries.filter((d) => d.isDirectory()).map((d) => d.name);
   const index = {};
+  // 지난번에 만든 목록. 원본을 백업으로 옮긴 이미지는 여기 적힌 변환본을 그대로 씁니다.
+  const previous = await readFile(join(OUT, 'index.json'), 'utf8').then(JSON.parse, () => ({}));
 
   for (const slug of slugs) {
+    const files = new Set(await readdir(join(ORIGINALS, slug)));
+    // 지난 목록의 이미지 가운데 변환본 파일이 실제로 남아 있는 것만 다시 쓸 수 있습니다.
+    const kept = new Map();
+    for (const image of previous[slug] ?? []) {
+      if (await exists(join(ROOT, 'public', image.src))) kept.set(image.key, image);
+    }
     const entries = (await readManifest(slug)).filter((e) => !e.file.endsWith('.gif'));
+    // 순서를 먼저 정한 뒤에 쓸 수 있는 것만 남깁니다(거른 뒤에 번갈아 고르면 대표 이미지가 바뀜).
+    const ordered = availableEntries(interleave(entries, entries.length), files, kept);
     // 직접 넣은 이미지(1.png, 2.jpg …)가 있으면 받은 이미지보다 앞에 두어 대표 이미지가 됩니다.
     const manual = await manualEntries(join(ORIGINALS, slug));
-    const picked = [...manual, ...interleave(entries, Math.max(PER_WORK - manual.length, 0))];
+    const picked = [...manual, ...ordered.slice(0, Math.max(PER_WORK - manual.length, 0))];
     const images = [];
     await mkdir(join(OUT, slug), { recursive: true });
 
     for (const entry of picked) {
+      // 원본이 보관함에 없으면 새로 변환할 수 없으므로 남아 있는 변환본을 그대로 씁니다.
+      if (!files.has(entry.file)) {
+        images.push(kept.get(entry.key));
+        continue;
+      }
       try {
         const input = join(ORIGINALS, slug, entry.file);
         const meta = await sharp(input).metadata();
