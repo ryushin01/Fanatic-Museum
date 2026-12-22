@@ -54,7 +54,7 @@ pnpm api:check      # OpenAPI 생성 타입이 커밋된 것과 같은지
 pnpm typecheck
 pnpm test:coverage  # Vitest 단위·컴포넌트 + 커버리지 기준(로직 계층 80%, 전체 기준선)
 pnpm build:all      # 앱 + Storybook(build/client/storybook)
-pnpm size           # size-limit 예산(첫 화면 JS 125 · 전체 JS 260 · CSS 40 kB)
+pnpm size           # size-limit 예산(첫 화면 JS 125 · 전체 JS 265 · CSS 40 kB)
 pnpm test:storybook # 모든 스토리를 Chromium에서 그리고 axe 검사(위반은 오류)
 pnpm test:e2e       # Playwright + axe, 320~1440px, 글자 200%, 키보드, 오프라인
 pnpm test:visual:docker # 시각 회귀(Playwright 공식 Linux 이미지, colima 등 Docker 필요)
