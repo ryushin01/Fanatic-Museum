@@ -17,7 +17,7 @@ v1.8.0부터 공개 전시실은 흰 바탕·거의 검은 글자·청록 강조
 | `--color-focus`                              | `#0b57d0`             | `#8ab4f8`             | 초점 외곽선                    |
 | `--color-overlay`                            | `rgb(10 10 10 / 92%)` | 같음                  | 크게 보기 배경                 |
 
-글자 대비는 E2E(`e2e/axe.ts`)와 Storybook(`addon-a11y`)의 axe `color-contrast`가 검사합니다(백오피스 레퍼런스 자산도 포함, v1.18.5에서 대시보드 단계 표시 색을 `#697f9f`로 보정). 청록(`#12dcd4`)은 글자색이 아니라 면 색으로만 쓰고, 그 위 글자는 `--color-brand-text`입니다.
+글자 대비는 E2E(`e2e/axe.ts`)와 Storybook(`addon-a11y`)의 axe `color-contrast`가 검사합니다. 백오피스 대시보드 단계 표시(`.mission-phases`)만 사용자 결정(2026-11-23, 레퍼런스 색 그대로)에 따라 색을 바꾸지 않고 대비 검사에서 뺍니다(`e2e/axe.ts`의 `CONTRAST_EXEMPT`). 청록(`#12dcd4`)은 글자색이 아니라 면 색으로만 쓰고, 그 위 글자는 `--color-brand-text`입니다.
 
 ## 글꼴·글자 크기
 

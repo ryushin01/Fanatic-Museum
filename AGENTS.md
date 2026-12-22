@@ -73,6 +73,7 @@ pnpm lhci           # Lighthouse CI(성능 0.9, 접근성 1.0, LCP 2.5초 등)
 - 버튼·검색·토글·대화상자는 React Aria Components로 만듭니다. 이전·다음 버튼은 `shared/ui`의 `StepButtons` 하나를 씁니다.
 - 페이지 메타는 `pageMeta()`(`shared/lib/meta.ts`)로 만듭니다. 사이트 주소가 바뀌면 `shared/config/site.ts`의 `url`과 사이트맵 `SITE_URL`을 함께 바꿉니다.
 - 외부 자료의 출처는 화면이 아니라 README `## 출처`에 모읍니다. `sources.json`에 출처 종류를 더하면 README 표도 고칩니다.
+- **점검 시 고치지도 묻지도 않는 것(사용자 결정):** 백오피스 레퍼런스 자산의 색(2026-11-23, 레퍼런스 색 그대로·대비 맞추지 않음). 대비 검사에서는 그 선택자만 `e2e/axe.ts`의 `CONTRAST_EXEMPT`로 뺍니다(지금 `.mission-phases`). 새 위반이 레퍼런스 자산에서 나오면 색을 바꾸지 말고 그 선택자만 더합니다.
 - **접근성(WCAG 2.2·KWCAG 2.2):** 네이티브 요소 먼저, 텍스트 대비 4.5:1 이상, 모든 기능 키보드 조작과 보이는 초점(`outline: none` 단독 금지), 조작 크기 24×24px 이상, 입력칸 레이블과 오류의 `aria-invalid`·`aria-describedby` 연결, 화면 전환 없는 안내는 `role="status"`. 화면 이동 시 `RouteAnnouncer`가 제목을 알리고, 움직임 줄이기에서는 애니메이션·View Transitions를 끕니다. 자동 검사는 `eslint-plugin-jsx-a11y`(strict), Storybook 스토리 axe(`pnpm test:storybook`), Playwright + axe E2E, Lighthouse 접근성 1.0입니다. 자동 검사를 통과해도 키보드·초점·대체 텍스트는 직접 확인합니다.
 
 ## 6. Git·PR
