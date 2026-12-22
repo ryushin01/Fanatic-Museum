@@ -9,7 +9,7 @@
 - **인트로**(`/intro`): tradmontero.com 타이틀 화면의 연출 순서를 CSS만으로 옮긴 어두운 첫 화면입니다(`pages/intro`). 건너뛰기 링크·Esc·ArrowDown·휠·"Press ▼ to continue"로 `/`에 들어가고, 푸터 "인트로 다시 보기"로 다시 엽니다. 루트 레이아웃이 머리글·푸터를 그리지 않고, 검색에 싣지 않으며(`noindex`, 사이트맵 제외, `robots.txt`), 움직임 줄이기에서는 완성된 모습으로 보여 줍니다. 글꼴은 `intro-page.module.css`의 `--font-intro*` 변수 네 줄에 모았고(Google Fonts OFL, `public/intro-ref/fonts/`), 그림은 직접 그린 SVG(`intro-art.tsx`)입니다.
 - 운영: https://fanatic-museum-ryushin01.ryushin01.workers.dev/ · Storybook `/storybook/index.html` · 정적 API `/api/works.json`
 - **백오피스 데모**(`/admin`, `/admin/works`, `/admin/works/:slug`): 서버·계정 없이 브라우저 안에서만 돕니다. 인트로 로딩(erikte-travel.space HUD + 4goal.app 스크롤 다운 버튼) → "관리자로 둘러보기" 입장(`sessionStorage`) → 대시보드(aintronerd.com 레이아웃) / 전시 콘텐츠 목록·상세·편집(수정은 `localStorage`에만, 공개 사이트에는 반영 안 됨). 공개 사이트 동작은 건드리지 않습니다. 검색에 싣지 않습니다(`noindex`, 사이트맵 제외, `robots.txt`).
-- 작품 이미지는 저작권 때문에 저장소·배포본에 넣지 않고 관리자 컴퓨터(`~/Documents/Archive/Fanatic-Museum/`)에만 둡니다. 공개 사이트는 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
+- 작품 이미지는 저작권 때문에 저장소·배포본에 넣지 않고 관리자 컴퓨터(`~/Documents/Archive/Database/Fanatic-Museum/`)에만 둡니다. 공개 사이트는 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
 - **이미지 다운로더**(`scripts/media/`): 출처·검색 태그는 `scripts/media/sources.json`에서 작품 slug별로 정합니다. `pnpm media:download`로 받고 `pnpm media:build`로 `public/media/`에 WebP 변환본을 만듭니다. macOS LaunchAgent로 등록해 자동으로 돌립니다.
   - `pnpm media:agent install [한도GB]`(기본 200) · `pause [시간]`(기본 6시간 뒤 또는 재부팅 때 자동 재개) · `resume` · `status` · `uninstall`(완전 해제, 다시 켜지지 않음). 스크립트는 `scripts/media/launch-agent.sh`입니다.
   - 잠시 멈출 때는 `uninstall`이 아니라 `pause`를 씁니다. 보관함 위치를 바꾸면 `FANATIC_MEDIA_DIR=<새 위치> pnpm media:agent install 200`으로 다시 등록합니다.

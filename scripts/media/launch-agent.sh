@@ -22,7 +22,7 @@ NOTIFY_LABEL=com.ryushin0.fanatic-museum-progress
 NOTIFY_PLIST=~/Library/LaunchAgents/$NOTIFY_LABEL.plist
 NOTIFY_INTERVAL=${FANATIC_NOTIFY_INTERVAL:-7200}
 REPO=${0:A:h:h:h}
-MEDIA=${FANATIC_MEDIA_DIR:-$HOME/Documents/Archive/Fanatic-Museum}
+MEDIA=${FANATIC_MEDIA_DIR:-$HOME/Documents/Archive/Database/Fanatic-Museum}
 DOMAIN=gui/$(id -u)
 # 잠시 멈춘 다운로드를 정한 시각에 다시 켜는 항목. 로그인할 때 저절로 올라오지 않도록 LaunchAgents 밖에 둡니다.
 # macOS는 백그라운드 작업이 ~/Documents를 읽지 못하게 막으므로, 이 항목은 Documents 밖의 파일과 명령만 씁니다.

@@ -12,7 +12,8 @@ import { categories } from '../../src/entities/category/model/categories.ts';
 import { works } from '../../src/entities/work/model/works.ts';
 
 const ORIGINALS =
-  process.env.FANATIC_MEDIA_DIR ?? join(homedir(), 'Documents', 'Archive', 'Fanatic-Museum');
+  process.env.FANATIC_MEDIA_DIR ??
+  join(homedir(), 'Documents', 'Archive', 'Database', 'Fanatic-Museum');
 
 /** 쉼표·따옴표·줄바꿈이 들어간 값은 따옴표로 감쌉니다. */
 const cell = (value) => (/[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
