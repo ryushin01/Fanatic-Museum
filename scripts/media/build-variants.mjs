@@ -3,6 +3,7 @@
  * 로컬 보관함(기본 ~/Documents/Archive/Fanatic-Museum/<slug>/)의 원본에서 작품마다 이미지를 골라
  * 화면용 WebP 변환본(public/media/<slug>/)과 목록(public/media/index.json)을 만듭니다.
  *
+ * - <slug>/ 폴더에 직접 넣은 1.png, 2.jpg … 가 있으면 가장 앞에 둡니다(파일만 넣으면 교체, manifest.jsonl 불필요).
  * - 원본 순서(출처의 점수순)를 따르되, 한 출처에 쏠리지 않게 출처를 번갈아 고릅니다.
  * - 너비 640·1280·2048 세 가지를 만들고, 원본보다 크게 늘리지 않습니다.
  * - 이미 만든 변환본은 건너뜁니다.
@@ -14,6 +15,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { manualEntries } from './manual-files.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ORIGINALS =
@@ -82,7 +84,9 @@ async function main() {
 
   for (const slug of slugs) {
     const entries = (await readManifest(slug)).filter((e) => !e.file.endsWith('.gif'));
-    const picked = interleave(entries, PER_WORK);
+    // 직접 넣은 이미지(1.png, 2.jpg …)가 있으면 받은 이미지보다 앞에 두어 대표 이미지가 됩니다.
+    const manual = await manualEntries(join(ORIGINALS, slug));
+    const picked = [...manual, ...interleave(entries, Math.max(PER_WORK - manual.length, 0))];
     const images = [];
     await mkdir(join(OUT, slug), { recursive: true });
 
