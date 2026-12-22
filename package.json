@@ -1,6 +1,6 @@
 {
   "name": "fanatic-museum",
-  "version": "1.17.2",
+  "version": "1.18.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.16.1",
@@ -80,6 +80,7 @@
     "api:types": "openapi-typescript openapi/archive.yaml -o src/shared/api/schema.d.ts",
     "media:download": "node scripts/media/download.mjs",
     "media:build": "node scripts/media/build-variants.mjs",
+    "media:folders": "node scripts/media/folder-table.mjs",
     "size": "size-limit",
     "lhci": "lhci autorun",
     "storybook": "storybook dev -p 6006",
