@@ -101,7 +101,7 @@
 | 검색·공유  | canonical·Open Graph·JSON-LD(schema.org), 웹 앱 매니페스트, sitemap·robots                                                                                                                                                    |
 | 모니터링   | Sentry(`@sentry/react-router`), web-vitals                                                                                                                                                                                    |
 | 성능 예산  | Lighthouse CI, size-limit, 반응형 이미지(`srcset`·`fetchpriority`), sharp WebP 변환                                                                                                                                           |
-| 품질       | ESLint(`eslint-plugin-jsx-a11y` strict), Steiger(FSD), Prettier, Vitest + Testing Library, Storybook 10 스토리 테스트, Playwright + axe E2E                                                                                   |
+| 품질       | ESLint(`eslint-plugin-jsx-a11y` strict), Steiger(FSD), Prettier, Vitest + Testing Library, Storybook 11 스토리 테스트, Playwright + axe E2E                                                                                   |
 | 배포       | Cloudflare Workers 정적 자산(보안 헤더·CSP), GitHub Actions, Dependabot                                                                                                                                                       |
 
 ## 시작하기
