@@ -30,8 +30,8 @@ const preview: Preview = {
   decorators: [withRouter, withMotion],
   parameters: {
     layout: 'fullscreen',
-    // 사용자 지시(2026-11-23)로 글자 대비(color-contrast)만 끄고 나머지 규칙은 오류로 검사합니다.
-    a11y: { test: 'error', config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+    // 글자 대비(color-contrast)를 포함한 모든 규칙을 오류로 검사합니다(2026-12-23 대비 규칙 다시 켬).
+    a11y: { test: 'error' },
   },
   tags: ['autodocs'],
 };

@@ -96,3 +96,41 @@ sequenceDiagram
     이용자->>호스팅: GET /api/works.json
     호스팅-->>이용자: { total, items } (JSON, CORS 허용)
 ```
+
+## 4. 백오피스 데모: 입장·편집·나가기
+
+서버·계정 없이 브라우저 안에서만 돕니다. 목록·상세 화면은 빌드할 때 원본 소장품으로 미리 그려 두고(`admin-works`·`admin-work`의 `loader.server.ts`), 입장 여부는 `sessionStorage`(`fm-admin-demo`, 탭을 닫으면 풀림), 수정본은 `localStorage`(`fm-admin-work-edits`)에만 둡니다. 공개 전시실은 수정본을 읽지 않습니다. 저장소를 쓸 수 없는 브라우저에서는 입장 표시를 메모리에 두고, 저장 실패를 `role="status"` 문구로 알립니다.
+
+```mermaid
+sequenceDiagram
+    actor 관리자 as 방문자
+    participant 틀 as AdminFrame<br/>(widgets/admin-shell)
+    participant 세션 as session-flag<br/>(sessionStorage)
+    participant 상세 as AdminWorkPage<br/>(pages/admin-work)
+    participant 수정본 as work-edits-store<br/>(localStorage)
+
+    관리자->>틀: /admin/works/:slug 열기(미리 그린 HTML)
+    틀->>세션: useSessionFlag(DEMO_KEY)
+    세션-->>틀: false(하이드레이션 전에도 false)
+    틀-->>관리자: DemoGate("관리자로 둘러보기")
+    관리자->>틀: 관리자로 둘러보기
+    틀->>세션: enterDemo() → fm-admin-demo=1
+    세션-->>틀: 변경 이벤트로 다시 그림
+    틀->>상세: 화면 열기
+    상세->>수정본: useWorkEdits()
+    수정본-->>상세: 저장된 수정본(없으면 빈 값)
+    상세-->>관리자: applyEdit(원본, 수정본)으로 그린 상세·편집 양식
+    관리자->>상세: 수정하고 저장
+    상세->>수정본: saveWorkEdit(slug, 수정)
+    alt 저장소를 쓸 수 있음
+        수정본-->>상세: true(같은 탭 구독자에게 변경 이벤트)
+        상세-->>관리자: "저장했습니다…공개 사이트에는 반영되지 않습니다"(role="status")
+    else 저장소가 막힘
+        수정본-->>상세: false
+        상세-->>관리자: "이 브라우저에서는 저장할 수 없습니다"(role="status")
+    end
+    관리자->>틀: 나가기
+    틀->>수정본: leaveDemo() → resetAllWorkEdits()
+    틀->>세션: fm-admin-demo 지움
+    틀-->>관리자: DemoGate
+```
