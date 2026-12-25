@@ -167,6 +167,17 @@ test.describe('전시 콘텐츠', () => {
     await expect(page.getByRole('row').nth(1)).toContainText(first.title);
   });
 
+  test('셀렉트 화살표는 오른쪽 테두리에서 글자 여백만큼 떨어져 있다', async ({ page }) => {
+    for (const path of ['/admin/works', `/admin/works/${first.slug}`]) {
+      await page.goto(path);
+      const select = page.getByRole('combobox').first();
+      // 네이티브 화살표를 끄고, 오른쪽 9px 자리의 그림과 긴 글이 겹치지 않을 안쪽 여백을 둔다
+      await expect(select).toHaveCSS('appearance', 'none');
+      await expect(select).toHaveCSS('background-position', 'calc(100% - 9px) 50%');
+      await expect(select).toHaveCSS('padding-right', '32px');
+    }
+  });
+
   test('상세·편집: 오류는 그 칸에 연결되고, 저장한 수정은 새로 열어도 남는다', async ({ page }) => {
     await page.goto('/admin/works');
     await page.getByRole('link', { name: first.title, exact: true }).click();

@@ -103,7 +103,7 @@ export function AdminWorksPage() {
             분류
             <select
               id={categoryId}
-              className={styles.control}
+              className={`${styles.control} backoffice-select`}
               value={category}
               onChange={(event) => setCategory(event.target.value)}
             >
@@ -119,7 +119,7 @@ export function AdminWorksPage() {
             상태
             <select
               id={statusId}
-              className={styles.control}
+              className={`${styles.control} backoffice-select`}
               value={status}
               onChange={(event) => setStatus(event.target.value)}
             >
