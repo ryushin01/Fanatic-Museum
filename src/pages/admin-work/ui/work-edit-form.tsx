@@ -139,7 +139,7 @@ export function WorkEditForm({ initial, edited, onSave, onReset }: WorkEditFormP
         </label>
         <select
           id={`${ids}-status`}
-          className={styles.control}
+          className={`${styles.control} backoffice-select`}
           value={draft.status}
           onChange={(event) => {
             if (isStatus(event.target.value)) set('status', event.target.value);

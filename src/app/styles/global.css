@@ -410,3 +410,25 @@ button {
     animation: none;
   }
 }
+
+/*
+ * 백오피스 셀렉트(어두운 고정 배색). 네이티브 화살표는 오른쪽 테두리에 붙어 그려지므로 직접 그립니다.
+ * 보이는 꺾쇠 끝과 테두리 사이를 왼쪽 글자 여백(12px)에 맞춥니다(그림 둘레의 빈 공간 약 3px을 뺀 9px).
+ */
+select.backoffice-select:not([multiple], [size]) {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6' fill='none' stroke='%23daeaff' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 16px;
+}
+
+/* 강제 색 모드에서는 시스템 색으로 그려지는 네이티브 화살표로 되돌립니다. */
+@media (forced-colors: active) {
+  select.backoffice-select:not([multiple], [size]) {
+    appearance: auto;
+    padding-right: 12px;
+    background-image: none;
+  }
+}
