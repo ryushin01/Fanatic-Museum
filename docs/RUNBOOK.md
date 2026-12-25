@@ -23,7 +23,7 @@
 
 ## 자주 만나는 문제
 
-- **병합했는데 배포가 안 올라옴:** Actions의 Deploy 실행 결과와 저장소 시크릿(`CLOUDFLARE_*`)을 확인합니다. 시크릿이 없으면 건너뜁니다. Deploy를 수동 실행하거나 깨끗한 worktree에서 `pnpm deploy`로 올립니다.
+- **병합했는데 배포가 안 올라옴:** Actions의 Deploy 실행 결과와 저장소 시크릿(`CLOUDFLARE_*`)을 확인합니다. 시크릿이 없으면 '배포하지 않음' 경고와 함께 건너뜁니다. Deploy를 수동 실행하거나(`main`에서만 배포됨) 깨끗한 worktree에서 `pnpm deploy`로 올립니다.
 - **작품 이미지가 안 보임:** 정상입니다. 배포본에는 이미지가 없고 자리 표시 그래픽을 보여 줍니다. 로컬 이미지가 깨지면 `public/media`와 보관함(`~/Documents/Archive/Database/Fanatic-Museum/`)을 확인합니다.
 - **CI의 E2E가 가끔 실패:** 하이드레이션이 끝나기 전에 입력하는 테스트가 원인인 경우가 있었습니다(v1.12.1). 초점·하이드레이션을 기다리게 고칩니다.
 - **시각 회귀가 어긋남:** macOS 이미지는 쓰지 않습니다. `pnpm test:visual:docker --update-snapshots`로 다시 만듭니다.
