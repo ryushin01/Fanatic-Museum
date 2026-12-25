@@ -53,7 +53,7 @@
 
 **[백오피스 열기](https://fanatic-museum-ryushin01.ryushin01.workers.dev/admin)**
 
-**들어가는 방법:** `/admin`을 열면 인트로 로딩 화면이 나옵니다. 화면 한가운데의 스크롤 다운 버튼(또는 Esc)을 누르면 바로 넘어가고, 가만히 두면 6초 뒤 자동으로 넘어갑니다. 이어서 **관리자로 둘러보기**를 누르면 대시보드로 들어갑니다. 인트로는 탭을 연 뒤 처음 한 번만 보입니다.
+**들어가는 방법:** `/admin`을 열면 인트로 로딩 화면이 나옵니다(탭마다 처음 한 번). 한가운데의 스크롤 다운 버튼이나 Esc를 누르거나 6초를 기다린 뒤, **관리자로 둘러보기**를 누르면 대시보드로 들어갑니다.
 
 | 되는 것                                                                                                                       | 안 되는 것                                                                |
 | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -69,7 +69,7 @@
 | ---------------------------------------------------------------------------- | ------------------------------------------------------ |
 | ![유리 두뇌와 계기판 카드가 있는 관제 화면](docs/images/admin-dashboard.jpg) | ![소장품 상세와 편집 양식](docs/images/admin-work.jpg) |
 
-디자인은 세 레퍼런스를 허락을 받고 그대로 옮긴 것입니다. 본 화면은 aintronerd.com, 인트로 로딩은 erikte-travel.space, 인트로 한가운데 버튼은 4goal.app의 스크롤 다운 버튼입니다. 원본 스크립트·스타일·이미지·글꼴을 `public/admin-ref/`에 받아 두고 쓰므로 바깥 네트워크 없이도 뜹니다(출처는 아래 [출처](#출처)). 백오피스는 검색에 싣지 않습니다(`noindex`, `robots.txt`의 `Disallow: /admin`).
+디자인은 허락받은 세 레퍼런스(본 화면 aintronerd.com, 인트로 로딩 erikte-travel.space, 스크롤 다운 버튼 4goal.app)를 그대로 옮겼습니다. 원본 자산을 `public/admin-ref/`에 받아 두어 바깥 네트워크 없이도 뜹니다([출처](#출처)). 검색에는 싣지 않습니다(`noindex`, `robots.txt`의 `Disallow: /admin`).
 
 ## 주요 기능
 
@@ -115,13 +115,11 @@ pnpm install
 pnpm dev    # http://localhost:5173
 ```
 
-`.env` 없이 clone → install → `pnpm dev`, `pnpm build && pnpm preview`가 바로 돕니다. 비밀값이 필요한 곳은 오류 수집(Sentry, `VITE_SENTRY_DSN`)뿐이고, 비워 두면 Sentry를 받지 않습니다.
+`.env` 없이 바로 돕니다. 환경 변수는 오류 수집용 `VITE_SENTRY_DSN`(선택, `.env.example`)뿐이고 비워 두면 Sentry를 받지 않습니다.
 
 ### 오프라인으로 보기
 
-사이트는 네트워크가 끊겨도 그대로 보입니다. 소장품 데이터는 빌드할 때 HTML과 정적 JSON(`/api/works.json`)에 들어가고, 글꼴·아이콘은 같은 사이트에서 주며(외부 CDN 없음), 작품 이미지는 배포본에 없고 대표색과 번호로 그린 자리 표시 그래픽을 씁니다(저작권 때문, [소장품 이미지](docs/DEVELOPMENT.md#소장품-이미지)). 바깥 주소는 README·작가 페이지의 링크(나무위키 등)뿐이고, 화면을 그리는 데 쓰지 않습니다.
-
-로컬 보관함 이미지가 있어도 파일을 받지 못하면(보관함에서 지움, 네트워크 끊김) 그 이미지만 같은 자리 표시 그래픽으로 바뀌고, 크게 보기에서는 불러오지 못했다는 안내를 보여 줍니다.
+사이트는 네트워크가 끊겨도 그대로 보입니다. 소장품 데이터는 빌드할 때 HTML과 정적 JSON에 들어가고, 글꼴·아이콘은 같은 사이트에서 주며(외부 CDN 없음), 작품 이미지 자리에는 대표색과 번호로 그린 자리 표시 그래픽을 씁니다([소장품 이미지](docs/DEVELOPMENT.md#소장품-이미지)). 로컬 보관함 이미지를 받지 못해도 그 이미지만 자리 표시 그래픽으로 바뀝니다.
 
 ```bash
 pnpm build && pnpm preview  # 한 번 빌드한 뒤에는 네트워크 없이 http://localhost:4173
@@ -141,16 +139,20 @@ pnpm test:offline:prod      # 운영 배포본에서 바깥 요청(Sentry 등)�
 | `pnpm test:coverage` / `test:visual:docker` | 커버리지 기준 / 시각 회귀(Playwright 공식 Linux 이미지)                                    |
 | `pnpm api:types`                            | OpenAPI 문서에서 타입 다시 생성                                                            |
 | `pnpm og:build`                             | 공유 미리보기 이미지(`public/og/`) 다시 만들기                                             |
+| `pnpm screenshots`                          | 이 README의 화면(`docs/images/`) 다시 찍기(`pnpm build:all` → `pnpm preview` 뒤)           |
 
 ## 프로젝트 구조
 
 ```
+docs/            개발 가이드·아키텍처·디자인 시스템·운영 문서, README 화면(images/)
 openapi/         정적 API 문서(OpenAPI 3.1)
+public/          보안 헤더(_headers), 공유 이미지(og/), 인트로·백오피스 레퍼런스 자산(intro-ref/, admin-ref/)
+scripts/         검사(check.mjs)·화면 촬영·공유 이미지·사이트맵 스크립트
 scripts/media/   이미지 다운로드·변환 스크립트와 작품별 출처
 e2e/             E2E 테스트 (접근성·레이아웃·이동·API·오프라인)
 src/
 ├─ app/          루트 레이아웃, 라우트, 전역 스타일, 모니터링
-├─ pages/        홈, 소장품, 작품, 카테고리, 작가, 연표, 소개, 백오피스(대시보드·전시 콘텐츠)
+├─ pages/        홈, 소장품, 작품, 카테고리, 작가, 연표, 소개, 인트로, 백오피스(대시보드·전시 콘텐츠)
 ├─ widgets/      헤더(테마 전환), 푸터, 소장품 목록, 백오피스 틀(데모 입장)
 ├─ entities/     소장품, 카테고리, 작가
 └─ shared/       API 타입, 설정, 유틸리티, 공용 UI
@@ -182,7 +184,7 @@ src/
 | MedievalSharp               | 공유 이미지의 영문 제목                         | 400          | Wojciech Kalinowski                                | SIL OFL 1.1                          | [Google Fonts](https://fonts.google.com/specimen/MedievalSharp)                                                      |
 | 국립박물관문화재단 클래식체 | 한글 (제목·본문)                                | 500·700      | 국립박물관문화재단                                 | 무료(배포·웹 임베딩 가능, 수정 금지) | [눈누](https://noonnu.cc/font_page/326)                                                                              |
 
-모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 갈무리11과 민산스는 `pnpm fonts:galmuri`·`pnpm fonts:intro-ko`가 쓰는 글자만 남긴 서브셋을 만듭니다. 클래식체는 수정할 수 없어 원본 파일을 그대로 쓰고, 글자가 중간에 바뀌지 않게 다 받을 때까지 로딩 화면으로 덮습니다(동작은 [개발 가이드](docs/DEVELOPMENT.md#글꼴)). 라이선스 요지는 `src/app/fonts/museum-classic/LICENSE.txt`에 있습니다.
+모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 갈무리11·민산스 서브셋은 `pnpm fonts:galmuri`·`pnpm fonts:intro-ko`로 만듭니다. 클래식체는 수정 금지라 원본을 그대로 쓰고 다 받을 때까지 로딩 화면으로 덮습니다([개발 가이드](docs/DEVELOPMENT.md#글꼴), 라이선스 요지 `src/app/fonts/museum-classic/LICENSE.txt`).
 
 ## 출처
 
