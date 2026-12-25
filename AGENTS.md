@@ -96,7 +96,7 @@ pnpm lhci           # Lighthouse CI(성능 0.9, 접근성 1.0, LCP 2.5초 등)
 - 보안 헤더(CSP 등)는 `public/_headers`에 있습니다. 새 외부 출처를 쓰면 CSP를 함께 고칩니다.
 - 사용자가 배포일을 정해 두면 그 전에는 병합하지 않고 PR만 올려 둡니다.
 - 릴리스: 병합 커밋(전체 SHA)에 태그 `vX.Y.Z`, GitHub 릴리스 제목 `vX.Y.Z`, 본문은 CHANGELOG의 해당 내용.
-- 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`(DONE 확인), 보관함 계획 문서 `~/Documents/Obsidian Vault/Fanatic-Museum v1.0.0 고도화 계획.md`에 날짜와 진행 기록. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
+- 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`(DONE 확인), 보관함 계획 문서 `~/Documents/Obsidian Vault/01_Projects/Fanatic-Museum/Fanatic-Museum v1.0.0 고도화 계획.md`에 날짜와 진행 기록. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
 
 ## 8. 보안·주의사항
 
