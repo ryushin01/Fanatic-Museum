@@ -92,7 +92,7 @@ pnpm lhci           # Lighthouse CI(성능 0.9, 접근성 1.0, LCP 2.5초 등)
 
 ## 7. 배포·릴리스
 
-- Cloudflare Worker `fanatic-museum-ryushin01`(정적 자산, `wrangler.jsonc`). `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy`(= `CI=1 pnpm build:all` → `wrangler deploy`)로 **`main`만 운영 배포**합니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 '배포하지 않음' 경고와 함께 건너뜀. 수동 실행도 `main`만 배포하고, 올린 뒤 운영 주소가 응답하지 않으면 실패). PR 미리보기는 없습니다. 2026-12-06 Vercel 팀 일시 중지로 옮겼고 되돌리는 방법은 `DEPLOYMENT.md`. **배포 빌드는 반드시 `CI=1`**(저작권 이미지 삭제).
+- Cloudflare Worker `fanatic-museum-ryushin01`(정적 자산, `wrangler.jsonc`). `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy`(= `CI=1 pnpm build:all` → `wrangler deploy`)로 **`main`만 운영 배포**합니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 실패. `production` 환경은 `main`에서만. 수동 실행도 `main`만 배포하고, 올린 뒤 운영 주소가 응답하지 않으면 실패). PR 미리보기는 없습니다. 2026-12-06 Vercel 팀 일시 중지로 옮겼고 되돌리는 방법은 `DEPLOYMENT.md`. **배포 빌드는 반드시 `CI=1`**(저작권 이미지 삭제).
 - 보안 헤더(CSP 등)는 `public/_headers`에 있습니다. 새 외부 출처를 쓰면 CSP를 함께 고칩니다.
 - 사용자가 배포일을 정해 두면 그 전에는 병합하지 않고 PR만 올려 둡니다.
 - 릴리스: 병합 커밋(전체 SHA)에 태그 `vX.Y.Z`, GitHub 릴리스 제목 `vX.Y.Z`, 본문은 CHANGELOG의 해당 내용.
