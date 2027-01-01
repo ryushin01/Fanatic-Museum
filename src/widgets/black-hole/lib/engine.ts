@@ -231,29 +231,40 @@ export function createEngine(
     S.retEnd = S.t + strands.longest() * 0.9 + 0.55;
   }
 
-  // ---- 제목 고쳐 쓰기와 해 보기 묶음
+  // ---- 제목·소개 고쳐 쓰기와 해 보기 묶음
   let lab: Lab | null = null;
   let title: HTMLElement | null = null;
-  /** 고치기 전의 제목(요소마다의 자식과 글자). React가 그린 마디를 그대로 되돌리려고 적어 둡니다. */
-  let original: { children: [Element, Node[]][]; texts: [Text, string][]; edited: boolean } | null =
-    null;
+  /** 고쳐 쓸 수 있는 글과 고치기 전의 모습. React가 그린 마디를 그대로 되돌리려고 적어 둡니다. */
+  let editable: {
+    element: HTMLElement;
+    children: [Element, Node[]][];
+    texts: [Text, string][];
+    edited: boolean;
+  }[] = [];
 
-  function decorate() {
-    title = site.querySelector<HTMLElement>('main h1');
-    if (!title) return;
+  function remember(element: HTMLElement) {
     const children: [Element, Node[]][] = [];
     const texts: [Text, string][] = [];
-    const walk = (element: Element) => {
-      children.push([element, [...element.childNodes]]);
-      element.childNodes.forEach((node) => {
+    const walk = (parent: Element) => {
+      children.push([parent, [...parent.childNodes]]);
+      parent.childNodes.forEach((node) => {
         if (node instanceof Element) walk(node);
         else if (node instanceof Text) texts.push([node, node.data]);
       });
     };
-    walk(title);
-    original = { children, texts, edited: false };
-    title.setAttribute('contenteditable', 'plaintext-only');
-    title.setAttribute('spellcheck', 'false');
+    walk(element);
+    return { element, children, texts, edited: false };
+  }
+
+  function decorate() {
+    title = site.querySelector<HTMLElement>('main h1');
+    if (!title) return;
+    const lede = title.nextElementSibling;
+    editable = [title, ...(lede instanceof HTMLParagraphElement ? [lede] : [])].map(remember);
+    editable.forEach(({ element }) => {
+      element.setAttribute('contenteditable', 'plaintext-only');
+      element.setAttribute('spellcheck', 'false');
+    });
     lab = createLab(options.labStyles, feed);
     title.parentElement?.after(lab.root);
   }
@@ -261,18 +272,17 @@ export function createEngine(
   function undecorate() {
     lab?.root.remove();
     lab = null;
-    if (title && original) {
-      title.removeAttribute('contenteditable');
-      title.removeAttribute('spellcheck');
-      if (original.edited) {
-        original.children.forEach(([element, nodes]) => element.replaceChildren(...nodes));
-        original.texts.forEach(([text, data]) => {
-          text.data = data;
-        });
-      }
-    }
+    editable.forEach(({ element, children, texts, edited }) => {
+      element.removeAttribute('contenteditable');
+      element.removeAttribute('spellcheck');
+      if (!edited) return;
+      children.forEach(([parent, nodes]) => parent.replaceChildren(...nodes));
+      texts.forEach(([text, data]) => {
+        text.data = data;
+      });
+    });
     title = null;
-    original = null;
+    editable = [];
   }
 
   function feed(word: HTMLElement) {
@@ -471,9 +481,10 @@ export function createEngine(
       'input',
       (event) => {
         items = null;
-        if (event.target !== title || !original) return;
-        original.edited = true;
-        lab?.tick('type');
+        const target = editable.find(({ element }) => element === event.target);
+        if (!target) return;
+        target.edited = true;
+        if (target.element === title) lab?.tick('type');
       },
       { signal },
     );

@@ -127,8 +127,8 @@ beforeEach(() => {
   });
 
   document.body.innerHTML = `
-    <div id="slot"><div id="site"><main><header><h1><span>파나틱 뮤지엄</span></h1></header>
-    <p>한 사람의 대장정</p><img alt=""></main></div></div><div id="hint"></div><button id="handle"></button>`;
+    <div id="slot"><div id="site"><main><header><h1><span>파나틱 뮤지엄</span></h1><p>한 사람의 대장정</p></header>
+    <img alt=""></main></div></div><div id="hint"></div><button id="handle"></button>`;
   const get = (id: string) => document.getElementById(id)!;
   [slot, site, hint, handle] = [get('slot'), get('site'), get('hint'), get('handle')];
   engine = createEngine(
@@ -236,7 +236,7 @@ describe('블랙홀 본체', () => {
     expect([...CSS.highlights.values()][0]!.size).toBe(0);
   });
 
-  it('고쳐 쓴 제목은 끄면 원래 글과 마디로 돌아온다', () => {
+  it('고쳐 쓴 제목과 소개는 끄면 원래 글과 마디로 돌아온다', () => {
     const title = document.querySelector('h1')!;
     const text = title.firstElementChild!.firstChild!;
     engine.setOn(true);
@@ -244,11 +244,16 @@ describe('블랙홀 본체', () => {
     expect(title).toHaveAttribute('contenteditable', 'plaintext-only');
     title.textContent = '내 박물관';
     title.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    const lede = title.nextElementSibling!;
+    lede.textContent = '고친 소개';
+    lede.dispatchEvent(new InputEvent('input', { bubbles: true }));
     engine.setOn(false);
     pass(3);
     expect(title).not.toHaveAttribute('contenteditable');
     expect(title.firstElementChild!.firstChild).toBe(text);
     expect(title).toHaveTextContent('파나틱 뮤지엄');
+    expect(lede).toHaveTextContent('한 사람의 대장정');
+    expect(lede).not.toHaveAttribute('contenteditable');
   });
 
   it('화면을 옮기면 해 보기 묶음을 새 화면의 제목 아래에 다시 끼운다', () => {
