@@ -6,17 +6,12 @@ import './html-in-canvas';
 import { BC, NA, NB, NP } from '../model/physics';
 import type { LightTables } from '../model/physics';
 
-import { FS_BLIT, FS_EMISSION, FS_LENS, FS_STRAND, VS, VS_STRAND } from './shaders';
+import { FS_EMISSION, FS_LENS, FS_STRAND, VS, VS_STRAND } from './shaders';
 import { FLOATS, MAX_INDICES, MAX_VERTICES } from './strands';
 import type { Strands } from './strands';
 
 /** 삼킨 글자를 떠 두는 사본의 세로 길이(화면 높이의 몇 배). 스크롤하며 삼켜도 서로 덮지 않게 넉넉히 둡니다. */
 const SNAP_SCREENS = 3;
-
-interface Program {
-  p: WebGLProgram;
-  u: Record<string, WebGLUniformLocation | null>;
-}
 
 export interface Frame {
   /** 블랙홀 가운데(CSS px)와 배율 */
@@ -50,39 +45,43 @@ export function createRenderer(
 ) {
   const canvas = gl.canvas;
 
-  function program(vs: string, fs: string, names: string[]): Program {
+  /** 셰이더를 묶습니다. 그림 칸 번호(samplers)는 바뀌지 않아 만들 때 한 번만 적습니다. */
+  function program(vs: string, fs: string, inputs: string[], samplers: Record<string, number>) {
     const p = gl.createProgram();
     for (const [type, source] of [
       [gl.VERTEX_SHADER, vs],
       [gl.FRAGMENT_SHADER, fs],
     ] as const) {
       const shader = gl.createShader(type);
-      if (!shader) throw new Error('셰이더를 만들지 못했습니다');
+      if (!shader) continue;
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        throw new Error(gl.getShaderInfoLog(shader) ?? '셰이더 오류');
-      }
       gl.attachShader(p, shader);
     }
-    names.forEach((name, i) => gl.bindAttribLocation(p, i, name));
+    inputs.forEach((name, i) => gl.bindAttribLocation(p, i, name));
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(p) ?? '셰이더 연결 오류');
-    }
-    const u: Program['u'] = {};
-    const count: number = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < count; i++) {
-      const name = gl.getActiveUniform(p, i)?.name;
-      if (name) u[name] = gl.getUniformLocation(p, name);
-    }
-    return { p, u };
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('블랙홀 셰이더 오류');
+    gl.useProgram(p);
+    const at = (name: string) => gl.getUniformLocation(p, name);
+    for (const name in samplers) gl.uniform1i(at(name), samplers[name]!);
+    const places = new Map<string, WebGLUniformLocation | null>();
+    /** 이 셰이더로 바꾸고 값을 넣습니다. 수 하나·둘·셋을 길이로 가립니다. */
+    return (values: Record<string, readonly number[]>) => {
+      gl.useProgram(p);
+      for (const name in values) {
+        if (!places.has(name)) places.set(name, at(name));
+        const place = places.get(name) ?? null;
+        const value = values[name]!;
+        if (value.length === 1) gl.uniform1fv(place, value);
+        else if (value.length === 2) gl.uniform2fv(place, value);
+        else gl.uniform3fv(place, value);
+      }
+    };
   }
 
-  const lens = program(VS, FS_LENS, ['p']);
-  const blit = program(VS, FS_BLIT, ['p']);
-  const strand = program(VS_STRAND, FS_STRAND, ['a0', 'a1']);
-  const emission = program(VS, FS_EMISSION, ['p']);
+  const paintLens = program(VS, FS_LENS, ['p'], { uPage: 0, uTab: 1, uAl: 2, uEm: 3 });
+  const paintStrand = program(VS_STRAND, FS_STRAND, ['a0', 'a1'], { uSnap: 0 });
+  const paintEmission = program(VS, FS_EMISSION, ['p'], { uTab: 1 });
 
   const quad = gl.createVertexArray();
   gl.bindVertexArray(quad);
@@ -213,51 +212,36 @@ export function createRenderer(
       const H = canvas.height;
       const d = W / f.width;
       const on = f.s >= 0.4;
-      const color = paper();
+      const uPaper = paper();
+      const uT = [f.t];
+      const uFl = [f.flare];
+      const bind = (unit: number, texture: WebGLTexture | null) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+      };
       gl.disable(gl.BLEND);
       gl.bindVertexArray(quad);
+      bind(1, texTab);
+      bind(2, texAl);
       if (on) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, fboEm);
         gl.viewport(0, 0, 256, 256);
-        gl.useProgram(emission.p);
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, texTab);
-        gl.uniform1i(emission.u.uTab!, 1);
-        gl.uniform1f(emission.u.uT!, f.t);
-        gl.uniform1f(emission.u.uFl!, f.flare);
+        // 그리는 동안에는 그리는 그림을 읽는 칸에 두지 않습니다.
+        bind(3, null);
+        paintEmission({ uT, uFl });
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.activeTexture(gl.TEXTURE3);
-        gl.bindTexture(gl.TEXTURE_2D, texEm);
-        gl.generateMipmap(gl.TEXTURE_2D);
       }
+      bind(3, texEm);
+      if (on) gl.generateMipmap(gl.TEXTURE_2D);
       gl.viewport(0, 0, W, H);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texPage);
-      if (!on) {
-        gl.useProgram(blit.p);
-        gl.uniform1i(blit.u.uPage!, 0);
-        gl.uniform2f(blit.u.uRes!, W, H);
-      } else {
-        const { p, u } = lens;
-        gl.useProgram(p);
-        gl.activeTexture(gl.TEXTURE2);
-        gl.bindTexture(gl.TEXTURE_2D, texAl);
-        gl.uniform1i(u.uPage!, 0);
-        gl.uniform1i(u.uTab!, 1);
-        gl.uniform1i(u.uAl!, 2);
-        gl.uniform1i(u.uEm!, 3);
-        gl.uniform2f(u.uRes!, W, H);
-        gl.uniform2f(u.uHole!, f.x * d, f.y * d);
-        gl.uniform1f(u.uS!, f.s * d);
-        gl.uniform1f(u.uT!, f.t);
-        gl.uniform1f(u.uFl!, f.flare);
-        gl.uniform3fv(u.uPaper!, color);
-      }
+      bind(0, texPage);
+      // 꺼져 가는 끝(배율 0.4 아래)에는 아주 작은 블랙홀을 화면 밖에 둡니다. 휘는 곳이 없어 페이지가 그대로 나옵니다.
+      const uS = [on ? f.s * d : 1e-3];
+      const uHole = on ? [f.x * d, f.y * d] : [-999, -999];
+      paintLens({ uRes: [W, H], uHole, uS, uT, uFl, uPaper });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (strands.indexCount && on) {
-        const { p, u } = strand;
-        gl.useProgram(p);
         gl.bindVertexArray(vao);
         gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
         strands.send((data, from, count) =>
@@ -266,24 +250,23 @@ export function createRenderer(
         strands.sendIndices((data, from, count) =>
           gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, from * 4, data, from, count),
         );
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, texSnap);
-        gl.uniform1i(u.uSnap!, 0);
-        gl.uniform2f(u.uRes!, W, H);
-        gl.uniform2f(u.uHole!, f.x, f.y);
-        gl.uniform2f(u.uHoleD!, f.x * d, f.y * d);
-        gl.uniform2f(u.uTex!, tw, snapHeight);
-        gl.uniform1f(u.uS!, f.s);
-        gl.uniform1f(u.uSD!, f.s * d);
-        gl.uniform1f(u.uT!, f.t);
-        gl.uniform1f(u.uRet!, f.ret >= 0 ? f.ret : -1);
-        gl.uniform1f(u.uDpr!, tw / f.width);
-        gl.uniform1f(u.uScroll!, f.scroll);
-        gl.uniform3fv(u.uPaper!, color);
+        bind(0, texSnap);
+        paintStrand({
+          uRes: [W, H],
+          uHole: [f.x, f.y],
+          uHoleD: [f.x * d, f.y * d],
+          uTex: [tw, snapHeight],
+          uS: [f.s],
+          uSD: uS,
+          uT,
+          uRet: [Math.max(-1, f.ret)],
+          uDpr: [tw / f.width],
+          uScroll: [f.scroll],
+          uPaper,
+        });
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.drawElements(gl.TRIANGLES, strands.indexCount, gl.UNSIGNED_INT, 0);
-        gl.disable(gl.BLEND);
       }
       gl.bindVertexArray(null);
     },

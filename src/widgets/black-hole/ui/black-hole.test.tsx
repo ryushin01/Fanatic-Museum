@@ -36,7 +36,7 @@ describe('블랙홀(그릴 수 없는 브라우저)', () => {
     const user = userEvent.setup();
     renderSite();
     await user.click(screen.getByRole('button', { name: '블랙홀 켜기' }));
-    const notice = screen.getByRole('region', { name: 'Fanatic Museum' });
+    const notice = await screen.findByRole('region', { name: 'Fanatic Museum' });
     expect(notice).toHaveFocus();
     expect(notice).toHaveTextContent('Chrome이나 Edge 157 이상에서 볼 수 있습니다.');
     expect(screen.getByLabelText(/블랙홀 영상/)).toHaveAttribute('src', '/blackhole-ref/loop.mp4');
@@ -47,6 +47,7 @@ describe('블랙홀(그릴 수 없는 브라우저)', () => {
     const user = userEvent.setup();
     renderSite();
     await user.click(screen.getByRole('button', { name: '블랙홀 켜기' }));
+    await screen.findByRole('region');
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('region')).toBeNull();
     const toggle = screen.getByRole('button', { name: '블랙홀 켜기' });

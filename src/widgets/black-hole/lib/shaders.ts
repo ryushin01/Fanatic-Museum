@@ -6,10 +6,6 @@
 export const VS = `#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 
-/** 블랙홀이 꺼져 있을 때: 페이지를 그대로 옮겨 그립니다. */
-export const FS_BLIT = `#version 300 es
-precision highp float;uniform sampler2D uPage;uniform vec2 uRes;out vec4 o;void main(){o=vec4(texture(uPage,vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uRes).rgb,1.);}`;
-
 /** 빛의 길, 원반, 광자 고리(함께 쓰는 부분) */
 const COMMON = `#version 300 es
 precision highp float;
