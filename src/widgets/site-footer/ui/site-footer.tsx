@@ -54,7 +54,13 @@ export function SiteFooter({ workCount }: SiteFooterProps) {
                 <Link to="/about">박물관 소개</Link>
               </li>
               <li>
-                <Link to="/intro">인트로 다시 보기</Link>
+                {/* 인트로는 자기 스크립트·스타일을 쓰는 화면이라 문서를 새로 읽어 엽니다. */}
+                <Link to="/intro" reloadDocument>
+                  인트로 다시 보기
+                </Link>
+              </li>
+              <li>
+                <Link to="/intro/classic">예전 인트로 보기</Link>
               </li>
               <li>
                 <a href={site.repository}>GitHub 저장소</a>

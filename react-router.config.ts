@@ -16,6 +16,7 @@ export default {
     '/timeline',
     '/about',
     '/intro',
+    '/intro/classic',
     '/admin',
     '/admin/works',
     ...WORK_SLUGS.map((slug) => `/admin/works/${slug}`),

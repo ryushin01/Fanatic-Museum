@@ -1,0 +1,10 @@
+Fanatic Museum 인트로
+
+출처
+인트로 화면: "Fall Into a Black Hole"(Claude 아티팩트)
+커 시공간의 빛: Gralla & Lupsasca 2020, https://arxiv.org/abs/1910.12881
+원반의 열: Page & Thorne 1974, https://ui.adsabs.harvard.edu/abs/1974ApJ...191..499P/abstract
+제트: Blandford & Znajek 1977, https://ui.adsabs.harvard.edu/abs/1977MNRAS.179..433B/abstract
+찢기는 별: Bonnerot et al. 2016, https://arxiv.org/abs/1501.04635
+은하수(sky.webp, sky-small.webp): NASA Scientific Visualization Studio, Deep Star Maps 2020, ESA Gaia 자료 포함, https://science.nasa.gov/svs/deep-star-maps-2020/
+별(stars.csv): HYG 목록에서 가져옴, https://codeberg.org/astronexus/hyg, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. stars.csv도 같은 라이선스로 공유합니다. 7.6등급까지 잘라 내고, 은하 좌표로 돌리고, 온도를 붙인 것입니다.
