@@ -31,6 +31,9 @@ const shots = [
     height: 900,
     wait: 3000,
   },
+  // 블랙홀 인트로: 이름표(분류 이름)가 보일 때
+  { name: 'intro', path: '/intro', width: 1440, height: 900, blackhole: true },
+  { name: 'mobile-intro', path: '/intro', width: 390, height: 844, blackhole: true },
   // 백오피스 데모(/admin): 인트로 로딩 → 데모 입장 → 대시보드 → 전시 콘텐츠 편집
   { name: 'admin-intro', path: '/admin', width: 1440, height: 900, admin: 'intro' },
   { name: 'admin-gate', path: '/admin', width: 1440, height: 900, admin: 'gate' },
@@ -104,15 +107,27 @@ async function shootAdmin(page, shot) {
   await page.screenshot({ path: `docs/images/${shot.name}.jpg`, type: 'jpeg', quality: 82 });
 }
 
-const browser = await chromium.launch();
+/** 블랙홀 인트로를 찍습니다. 스스로 계속 그리므로 이름표가 나타나는 때(시작 뒤 8초쯤)를 기다립니다. */
+async function shootIntro(page, shot) {
+  await page.goto(base + shot.path, { waitUntil: 'domcontentloaded' });
+  await page.locator('#pins.on').waitFor({ state: 'attached', timeout: 60_000 });
+  // 이름표가 0.4초에 걸쳐 나타나고, 그동안 화질이 올라갈 시간입니다.
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `docs/images/${shot.name}.jpg`, type: 'jpeg', quality: 82 });
+}
+
+// 블랙홀 인트로는 그래픽 카드로 그려야 제때 나옵니다(macOS는 Metal).
+const browser = await chromium.launch({
+  args: process.platform === 'darwin' ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : [],
+});
 for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   const page = await browser.newPage({
     viewport: { width: shot.width, height: shot.height },
     deviceScaleFactor: shot.width < 500 ? 2 : 1,
     colorScheme: shot.dark ? 'dark' : 'light',
   });
-  if (shot.admin) {
-    await shootAdmin(page, shot);
+  if (shot.admin || shot.blackhole) {
+    await (shot.admin ? shootAdmin(page, shot) : shootIntro(page, shot));
     await page.close();
     console.log(shot.name);
     continue;
