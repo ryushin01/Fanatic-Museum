@@ -69,6 +69,7 @@ test.describe('인트로', () => {
         ? !/swiftshader|llvmpipe/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))
         : false;
     });
+    // CPU로만 그리는 환경(CI)에서는 첫 장에 1분 가까이 걸려 건너뜁니다. 그래픽 카드가 있는 컴퓨터에서 돕니다.
     test.skip(!hardware, 'CPU로만 그리는 환경');
     await page.goto('/intro');
     await expect(page.locator('#view')).toHaveClass(/\bon\b/, { timeout: 20_000 });
