@@ -1,14 +1,19 @@
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   RESCAN_MS,
   appendLedger,
+  countOf,
+  importOldRecords,
   ledgerFile,
   lostLedgers,
+  mergedLedger,
+  readCounts,
   readLedger,
   shouldRescan,
+  writeCounts,
 } from './ledger.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -57,6 +62,50 @@ describe('원장', () => {
       join(dir, '.ledger', 'collections__genesis-war.txt'),
     );
     expect(await readFile(ledgerFile(dir, 'collections/genesis-war'), 'utf8')).toBe('k\n');
+  });
+});
+
+describe('기록 폴더', () => {
+  let media;
+  let record;
+  beforeEach(async () => {
+    const root = await mkdtemp(join(tmpdir(), 'record-'));
+    media = join(root, 'media');
+    record = join(root, 'record');
+    await mkdir(media);
+  });
+  afterEach(async () => {
+    await rm(join(media, '..'), { recursive: true, force: true });
+  });
+
+  it('보관함의 목록에서 원장에 없는 그림만 한 번씩 골라낸다', async () => {
+    await appendLedger(record, 'fate', [{ key: 'a' }]);
+    await appendLedger(media, 'fate', [{ key: 'a' }, { key: 'b' }, { key: 'c' }]);
+
+    const { ledger, missing } = await mergedLedger(record, media, 'fate', [
+      { key: 'b', md5: 'mb' },
+    ]);
+
+    expect(ledger).toEqual([{ key: 'a' }]);
+    expect(missing).toEqual([{ key: 'b', md5: 'mb' }, { key: 'c' }]);
+  });
+
+  it('예전 진행 기록은 새 자리에 없을 때만 가져온다', async () => {
+    const state = (dir) => join(dir, '.download-state.json');
+    await writeFile(state(media), 'old');
+    await importOldRecords(media, record);
+    expect(await readFile(state(record), 'utf8')).toBe('old');
+
+    await writeFile(state(record), 'new');
+    await importOldRecords(media, record);
+    expect(await readFile(state(record), 'utf8')).toBe('new');
+  });
+
+  it('한 폴더가 사라져도 남은 폴더의 개수를 읽는다', async () => {
+    await writeCounts([record, media], countOf(new Map([['fate', new Set(['a', 'b'])]])));
+    await rm(record, { recursive: true });
+
+    expect(await readCounts([record, media])).toEqual({ fate: 2 });
   });
 });
 

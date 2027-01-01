@@ -16,7 +16,6 @@
  * 사용: node scripts/media/download.mjs [--limit-gb 200] [--only fate,saekano] [--dry-run] [--accept-ledger]
  */
 import {
-  constants,
   createReadStream,
   createWriteStream,
   readFileSync,
@@ -31,7 +30,6 @@ import {
   readdir,
   writeFile,
   appendFile,
-  copyFile,
   stat,
   rename,
   rm,
@@ -45,9 +43,14 @@ import { pipeline } from 'node:stream/promises';
 import { notify } from './alert.mjs';
 import {
   appendLedger as appendLedgerFile,
+  countOf,
+  importOldRecords,
   lostLedgers,
-  readLedger,
+  mergedLedger,
+  readCounts,
   shouldRescan,
+  writeCounts,
+  writeJson,
 } from './ledger.mjs';
 import { linkExisting } from './link-existing.mjs';
 import { RECORD_DIR as RECORD } from './record-dir.mjs';
@@ -71,8 +74,6 @@ const STATE_FILE = join(RECORD, '.download-state.json');
 // 멈춤·다시 시작 알림용 실행 기록과, 등록 스크립트(install·pause·uninstall)가 남기는 수동 정지 표시
 const RUN_FILE = join(RECORD, '.download-run.json');
 const STOP_REQUEST_FILE = join(RECORD, '.download-stop-requested');
-// 모음마다 받은 목록이 몇 줄이었는지. 한쪽 폴더가 통째로 사라져도 알 수 있게 두 곳에 적습니다.
-const COUNT_FILES = [RECORD, MEDIA].map((dir) => join(dir, '.ledger-counts.json'));
 // 드라이런 기록은 실제 다운로드 로그(진행 알림이 읽는 파일)와 나눠 씁니다.
 const LOG_FILE = join(
   MEDIA,
@@ -782,27 +783,10 @@ const appendLedger = async (slug, entries) => {
   if (!DRY_RUN) await appendLedgerFile(RECORD, slug, entries);
 };
 
-/** 기록 파일을 씁니다. 쓰는 도중 멈춰도 깨지지 않게 임시 파일에 쓴 뒤 이름을 바꿉니다. */
-async function saveRecord(file, data) {
-  if (DRY_RUN) return;
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(`${file}.tmp`, JSON.stringify(data, null, 2));
-  await rename(`${file}.tmp`, file);
-}
-
-/** v1.18.5까지 보관함 안에 두던 진행·실행 기록을 처음 한 번 새 자리로 복사합니다. */
-async function importOldRecords() {
-  if (DRY_RUN) return;
-  await mkdir(RECORD, { recursive: true });
-  for (const name of ['.download-state.json', '.download-run.json']) {
-    await copyFile(join(MEDIA, name), join(RECORD, name), constants.COPYFILE_EXCL).catch(
-      (error) => {
-        // 옛 기록이 없거나 이미 새 자리에 있으면 할 일이 없습니다.
-        if (!['ENOENT', 'EEXIST'].includes(error.code)) throw error;
-      },
-    );
-  }
-}
+/** 기록 파일을 씁니다. 드라이런에서는 쓰지 않습니다. */
+const saveRecord = async (file, data) => {
+  if (!DRY_RUN) await writeJson(file, data);
+};
 
 /** onBytes(n)이 false를 돌려주면(용량 한도) 받기를 멈춥니다. */
 async function download(item, slug, onBytes = () => true) {
@@ -886,19 +870,14 @@ async function buildMd5Index(everywhere) {
 }
 
 /** 지금 목록의 개수를 다음 실행 때 견줄 기준으로 남깁니다. */
-async function saveCounts(seen) {
-  const counts = Object.fromEntries([...seen].map(([slug, keys]) => [slug, keys.size]));
-  for (const file of COUNT_FILES) await saveRecord(file, counts);
-}
+const saveCounts = async (seen) => {
+  if (!DRY_RUN) await writeCounts([RECORD, MEDIA], countOf(seen));
+};
 
 /** 받은 목록이 지난번보다 크게 줄었으면 알리고 false를 돌려줍니다(처음부터 조용히 다시 받지 않도록). */
 async function checkLedgers(seen) {
-  const before = {};
-  for (const file of COUNT_FILES) {
-    for (const [slug, count] of Object.entries(await loadJson(file, {})))
-      before[slug] = Math.max(before[slug] ?? 0, count);
-  }
-  const counts = Object.fromEntries([...seen].map(([slug, keys]) => [slug, keys.size]));
+  const before = await readCounts([RECORD, MEDIA]);
+  const counts = countOf(seen);
   const lost = lostLedgers(before, counts);
   if (lost.length && !ACCEPT_LEDGER) {
     const sum = (from) => lost.reduce((total, slug) => total + from[slug], 0);
@@ -919,7 +898,7 @@ async function checkLedgers(seen) {
 }
 
 async function main() {
-  await importOldRecords();
+  if (!DRY_RUN) await importOldRecords(MEDIA, RECORD);
   await beginRun();
   const {
     works,
@@ -948,19 +927,10 @@ async function main() {
       }
     }
     const entries = await readManifest(slug);
-    const ledger = await readLedger(RECORD, slug);
+    const { ledger, missing } = await mergedLedger(RECORD, MEDIA, slug, entries);
     ledger.forEach(remember);
-    const keys = new Set(ledger.map((e) => e.key));
-    // 보관함 안의 예전 원장과 폴더 안 목록에만 있는 그림을 원장에 채워 넣습니다.
-    // 옮겼던 보관함을 되돌려 놓았을 때도 그 목록이 여기서 합쳐집니다.
-    const missing = [];
-    for (const e of [...entries, ...(await readLedger(MEDIA, slug))]) {
-      if (keys.has(e.key)) continue;
-      keys.add(e.key);
-      missing.push(e);
-    }
     await appendLedger(slug, missing);
-    seen.set(slug, keys);
+    seen.set(slug, new Set([...ledger, ...missing].map((e) => e.key)));
     for (const e of entries) {
       // 링크로 이은 그림도 다른 모음에서 다시 이을 수 있게 넣되, 원본이 있으면 원본을 씁니다.
       if (!e.linked || !everywhere.has(e.key)) everywhere.set(e.key, { ...e, dir: slug });
