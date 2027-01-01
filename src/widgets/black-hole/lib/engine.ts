@@ -546,10 +546,9 @@ export function createEngine(
   /** 제목 첫 줄과 그 줄의 마지막 낱말. 제목이 없거나 화면 밖이면 null */
   function firstLine() {
     if (!title) return null;
-    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT, (node) =>
-      node instanceof Text && node.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
-    );
-    const node = walker.nextNode();
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node && !node.nodeValue?.trim()) node = walker.nextNode();
     if (!(node instanceof Text)) return null;
     const range = document.createRange();
     range.selectNodeContents(node);
@@ -585,8 +584,6 @@ export function createEngine(
     intro.y0 = first ? first.line.top + first.line.height * 0.5 : S.H * 0.38;
     S.x = intro.x0;
     S.y = intro.y0;
-    S.g = 0;
-    S.vx = S.vy = 0;
     intro.on = true;
     intro.t0 = S.t;
     intro.stage = 3;

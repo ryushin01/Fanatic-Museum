@@ -15,13 +15,13 @@ import styles from './black-hole.module.css';
 /** 레퍼런스의 소리 스크립트. 소리를 처음 켤 때만 받습니다. */
 const SOUND_SRC = '/blackhole-ref/sound.js';
 
-function loadSound(): Promise<void> {
+function loadSound(): Promise<unknown> {
   if (window.EHSound) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = SOUND_SRC;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('소리 스크립트를 받지 못했습니다'));
+    script.onload = resolve;
+    script.onerror = reject;
     document.head.append(script);
   });
 }
@@ -54,6 +54,7 @@ export function BlackHoleRoom() {
     }
     if (!canRun()) return;
     let cancelled = false;
+    const lose = () => setBlackHole(false, { remember: false });
     const options: EngineOptions = {
       reduced: prefersReducedMotion(),
       labStyles: styles,
@@ -66,7 +67,7 @@ export function BlackHoleRoom() {
         }
         setPresent(false);
       },
-      onLost: () => setBlackHole(false, { remember: false }),
+      onLost: lose,
     };
     const slot = document.querySelector<HTMLElement>('[data-site-slot]');
     const site = document.querySelector<HTMLElement>('[data-site]');
@@ -79,7 +80,7 @@ export function BlackHoleRoom() {
       if (cancelled) return;
       if (!e) {
         engine.current = null;
-        setBlackHole(false, { remember: false });
+        lose();
         return;
       }
       ready.current = e;

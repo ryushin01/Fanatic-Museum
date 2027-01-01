@@ -14,7 +14,6 @@ export function hasHtmlInCanvas(): boolean {
     canvas.content === 'drawable' &&
     'requestPaint' in canvas &&
     'updateElementGeometry' in canvas &&
-    typeof WebGL2RenderingContext !== 'undefined' &&
     'texElementSubImage2D' in WebGL2RenderingContext.prototype
   );
 }
@@ -59,9 +58,8 @@ export function canRun(): boolean {
 export function supportLine(visitor: Visitor): string {
   const range = `Chrome이나 Edge ${MIN_CHROMIUM} 이상`;
   if (isHandheld(visitor)) return `컴퓨터의 ${range}에서 볼 수 있습니다.`;
-  // Edge는 자기를 Chrome이라고도 적으므로 Edg를 먼저 찾습니다.
-  const [, name, version] =
-    /(Edg)\/(\d+)/.exec(visitor.userAgent) ?? /(Chrome)\/(\d+)/.exec(visitor.userAgent) ?? [];
+  // Edge는 자기를 Chrome이라고도 적으므로 맨 뒤에 적힌 이름을 봅니다.
+  const [, name, version] = /.*(Edg|Chrome)\/(\d+)/.exec(visitor.userAgent) ?? [];
   if (!version) return `${range}에서 볼 수 있습니다.`;
   return Number(version) < MIN_CHROMIUM
     ? `${name === 'Edg' ? 'Edge를' : 'Chrome을'} ${MIN_CHROMIUM} 이상으로 올려 주세요. 지금은 ${version}입니다.`
