@@ -5,7 +5,7 @@ import { AdminHeader } from './admin-header';
 import styles from './admin-shell.module.css';
 import { DemoGate } from './demo-gate';
 
-export type AdminSection = 'dashboard' | 'works';
+export type AdminSection = 'dashboard' | 'works' | 'stats';
 
 export interface AdminFrameProps {
   current: AdminSection;
@@ -28,6 +28,9 @@ export function AdminFrame({ current, children }: AdminFrameProps) {
         </a>
         <a href="/admin/works" aria-current={current === 'works' ? 'page' : undefined}>
           전시 콘텐츠
+        </a>
+        <a href="/admin/stats" aria-current={current === 'stats' ? 'page' : undefined}>
+          소장품 통계
         </a>
         <a href="/">공개 전시실</a>
       </nav>

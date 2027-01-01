@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { categories } from '../src/entities/category/model/categories';
 import { works } from '../src/entities/work/model/works';
+import type { WorkList } from '../src/shared/api';
 import { expectNoAxeViolations } from './axe';
 
 /**
- * 백오피스 데모(/admin): 인트로 로딩 → 데모 입장 → 대시보드, 전시 콘텐츠 목록·상세·편집.
+ * 백오피스 데모(/admin): 인트로 로딩 → 데모 입장 → 대시보드, 전시 콘텐츠 목록·상세·편집, 소장품 통계.
  * 바깥 네트워크가 막힌 곳에서도 떠야 하므로(원본에서 받아 둔 글꼴·이미지·스크립트를 같은 사이트에서 냄)
  * 사이트 밖 요청은 모두 막고, 실패한 요청과 런타임 오류가 없는지 함께 봅니다.
  */
@@ -227,4 +229,30 @@ test.describe('전시 콘텐츠', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByText(/저장했습니다/)).toBeVisible();
   });
+});
+
+test('소장품 통계: 분류별 수·비율이 공개 API의 집계와 같고 표로 읽을 수 있다', async ({
+  page,
+  request,
+}) => {
+  await enterDemo(page);
+  const { total, items }: WorkList = await (await request.get('/api/works.json')).json();
+  await page.goto('/admin/works');
+  await page.getByRole('link', { name: '소장품 통계' }).click();
+  await expect(page).toHaveURL('/admin/stats');
+  await expect(page.getByRole('heading', { level: 1, name: '소장품 통계' })).toBeVisible();
+  await expect(page.getByText(`전체 ${total}점`)).toBeVisible();
+
+  const rows = page.getByRole('rowgroup').nth(1).getByRole('row');
+  await expect(rows).toHaveCount(categories.length);
+  let sum = 0;
+  for (const [index, category] of categories.entries()) {
+    const count = items.filter((item) => item.categories[0] === category.slug).length;
+    sum += count;
+    await expect(rows.nth(index).getByRole('rowheader')).toHaveText(category.name);
+    await expect(rows.nth(index).getByRole('cell').first()).toHaveText(`${count}점`);
+    await expect(rows.nth(index)).toContainText(`${Math.round((count / total) * 1000) / 10}%`);
+  }
+  expect(sum).toBe(total);
+  await expectNoAxeViolations(page);
 });

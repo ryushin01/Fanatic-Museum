@@ -8,7 +8,7 @@
 | ------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 공개 전시실   | `/`, `/works`, `/works/:slug`, `/categories/:slug`, `/authors`, `/authors/:slug`, `/timeline`, `/about` | 소장품·작가·연표                                                                                                                                                                                                                              |
 | 인트로        | `/intro`, `/intro/classic`                                                                              | `/intro`: 블랙홀 인트로. 레퍼런스 스크립트(`public/intro-ref/blackhole/`)를 이 화면에서만 불러 WebGL2로 그림, 건너뛰기 링크·Esc로 `/`에 들어감(문서를 새로 읽음). `/intro/classic`: 예전 타이틀 화면(CSS 연출). 둘 다 `noindex`·사이트맵 제외 |
-| 백오피스 데모 | `/admin`, `/admin/works`, `/admin/works/:slug`                                                          | 브라우저 안에서만 도는 데모. 입장 표시는 `sessionStorage`, 수정은 `localStorage`에만 남고 공개 사이트에 반영되지 않음. `noindex`·`robots.txt`·사이트맵 제외                                                                                   |
+| 백오피스 데모 | `/admin`, `/admin/works`, `/admin/works/:slug`, `/admin/stats`                                          | 브라우저 안에서만 도는 데모. 입장 표시는 `sessionStorage`, 수정은 `localStorage`에만 남고 공개 사이트에 반영되지 않음. `noindex`·`robots.txt`·사이트맵 제외                                                                                   |
 | 정적 JSON API | `/api/works.json`, `/api/works/:file`, `/api/categories.json`, `/api/authors.json`                      | 빌드할 때 만든 파일. 스키마는 `openapi/archive.yaml`                                                                                                                                                                                          |
 | Storybook     | `/storybook/index.html`                                                                                 | 공용 부품 스토리와 axe 검사                                                                                                                                                                                                                   |
 
@@ -17,7 +17,7 @@
 `src/app` → `pages` → `widgets` → `entities` → `shared` 순서로 위 층만 아래 층을 가져옵니다(`pnpm lint:fsd`, Steiger).
 
 - `app`: 루트 레이아웃(`root.tsx`), 라우트 설정(`routes.ts`)과 라우트 모듈(`routes/`), 전역 스타일, 모니터링, Motion 설정.
-- `pages`: 화면마다 슬라이스. 백오피스 화면은 `admin`, `admin-works`, `admin-work`.
+- `pages`: 화면마다 슬라이스. 백오피스 화면은 `admin`, `admin-works`, `admin-work`, `admin-stats`(분류별 수·비율. 빌드할 때 세어 숫자만 넘김).
 - `widgets`: 헤더, 푸터, 소장품 목록, 백오피스 틀(`admin-shell`).
 - `entities`: 소장품·카테고리·작가 데이터와 표지.
 - `shared`: OpenAPI 타입, 설정, 유틸리티, 공용 UI, Motion 부품.
