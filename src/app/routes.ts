@@ -17,6 +17,7 @@ export default [
   route('admin', 'routes/admin.tsx'),
   route('admin/works', 'routes/admin-works.tsx'),
   route('admin/works/:slug', 'routes/admin-work.tsx'),
+  route('admin/stats', 'routes/admin-stats.tsx'),
   // 정적 JSON API(openapi/archive.yaml)
   route('api/works.json', 'routes/api.works.ts'),
   route('api/works/:file', 'routes/api.work.ts'),

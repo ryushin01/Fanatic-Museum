@@ -19,6 +19,7 @@ export default {
     '/intro/classic',
     '/admin',
     '/admin/works',
+    '/admin/stats',
     ...WORK_SLUGS.map((slug) => `/admin/works/${slug}`),
     ...CATEGORY_SLUGS.map((slug) => `/categories/${slug}`),
     ...WORK_SLUGS.map((slug) => `/works/${slug}`),
