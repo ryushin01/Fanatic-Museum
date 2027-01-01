@@ -1,0 +1,131 @@
+/* 소장품 통계. 색과 판 모양은 전시 콘텐츠 목록(admin-works)과 같습니다. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 0;
+  color: #daeaff;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.total {
+  margin: 0;
+  color: #8eabc9;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+}
+
+.total strong {
+  color: #daeaff;
+  font-size: 22px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  padding: 20px 22px 24px;
+  border: 1px solid #354e7e;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #10397538, transparent 55%),
+    linear-gradient(145deg, #060c1a, #01050c);
+  box-shadow:
+    0 0 18px #0643b315,
+    inset 0 0 22px #07509d13;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table caption {
+  margin-bottom: 10px;
+  color: #8eabc9;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #10213a;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.table thead th {
+  color: #8eabc9;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.table tbody th {
+  color: #daeaff;
+  font-weight: 400;
+}
+
+.num {
+  color: #8cbfff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 비율: 숫자 칸 너비를 맞춰 막대의 시작이 한 줄로 서게 합니다. */
+.share {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+
+.share .num {
+  flex: none;
+  width: 4em;
+}
+
+.track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #10213a;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #3285c6;
+}
+
+/* 휴대폰: 표가 옆으로 밀리지 않게 막대를 숫자 아래로 내립니다. */
+@media (width <= 600px) {
+  .panel {
+    padding: 16px 12px;
+  }
+
+  .table th,
+  .table td {
+    padding: 11px 6px;
+  }
+
+  .share {
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .track {
+    flex: none;
+  }
+}
