@@ -448,7 +448,7 @@
   text-decoration-thickness: 1px;
 }
 
-/* ---- 푸터의 켜고 끄기: 옆의 링크와 같은 모양 */
+/* ---- 좁은 화면 */
 @media (width <= 760px) {
   .cols {
     grid-template-columns: 1fr;
