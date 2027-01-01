@@ -93,7 +93,10 @@ pnpm build && pnpm preview
 - **모음(`collections/<slug>/`에 받음):** 회사·시리즈 모음(`collections`: TYPE-MOON, FF7 컴필레이션), 상품 모음(`merch-*`: 윙건담, 사이버 포뮬러, 고죠 사토루, FF7, 사에카노 피규어·프라모델 등 HobbyLink Japan 상품 사진, 성인 상품 제외), 보드게임 모음(`boardgame-*`: 미식 배틀, 이클립스 2판, 에이언즈 엔드, 타임 스토리즈, 히어로 렐름, 테인티드 그레일, 패스파인더 ACG, 어센션, 도라스레의 기본판·확장, BoardGameGeek 갤러리 원본).
 - **거르는 기준:** 일반 등급만 받고 선정적 태그를 거릅니다. 해상도·점수 하한은 없고, 이미지 게시판은 점수 높은 순서로 받다가 전체 한도(200GB)에서 멈춥니다. 출처에 `minLongEdge`·`minScore`를 주면 그 출처만 기준을 둡니다. 이미지마다 출처 페이지를 `manifest.jsonl`에 남깁니다.
 - **작가 모음**(`sources.json`의 `artists`, `pnpm media:download --only artists`로 따로 받을 수 있음): 보관함의 `artists/<작가>/`에 박성우, 김형태, 미사키 쿠레히토, 쿠로야 시노부, 시라비, 박진환, 이경영, BUNBUN, Oh! great, 박건의 작가 태그와 참여작 표지·스크린샷을 받습니다. 이미 있는 이미지와 다른 사이트의 같은 그림(MD5가 같은 파일)은 하드 링크로 연결해 용량을 쓰지 않습니다.
-- **이어 받기:** 중간에 멈춰도 다시 실행하면 이어서 받습니다. 인터넷이 끊기면 받던 쪽을 넘기지 않고 연결될 때까지 30초마다 확인합니다.
+- **이어 받기:** 중간에 멈춰도 다시 실행하면 이어서 받습니다. 인터넷이 끊기거나 맥이 잠들어 받던 파일이 끊기면 연결될 때까지 30초마다 확인하고, 못 받은 파일만 다음 차례에 다시 받습니다(목록은 다시 묻지 않음).
+- **받은 목록과 진행 기록:** 보관함 밖 `~/Library/Application Support/Downloaders/fanatic-museum/`에 둡니다(`FANATIC_RECORD_DIR`로 바꿈, `scripts/media/record-dir.mjs`). 보관함을 비우거나 외장 디스크로 옮겨도 여기 남아 있어 같은 그림을 다시 받지 않습니다. macOS가 백그라운드 작업의 접근을 막는 `~/Documents`가 아니라서 이 자리를 골랐습니다.
+  - `.ledger/<slug>.txt`는 받은 그림의 key와 MD5, `.download-state.json`은 쪽 번호, `.ledger-counts.json`은 모음마다의 개수(보관함에도 같은 사본)입니다. 보관함 안의 예전 `.ledger/`와 `manifest.jsonl`은 시작할 때마다 빠진 것만 합칩니다.
+  - **목록이 사라지면 멈춤:** 모음의 목록이 지난번의 반도 안 남았으면 받지 않고 알림을 보낸 뒤 끝냅니다. 목록을 되돌려 놓으면 이어 받고, 일부러 비웠으면 `pnpm media:download --accept-ledger`를 한 번 실행한 뒤 `launchctl kickstart gui/$(id -u)/com.ryushin0.fanatic-museum-download`로 켭니다. 목록을 읽지 못할 때도 빈 목록으로 여기지 않고 오류로 멈춥니다.
 - `public/media/`가 없으면(CI, 배포) 로더가 빈 목록을 받고, 화면은 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
 - 외부 자료의 출처는 화면이 아니라 README의 `## 출처`에 모읍니다(모든 프로젝트 공통 규칙). 출처 종류를 더하면(`sources.json`) README의 표도 고칩니다. 이미지마다의 원본 페이지는 로컬 목록(`manifest.jsonl`, `public/media/index.json`의 `sourcePage`)에만 있어 README에 두지 않고, 로컬 뷰어의 '원본 출처'로 보여 줍니다.
 - wrangler는 `build/client` 전체를 올리므로 `VERCEL`·`CI` 환경의 빌드는 `build/client/media`를 지웁니다(`scripts/prune-assets.mjs`).
@@ -115,7 +118,7 @@ pnpm build && pnpm preview
 - **잠자기:** 잠자기 중에는 멈추고 깨어나면 이어 받습니다(`caffeinate -i`로 자동 잠자기는 막지만 덮개를 닫으면 잠듭니다). 다 받고 쉬던 다운로더를 깨어난 뒤 다시 켜는 일은 저장소 밖의 이 맥 전용 도우미 `~/Library/Application Support/Downloaders/wake-watch.sh`(LaunchAgent `com.ryushin0.downloaders-wake`, 1분마다)가 맡습니다. 키보드·트랙패드 입력이 있을 때만 켜고(Power Nap 제외), 잠시 멈춘 다운로더는 건드리지 않습니다.
 - **예약 항목:** 정한 시각에 다시 켜는 `com.ryushin0.fanatic-museum-resume`은 macOS 접근 제한 때문에 `~/Documents` 밖(`~/Library/Application Support/Downloaders`)의 파일과 명령만 씁니다.
 - **남은 공간:** 맥의 남은 공간이 20GB보다 적으면 받기 전에 멈추고 5분마다 다시 확인합니다. 처음 부족해질 때 `download.log`에 기록하고 알림을 한 번 보내며, 공간을 비우면 저절로 이어 받습니다. 여러 작업자가 동시에 받아도 기다림·로그·알림은 하나만 둡니다. 기준은 공통 설정 파일(`~/Documents/Archive/Database/.tools/downloaders.conf`의 `MIN_FREE_GB`, 경로는 `DOWNLOADERS_CONF`)로 바꾸고, 시작할 때 한 번 읽으므로 바꾼 뒤 다운로더를 다시 시작합니다. 파일이 없거나 값이 올바르지 않으면 20GB를 씁니다.
-- **보관함을 옮긴 뒤:** `FANATIC_MEDIA_DIR=<새 위치> pnpm media:agent install 200`으로 다시 등록합니다. 위치가 등록할 때 에이전트 설정에 들어가서, 다시 등록하지 않으면 다운로더와 진행 알림이 옛 위치를 계속 씁니다. `pnpm media:build`는 보관함 폴더가 없으면 `public/media/index.json`을 그대로 두고 오류로 멈춥니다.
+- **보관함을 옮긴 뒤:** 받은 그림만 다른 곳으로 옮기고 같은 위치에 계속 받을 때는 할 일이 없습니다. 받는 위치를 바꿀 때는 `FANATIC_MEDIA_DIR=<새 위치> pnpm media:agent install 200`으로 다시 등록합니다. 위치가 등록할 때 에이전트 설정에 들어가서, 다시 등록하지 않으면 다운로더와 진행 알림이 옛 위치를 계속 씁니다. `pnpm media:build`는 보관함 폴더가 없으면 `public/media/index.json`을 그대로 두고 오류로 멈춥니다.
 
 ## 검색·공유 정보
 
