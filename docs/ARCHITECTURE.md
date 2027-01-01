@@ -4,13 +4,13 @@
 
 ## 화면 축
 
-| 축            | 주소                                                                                                    | 설명                                                                                                                                                        |
-| ------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 공개 전시실   | `/`, `/works`, `/works/:slug`, `/categories/:slug`, `/authors`, `/authors/:slug`, `/timeline`, `/about` | 소장품·작가·연표                                                                                                                                            |
-| 인트로        | `/intro`                                                                                                | 어두운 타이틀 화면(CSS 연출, 직접 그린 SVG). 건너뛰기·Esc·ArrowDown·휠로 `/`에 들어감. `noindex`·사이트맵 제외                                              |
-| 백오피스 데모 | `/admin`, `/admin/works`, `/admin/works/:slug`                                                          | 브라우저 안에서만 도는 데모. 입장 표시는 `sessionStorage`, 수정은 `localStorage`에만 남고 공개 사이트에 반영되지 않음. `noindex`·`robots.txt`·사이트맵 제외 |
-| 정적 JSON API | `/api/works.json`, `/api/works/:file`, `/api/categories.json`, `/api/authors.json`                      | 빌드할 때 만든 파일. 스키마는 `openapi/archive.yaml`                                                                                                        |
-| Storybook     | `/storybook/index.html`                                                                                 | 공용 부품 스토리와 axe 검사                                                                                                                                 |
+| 축            | 주소                                                                                                    | 설명                                                                                                                                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 공개 전시실   | `/`, `/works`, `/works/:slug`, `/categories/:slug`, `/authors`, `/authors/:slug`, `/timeline`, `/about` | 소장품·작가·연표                                                                                                                                                                                                                              |
+| 인트로        | `/intro`, `/intro/classic`                                                                              | `/intro`: 블랙홀 인트로. 레퍼런스 스크립트(`public/intro-ref/blackhole/`)를 이 화면에서만 불러 WebGL2로 그림, 건너뛰기 링크·Esc로 `/`에 들어감(문서를 새로 읽음). `/intro/classic`: 예전 타이틀 화면(CSS 연출). 둘 다 `noindex`·사이트맵 제외 |
+| 백오피스 데모 | `/admin`, `/admin/works`, `/admin/works/:slug`                                                          | 브라우저 안에서만 도는 데모. 입장 표시는 `sessionStorage`, 수정은 `localStorage`에만 남고 공개 사이트에 반영되지 않음. `noindex`·`robots.txt`·사이트맵 제외                                                                                   |
+| 정적 JSON API | `/api/works.json`, `/api/works/:file`, `/api/categories.json`, `/api/authors.json`                      | 빌드할 때 만든 파일. 스키마는 `openapi/archive.yaml`                                                                                                                                                                                          |
+| Storybook     | `/storybook/index.html`                                                                                 | 공용 부품 스토리와 axe 검사                                                                                                                                                                                                                   |
 
 ## 계층(Feature-Sliced Design)
 
@@ -45,3 +45,16 @@
 ## 검사
 
 `pnpm check`(`scripts/check.mjs`)가 CI와 같은 검사를 같은 순서로 돌립니다: format, lint(ESLint + jsx-a11y strict), lint:css(Stylelint), lint:fsd, api:check, typecheck, 커버리지 단위 테스트, 빌드와 size-limit, Storybook axe, Playwright E2E(axe·오프라인), 시각 회귀, Lighthouse. 커밋 전에는 Husky + lint-staged가 바뀐 파일에 ESLint·Stylelint·Prettier를 돌립니다.
+
+## 블랙홀 화면 요소
+
+`src/widgets/black-hole`이 공개 전시실 레이아웃(`app/root.tsx`)에 하나 붙습니다. 분석과 대조 결과는 [blackhole-reference.md](blackhole-reference.md)에 있습니다.
+
+| 곳                              | 하는 일                                                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ui/black-hole.tsx`             | 아래 가운데의 단추 줄(블랙홀·질량·소리)과 엔진이 쓸 요소(캔버스 두 장, 잡는 단추, 힌트, 필터 정의). 켜짐 여부는 저장된 값·홈인지·움직임 줄이기로 정함  |
+| `model/`                        | 순수 계산: 빛의 휨 표와 변위 지도(`physics`), 움직임 규칙(`motion`), 켜고 끄기 기억(`preference`), 필터 대상 고르기(`targets`)                         |
+| `lib/`(처음 켤 때만 받음)       | `engine`(상태·프레임·끌기·키보드·누름 옮기기), `renderer`·`shaders`(WebGL2 두 층), `lens-filter`(SVG 변위 필터 여섯 개), `load`(표를 나눠 만들고 붙임) |
+| `public/blackhole-ref/sound.js` | 레퍼런스의 소리 스크립트. 소리를 켤 때만 받음                                                                                                          |
+
+굽히는 차례: 렌즈(반지름 3 × 아인슈타인 반지름)에 닿는 구획을 고름 → 구획마다 `filter: url(#fm-black-hole-lens-N)`과 `translate: 0 0 0`(WebKit의 필터 좌표 기준) → 원 안은 변위 지도대로 민 그림으로 바꿈 → 그 위에 곱하기 층(`mix-blend-mode: multiply`)과 더하기 층(`plus-lighter`). 블랙홀의 자리는 문서 좌표라 페이지와 함께 스크롤됩니다. 보안 헤더는 그대로입니다(변위 지도는 `img-src data:`, 스크립트는 같은 사이트).

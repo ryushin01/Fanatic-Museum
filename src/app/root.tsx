@@ -15,6 +15,7 @@ import { getWorks } from '@/entities/work/index.server';
 import { site } from '@/shared/config';
 import { themeInitScript, useTheme } from '@/shared/lib';
 import { errorMeta, NotFoundNotice, PageHeader } from '@/shared/ui';
+import { BlackHole } from '@/widgets/black-hole';
 import { SiteFooter } from '@/widgets/site-footer';
 import { SiteHeader } from '@/widgets/site-header';
 
@@ -119,6 +120,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 </ViewTransition>
               </main>
               <SiteFooter workCount={root?.workCount} />
+              {/* 끌어 옮기면 둘레 화면이 굽어 보이는 블랙홀. 홈에서는 처음부터, 다른 화면은 단추로 부릅니다. */}
+              <BlackHole />
               <RouteAnnouncer />
             </MotionProvider>
           </>

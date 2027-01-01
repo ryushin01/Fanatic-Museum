@@ -1,0 +1,28 @@
+Kerr Black Hole
+
+SOURCES
+Light in Kerr: Gralla & Lupsasca 2020, https://arxiv.org/abs/1910.12881
+Disk heat: Page & Thorne 1974, https://ui.adsabs.harvard.edu/abs/1974ApJ...191..499P/abstract
+Jets: Blandford & Znajek 1977, https://ui.adsabs.harvard.edu/abs/1977MNRAS.179..433B/abstract
+Torn stars: Bonnerot et al. 2016, https://arxiv.org/abs/1501.04635
+Milky Way (sky.webp, sky-small.webp): NASA Scientific Visualization Studio, Deep Star Maps 2020, with ESA Gaia data, https://science.nasa.gov/svs/deep-star-maps-2020/
+Stars (stars.csv): from the HYG catalogue, https://codeberg.org/astronexus/hyg, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/. stars.csv is shared under the same licence; it was cut to magnitude 7.6, turned to galactic coordinates and given temperatures.
+
+WHAT IS EXACT
+Light is traced back through the Kerr metric at the spin you give the hole. The shadow's edge matches Bardeen's formula to four figures.
+The hole has the mass of Sagittarius A*, 4.3 million Suns. One second here is five minutes there.
+Twist the hole and everything that depends on spin is worked out again. Gas inside the last stable orbit falls freely. The disk's heat follows Page and Thorne, its brightness Planck's law and the full Doppler shift.
+The thrown star is one like Bellatrix, 7.7 Suns and almost six times as wide as ours: this close, tides beat its own gravity as soon as you let go. Its pieces follow Kerr geodesics, apart from the small pushes listed below.
+The star that makes the ring is one like S2, on a true circular orbit, though about 30 times closer in than S2 ever comes.
+Hold a part, and the line is the ray that made it.
+
+WHAT IS NOT
+No one can turn a hole's spin by hand.
+The gas is far cooler than real gas (its hottest ring averages 13,000 K at the opening spin), then dimmed and warmed in colour. The torn star gets most of that filter, whole stars none; the thrown star is shown at 13,500 K, not 21,800. The whole picture then gets a photographer's grade. The disk keeps the same total power at every spin, and a little heat inside the last stable orbit.
+The eddies are random, then sheared at the true orbital rate, with finer ones added on top.
+Feeding: gas returns as time to the power -5/3, a rule for stars that fall in from far away, borrowed here for one that starts close, evened out by the disk to about -0.9; the disk's heat goes as the fourth root of what it is fed. Film view is not how it would look: the Doppler shift is turned down to an eighth, the gas is cooler and the spin is 99.8%. The jets are painted, not simulated: they grow with feeding and with spin squared.
+A throw goes where your hand sends it, up to 42% of light speed, and can be swallowed or get away. Only a throw that would miss missing, by a little, is nudged past the hole. Time runs faster while a star is on its way, and slower while it is torn. The torn star collides with itself in a simplified way, is slowed a little by the disk, spreads a little faster than tides alone would make it, lights the gas by an arbitrary amount, and is not drawn once it swings out past the disk.
+In the fall you move as someone would who fell from far away, and the minutes are that person's, counted from where the view lets go. It is shown in slow motion, and everything else slows with it. Light's own delay is left out on the way in, and for the stars. Climbing out is a convenience.
+The path of a star, the lit ring of gas, and the pale bands that turn when you twist the hole (at 2ar/A, as space there does, but about three times slower than the gas beside them) are drawings on the disk's plane, bent like everything else. In the view that shows a ray, what passes behind the hole is placed with a simpler lens.
+Only the first three images of the disk are drawn; there are infinitely many.
+The sound is made from the picture's numbers. There is no sound in space.

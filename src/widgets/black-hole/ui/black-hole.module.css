@@ -1,0 +1,268 @@
+/*
+ * 블랙홀 화면 요소. 치수와 모양은 레퍼런스("Event Horizon")의 힌트 알약·아래 단추 줄(dock)을 따르고,
+ * 색만 사이트 변수로 바꿔 밝은·어두운 테마에서 함께 씁니다.
+ */
+
+/* 문서 전체를 덮어, 블랙홀이 가장자리에 걸쳐도 가로 스크롤이 생기지 않게 자릅니다.
+   층을 만들지 않아야(z-index 없음) 안의 캔버스가 페이지와 섞입니다. */
+.host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.host > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.host[data-on='off'] > :not(.defs) {
+  display: none;
+}
+
+/* 필터 정의만 담는 보이지 않는 SVG */
+.defs {
+  width: 0;
+  height: 0;
+}
+
+/* 화면에 곱하는 층(그림자·덮기·따뜻한 빛)과 더하는 층(원반·광자 고리·번짐) */
+.multiply,
+.add {
+  z-index: 40;
+}
+
+.multiply {
+  mix-blend-mode: multiply;
+}
+
+.add {
+  mix-blend-mode: plus-lighter;
+}
+
+/* WebGL이 없을 때: 검은 그림자와 바탕색 고리만 */
+.shade {
+  z-index: 40;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #000 0 var(--core, 36%),
+    var(--paper, #fff) calc(var(--core, 36%) + 1px) var(--cover, 88%),
+    transparent 100%
+  );
+}
+
+.host[data-gl='off'] .multiply,
+.host[data-gl='off'] .add,
+.host[data-gl='on'] .shade {
+  display: none;
+}
+
+.handle {
+  z-index: 41;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.handle[data-drag] {
+  cursor: grabbing;
+}
+
+.handle:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.hint {
+  z-index: 42;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.5s;
+  will-change: transform, opacity;
+}
+
+.hint[data-on] {
+  opacity: 1;
+}
+
+/* 아래 가운데의 단추 줄(레퍼런스 dock): 켜고 끄기 | 질량 | 소리 */
+.dock {
+  position: fixed;
+  bottom: max(clamp(12px, 2.2vh, 22px), env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 45;
+  display: flex;
+  gap: clamp(10px, 1.5vw, 22px);
+  align-items: center;
+  padding: 0 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-bg);
+  box-shadow:
+    0 1px 2px rgb(12 14 19 / 5%),
+    0 12px 32px -14px rgb(12 14 19 / 22%);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.toggle {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.toggle[data-focus-visible] {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.sep {
+  width: 1px;
+  height: 22px;
+  background: var(--color-line);
+}
+
+.switch {
+  position: relative;
+  width: 36px;
+  height: 21px;
+  border-radius: 11px;
+  background: #8b90a0;
+}
+
+.switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  content: '';
+}
+
+.toggle[aria-pressed='true'] .switch {
+  background: var(--color-text);
+}
+
+.toggle[aria-pressed='true'] .switch::after {
+  left: 17px;
+  background: var(--color-bg);
+}
+
+/* 질량: 작은 점, 막대, 큰 점 */
+.mass {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.mass i {
+  display: block;
+  border-radius: 50%;
+  background: var(--color-text);
+}
+
+.mass i:first-of-type {
+  width: 5px;
+  height: 5px;
+}
+
+.mass i:last-of-type {
+  width: 11px;
+  height: 11px;
+}
+
+.mass input {
+  width: clamp(80px, 9vw, 128px);
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.mass input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: #8b90a0;
+}
+
+.mass input::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: #8b90a0;
+}
+
+.mass input::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-text);
+  appearance: none;
+}
+
+.mass input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-text);
+}
+
+@media (width <= 760px) {
+  .dock {
+    gap: 9px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .sep,
+  .mass i {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    transition: none;
+  }
+}
+
+@media print {
+  .host,
+  .dock {
+    display: none;
+  }
+}

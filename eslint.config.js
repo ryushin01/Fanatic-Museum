@@ -15,6 +15,8 @@ export default tseslint.config(
       'test-results',
       'public/media',
       'public/admin-ref',
+      'public/intro-ref/blackhole',
+      'public/blackhole-ref',
       'src/shared/api/schema.d.ts',
     ],
   },

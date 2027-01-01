@@ -15,7 +15,8 @@ const screens = [
   { name: 'authors', path: '/authors' },
   { name: 'timeline', path: '/timeline' },
   { name: 'about', path: '/about' },
-  { name: 'intro', path: '/intro' },
+  // 새 인트로(/intro)는 WebGL로 실시간 그리는 화면이라 그림 비교에서 빼고, 예전 인트로만 봅니다.
+  { name: 'intro-classic', path: '/intro/classic' },
   { name: 'not-found', path: '/nope' },
 ];
 
