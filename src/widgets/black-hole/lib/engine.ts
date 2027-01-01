@@ -83,10 +83,8 @@ export interface Engine {
   destroy(): void;
 }
 
-function parseColor(color: string): [number, number, number] {
-  const [r = 255, g = 255, b = 255] = (color.match(/[\d.]+/g) ?? []).map(Number);
-  return [r / 255, g / 255, b / 255];
-}
+const parseColor = (color: string) =>
+  (color.match(/[\d.]+/g) ?? [255, 255, 255]).slice(0, 3).map((n) => Number(n) / 255);
 
 export function createEngine(
   parts: EngineParts,
@@ -116,11 +114,7 @@ export function createEngine(
   });
   if (!gl) return null;
 
-  let paper: [number, number, number] = [1, 1, 1];
-  const readPaper = () => {
-    paper = parseColor(getComputedStyle(document.body).backgroundColor);
-  };
-  const renderer = createRenderer(gl, tables, shaders, () => paper);
+  const renderer = createRenderer(gl, tables, shaders);
   const strands = new Strands();
   const eater = new Eater();
   const pace = new Pace();
@@ -148,6 +142,8 @@ export function createEngine(
     flare: 0,
     flareT: 0,
     speed: 0,
+    /** 사이트의 바탕색(0~1). 그림을 받을 때마다 읽습니다. */
+    paper: [1, 1, 1],
     manual: /\brec\b/.test(location.hash),
   };
   let mounted = false;
@@ -158,6 +154,8 @@ export function createEngine(
 
   canvas.onpaint = () => {
     if (!S.W) return;
+    // 테마가 바뀌면 화면이 다시 그려지므로 바탕색도 이때 함께 읽습니다.
+    S.paper = parseColor(getComputedStyle(document.body).backgroundColor);
     if (renderer.upload(page)) finishAll();
     const jobs = afterPaint;
     afterPaint = [];
@@ -311,7 +309,6 @@ export function createEngine(
   let grabY = 0;
   let lastMove = 0;
   let moved = 0;
-  let flip = false;
   let userDown = false;
   let redo: HTMLElement | null = null;
 
@@ -321,8 +318,7 @@ export function createEngine(
     ty = y;
     canvas.updateElementGeometry?.(page, { canvasTransform: new DOMMatrix([1, 0, 0, 1, x, y]) });
     // 크롬은 누른 자리 찾기 결과를 기억해 두고 위 호출로는 지우지 않습니다. 캔버스 밖 요소를 건드리면 지워집니다.
-    flip = !flip;
-    hint.setAttribute('data-g', flip ? '1' : '0');
+    hint.toggleAttribute('data-g');
   }
 
   function aim(x: number, y: number) {
@@ -490,12 +486,9 @@ export function createEngine(
       },
       { signal },
     );
-    // 테마가 바뀌면 바탕색을 다시 읽습니다.
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readPaper, { signal });
     // 인쇄는 캔버스가 아니라 원래 화면으로 합니다.
     window.addEventListener('beforeprint', quit, { signal });
   }
-  const themeWatcher = new MutationObserver(readPaper);
 
   // ---- 크기
   function resize() {
@@ -706,14 +699,12 @@ export function createEngine(
 
   function enter() {
     mounted = true;
-    readPaper();
     stage.mount();
     decorate();
     resize();
     tx = ty = -1;
     setGeometry(0, 0);
     listen();
-    themeWatcher.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     // 첫 등장은 문서를 연 뒤 한 번만. 다시 켜면 있던 자리에서 커집니다(레퍼런스의 스위치와 같음).
     if (!opened) begin();
     opened = true;
@@ -725,7 +716,6 @@ export function createEngine(
     mounted = false;
     cancelAnimationFrame(request);
     controller.abort();
-    themeWatcher.disconnect();
     finishAll();
     afterPaint = [];
     undecorate();

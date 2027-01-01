@@ -27,6 +27,8 @@ export interface Frame {
   scroll: number;
   /** 화면 너비(CSS px) */
   width: number;
+  /** 사이트의 바탕색(0~1) */
+  paper: readonly number[];
 }
 
 export interface Rect {
@@ -38,12 +40,7 @@ export interface Rect {
 
 export type Renderer = ReturnType<typeof createRenderer>;
 
-export function createRenderer(
-  gl: WebGL2RenderingContext,
-  tables: LightTables,
-  shaders: Shaders,
-  paper: () => readonly [number, number, number],
-) {
+export function createRenderer(gl: WebGL2RenderingContext, tables: LightTables, shaders: Shaders) {
   const canvas = gl.canvas;
 
   /** 셰이더를 묶습니다. 그림 칸 번호(samplers)는 바뀌지 않아 만들 때 한 번만 적습니다. */
@@ -218,7 +215,7 @@ export function createRenderer(
       const H = canvas.height;
       const d = W / f.width;
       const on = f.s >= 0.4;
-      const uPaper = paper();
+      const uPaper = f.paper;
       const uT = [f.t];
       const uFl = [f.flare];
       const bind = (unit: number, texture: WebGLTexture | null) => {
