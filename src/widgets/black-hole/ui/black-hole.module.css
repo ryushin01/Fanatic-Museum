@@ -449,24 +449,6 @@
 }
 
 /* ---- 푸터의 켜고 끄기: 옆의 링크와 같은 모양 */
-.switchLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: var(--text-micro);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-}
-
-.switchLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 @media (width <= 760px) {
   .cols {
     grid-template-columns: 1fr;
