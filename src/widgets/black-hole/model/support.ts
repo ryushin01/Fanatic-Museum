@@ -59,12 +59,11 @@ export function canRun(): boolean {
 export function supportLine(visitor: Visitor): string {
   const range = `Chrome이나 Edge ${MIN_CHROMIUM} 이상`;
   if (isHandheld(visitor)) return `컴퓨터의 ${range}에서 볼 수 있습니다.`;
-  const ua = visitor.userAgent;
-  const found = /Firefox\//.test(ua) ? null : /(Edg|Chrome)\/(\d+)/.exec(ua);
-  if (!found) return `${range}에서 볼 수 있습니다.`;
-  const name = /Edg\//.test(ua) ? 'Edge' : 'Chrome';
-  const version = Number(/Edg\/(\d+)/.exec(ua)?.[1] ?? found[2]);
-  return version < MIN_CHROMIUM
-    ? `${name}${name === 'Edge' ? '를' : '을'} ${MIN_CHROMIUM} 이상으로 올려 주세요. 지금은 ${version}입니다.`
+  // Edge는 자기를 Chrome이라고도 적으므로 Edg를 먼저 찾습니다.
+  const [, name, version] =
+    /(Edg)\/(\d+)/.exec(visitor.userAgent) ?? /(Chrome)\/(\d+)/.exec(visitor.userAgent) ?? [];
+  if (!version) return `${range}에서 볼 수 있습니다.`;
+  return Number(version) < MIN_CHROMIUM
+    ? `${name === 'Edg' ? 'Edge를' : 'Chrome을'} ${MIN_CHROMIUM} 이상으로 올려 주세요. 지금은 ${version}입니다.`
     : `이 브라우저에서는 꺼져 있습니다. 그래픽 가속을 켠 ${range}의 보통 창에서 열어 주세요.`;
 }

@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '@/shared/lib';
 
 import type { Engine, EngineOptions } from '../lib/engine';
 import { loadEngine } from '../lib/load';
-import { isAutomatic, setBlackHole, useBlackHoleOn } from '../model/hole-state';
+import { setBlackHole, useBlackHoleOn } from '../model/hole-state';
 import { DEFAULT_MASS } from '../model/motion';
 import { canRun } from '../model/support';
 
@@ -57,7 +57,6 @@ export function BlackHoleRoom() {
     const options: EngineOptions = {
       reduced: prefersReducedMotion(),
       labStyles: styles,
-      gentle: isAutomatic(),
       onEaten: setEaten,
       onHungry: setHungry,
       onGone() {

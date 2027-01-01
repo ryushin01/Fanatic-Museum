@@ -64,8 +64,6 @@ export interface EngineParts {
 export interface EngineOptions {
   reduced: boolean;
   labStyles: LabClasses;
-  /** 스스로 켜질 때는 그래픽 카드가 없는 컴퓨터를 거릅니다. */
-  gentle: boolean;
   /** 삼킨 것이 있는지(되돌리기 단추) */
   onEaten(any: boolean): void;
   onHungry(on: boolean): void;
@@ -115,8 +113,6 @@ export function createEngine(
     depth: false,
     stencil: false,
     powerPreference: 'high-performance',
-    premultipliedAlpha: true,
-    failIfMajorPerformanceCaveat: options.gentle,
   });
   if (!gl) return null;
 
@@ -708,19 +704,7 @@ export function createEngine(
 
   function draw() {
     if (!mounted) return;
-    renderer.draw(
-      {
-        x: S.x,
-        y: S.y,
-        s: S.s,
-        t: S.t,
-        flare: S.flare,
-        ret: S.ret,
-        scroll: window.scrollY,
-        width: S.W,
-      },
-      strands,
-    );
+    renderer.draw({ ...S, scroll: window.scrollY, width: S.W }, strands);
   }
 
   function enter() {

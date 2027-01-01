@@ -133,7 +133,7 @@ beforeEach(() => {
   [slot, site, hint, handle] = [get('slot'), get('site'), get('hint'), get('handle')];
   engine = createEngine(
     { slot, site, hint, handle },
-    { reduced: false, gentle: false, labStyles: {}, ...events },
+    { reduced: false, labStyles: {}, ...events },
     tables,
     { quad: '', lens: '', emission: '', strandVertex: '', strand: '' },
   )!;
