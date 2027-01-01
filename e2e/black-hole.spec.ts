@@ -4,7 +4,8 @@ import { expectNoAxeViolations } from './axe';
 
 /**
  * 블랙홀 화면 요소: 켜면 사이트 전체가 캔버스 안으로 들어가 굽고, 끄면 그대로 돌아옵니다.
- * CI는 CPU로 그려 느리므로 주소에 #rec를 붙여 시험이 시간을 직접 넘깁니다(레퍼런스의 도구).
+ * 주소에 #rec를 붙여 시험이 시간을 직접 넘깁니다(레퍼런스의 도구).
+ * CPU로만 그리는 CI에서는 사이트가 블랙홀을 켜지 않으므로, 안내가 나오는지만 봅니다.
  */
 declare global {
   interface Window {
@@ -36,6 +37,17 @@ async function open(page: Page, path = '/about') {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** 그래픽 카드로 그리는지. CPU로 그리면 한 장에 몇 초씩 걸려 사이트가 블랙홀을 켜지 않습니다. */
+async function hasGraphicsCard(page: Page) {
+  return page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    return gl && info
+      ? !/swiftshader|llvmpipe/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))
+      : false;
+  });
+}
+
 async function turnOn(page: Page) {
   await page.getByRole('button', { name: '블랙홀 켜기' }).click();
   await expect(page.getByRole('region', { name: '블랙홀 조절' })).toBeVisible({ timeout: 20_000 });
@@ -46,6 +58,10 @@ async function turnOn(page: Page) {
 test.describe('블랙홀', () => {
   // 레퍼런스처럼 컴퓨터에서만 그립니다. 휴대폰의 안내는 아래 묶음에서 봅니다.
   test.skip(({ isMobile }) => isMobile, '컴퓨터에서만 그림');
+  test.beforeEach(async ({ page }) => {
+    // 그래픽 카드가 있는 컴퓨터에서만 돕니다. CPU로 그리면 사이트가 블랙홀을 켜지 않습니다.
+    test.skip(!(await hasGraphicsCard(page)), 'CPU로만 그리는 환경');
+  });
 
   test('끄면 켜기 전과 구조·글·스크롤이 똑같다', async ({ page }) => {
     await open(page);
@@ -242,5 +258,22 @@ test.describe('블랙홀을 그릴 수 없는 브라우저', () => {
     await expect(page.getByRole('heading', { level: 1, name: /작가/ })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(notice).toBeHidden();
+  });
+
+  test('그래픽 카드 없이 CPU로만 그리는 컴퓨터에서는 홈에서 스스로 켜지지 않고, 켜면 안내가 나온다', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const getParameter = Reflect.get(WebGL2RenderingContext.prototype, 'getParameter');
+      // 37446: UNMASKED_RENDERER_WEBGL
+      WebGL2RenderingContext.prototype.getParameter = function (name) {
+        return name === 37446 ? 'SwiftShader' : Reflect.apply(getParameter, this, [name]);
+      };
+    });
+    await page.goto('/');
+    await page.waitForTimeout(2500);
+    await expect(page.getByRole('region', { name: '블랙홀 조절' })).toBeHidden();
+    await page.getByRole('button', { name: '블랙홀 켜기' }).click();
+    await expect(page.getByRole('region', { name: 'Fanatic Museum', exact: true })).toBeFocused();
   });
 });
