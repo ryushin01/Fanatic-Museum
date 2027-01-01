@@ -49,22 +49,26 @@ export function BlackHole() {
   // 스스로 켜졌는지(그래픽 카드가 없으면 조용히 그만둠)
   const automatic = useRef(false);
 
-  // 처음 켜질 때의 판단은 첫 화면이 다 그려진 뒤 한가할 때 합니다.
+  // 홈에서는 스스로 켜지고, 사용자가 고르지 않았으면 홈을 떠날 때 꺼집니다.
+  const home = pathname === '/';
   useEffect(() => {
+    if (!home && automatic.current) {
+      automatic.current = false;
+      setBlackHole(false, { remember: false });
+      return;
+    }
     const decide = () => {
-      const start = startsOn({
-        stored: readChoice(),
-        reduced: prefersReducedMotion(),
-        home: window.location.pathname === '/',
-      });
-      if (!start || !canRun()) return;
-      automatic.current = true;
+      const stored = readChoice();
+      if (!startsOn({ stored, reduced: prefersReducedMotion(), home }) || !canRun()) return;
+      // 켠 것을 기억하고 있으면 사용자가 고른 것이라, 다른 화면에서도 그대로 둡니다.
+      automatic.current = stored === null;
       setBlackHole(true, { remember: false });
     };
+    // 첫 화면이 다 그려진 뒤 한가할 때 정합니다. 이 기능이 있는 브라우저에는 requestIdleCallback도 있습니다.
     if (!window.requestIdleCallback) return;
     const idle = window.requestIdleCallback(decide, { timeout: 1500 });
     return () => window.cancelIdleCallback(idle);
-  }, []);
+  }, [home]);
 
   useEffect(() => {
     if (!on) {

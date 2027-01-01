@@ -50,6 +50,6 @@ export function supportLine(visitor: Visitor): string {
   const name = /Edg\//.test(ua) ? 'Edge' : 'Chrome';
   const version = Number(/Edg\/(\d+)/.exec(ua)?.[1] ?? found[2]);
   return version < MIN_CHROMIUM
-    ? `${name}을 ${MIN_CHROMIUM} 이상으로 올려 주세요. 지금은 ${version}입니다.`
+    ? `${name}${name === 'Edge' ? '를' : '을'} ${MIN_CHROMIUM} 이상으로 올려 주세요. 지금은 ${version}입니다.`
     : `이 브라우저에서는 꺼져 있습니다. 보통 창의 ${range}에서 열어 주세요.`;
 }
