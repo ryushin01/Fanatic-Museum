@@ -23,7 +23,8 @@ v1.8.0부터 공개 전시실은 흰 바탕·거의 검은 글자·청록 강조
 
 - 영문·숫자 Archivo(가변, `@fontsource-variable/archivo`), 한글 국립박물관문화재단 클래식체(`Museum Classic`, 원본 WOFF 그대로, `src/app/fonts/museum-classic`). `--font-sans`와 `--font-display`가 같은 조합입니다. 다 받을 때까지 로딩 화면(`.font-loader`, `font-loader.tsx`)이 덮습니다.
 - 크기: `--text-micro`(11px, 이름표 최소) · `--text-xs` · `--text-sm` · `--text-md` · `--text-lg` · `--text-xl` · `--text-2xl` · `--text-big` · `--text-display`(뒤의 네 단계는 `clamp()`로 화면 폭에 따라 커짐). 숫자는 `.num`.
-- 인트로(`/intro`)는 `intro-page.module.css`의 `--font-intro*` 변수(New Rocker·Marcellus SC·Jacquarda Bastarda 9·민산스), 백오피스는 레퍼런스 자산의 Oxanium·갈무리11과 로딩 화면의 Quantico를 씁니다(출처는 README 웹 폰트 표).
+- 블랙홀 인트로(`/intro`)는 레퍼런스의 글꼴 묶음(Avenir Next·Segoe UI 계열, 한글은 시스템 글꼴)을 그대로 쓰고 글꼴 파일을 받지 않습니다.
+- 예전 인트로(`/intro/classic`)는 `intro-classic-page.module.css`의 `--font-intro*` 변수(New Rocker·Marcellus SC·Jacquarda Bastarda 9·민산스), 백오피스는 레퍼런스 자산의 Oxanium·갈무리11과 로딩 화면의 Quantico를 씁니다(출처는 README 웹 폰트 표).
 
 ## 격자·모양·움직임
 

@@ -1,0 +1,36 @@
+/* 블랙홀 인트로(/intro)의 스타일. "Fall Into a Black Hole" index.html의 <style>을 옮긴 것입니다.
+   원본과 다른 곳: body 규칙을 이 화면이 있을 때만(:has(#view)) 걸고, 그림 주소에 폴더를 붙이고, 건너뛰기 링크(#skip)를 더했습니다. */
+:root:has(#view){color-scheme:dark}
+html:has(#view),body:has(#view){height:100%;margin:0}
+body:has(#view){min-height:0;background:#000 url(/intro-ref/blackhole/first.jpg) center/cover no-repeat;color:#f3ede2;font:17px/1.35 "Avenir Next","Segoe UI Variable Text","Segoe UI","Helvetica Neue",system-ui,sans-serif;letter-spacing:normal;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media(max-aspect-ratio:21/20){body:has(#view){background-image:url(/intro-ref/blackhole/first-tall.jpg)}}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;opacity:0;transition:opacity .9s;cursor:grab;-webkit-touch-callout:none}
+#view.on{opacity:1}#view.star{cursor:pointer}#view.lens{cursor:zoom-in}#view.turn{cursor:ew-resize}#view.held{cursor:grabbing}
+#view:focus-visible{box-shadow:inset 0 0 0 2px #f3ede2}
+#glow,#wake{position:fixed;left:-75px;top:-75px;width:150px;height:150px;pointer-events:none;opacity:0;transition:opacity .5s,scale .3s;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(225,236,255,.9),rgba(150,190,255,.32) 14%,rgba(110,150,255,.1) 42%,transparent)}
+#wake{transition:none}#glow.on{opacity:.55}#glow.calls{animation:b 2.8s ease-in-out infinite}#glow.over{opacity:1;scale:1.25}
+@keyframes b{0%,100%{opacity:.45;scale:.8}50%{opacity:1;scale:1.2}}
+#name{position:fixed;left:0;top:0;max-width:min(600px,calc(100vw - 28px));width:max-content;pointer-events:none;opacity:0;transition:opacity .35s;font-weight:600;text-align:center;text-wrap:balance;text-shadow:0 0 10px #000,0 0 3px #000,0 1px 1px #000}
+#name::before{content:"";position:absolute;inset:-22px -44px;z-index:-1;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,.28) 58%,transparent)}
+#name.on{opacity:1}
+#light{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ghost{position:fixed;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(closest-side,rgba(255,255,255,.42),rgba(255,255,255,.2) 70%,rgba(255,255,255,.55) 92%,transparent);scale:1.15}
+#ghost.on{opacity:.8}#ghost.down{opacity:1;scale:.86;transition:opacity .5s,scale .2s}
+#pins{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}#pins.on{opacity:1}#pins .no{display:none}
+#pins span,#pins i{position:absolute;left:0;top:0}#pins span{font-size:15px;font-weight:600;white-space:nowrap;text-shadow:0 0 8px #000,0 0 3px #000,0 1px 2px #000}
+#pins i{height:1px;background:rgba(255,244,225,.8);box-shadow:0 0 4px #000;transform-origin:0 50%}
+#ringpin{position:fixed;left:0;top:0;width:max-content;max-width:min(250px,46vw);padding-left:44px;font-size:15px;font-weight:600;line-height:1.35;pointer-events:none;opacity:0;transition:opacity .4s;text-shadow:0 0 8px #000,0 0 3px #000}#ringpin.on{opacity:1}#ringpin::before{content:'';position:absolute;left:0;top:50%;width:36px;height:1px;background:#f3ede2}#ringpin.flip{padding:0 44px 0 0}#ringpin.flip::before{left:auto;right:0}
+@media(max-width:560px){#pins span{font-size:12px}}
+#foot{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));display:flex;align-items:center;font-size:13px;letter-spacing:.02em}
+#foot>*,#skip{height:44px;display:grid;place-items:center;color:#f3ede2;opacity:.72;transition:opacity .2s;text-decoration:none;background:none;border:0;padding:0 8px;cursor:pointer;font-weight:600;text-shadow:0 0 3px #000,0 0 6px #000,0 0 12px #000}
+#foot button[aria-pressed=true]:not(#sound){color:#ffc27a;opacity:1}
+#foot>*:hover,#foot>*:focus-visible,#skip:hover,#skip:focus-visible{opacity:1}
+#sound{width:40px}#foot [hidden]{display:none}#foot button{font:inherit;font-weight:600;letter-spacing:inherit}#sound svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #000)}
+#sound[aria-pressed=false] .w,#sound[aria-pressed=true] .x{display:none}
+/* 건너뛰기 링크: 아래 단추 줄과 같은 모양으로 오른쪽 위에 둡니다(원본에 없는 우리 규칙) */
+#skip{position:fixed;z-index:1;right:max(6px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top));font-size:13px;letter-spacing:.02em}
+#about{max-width:min(640px,calc(100vw - 32px));max-height:min(76vh,640px);box-sizing:border-box;padding:22px 24px;border:0;border-radius:10px;background:#0c0b0a;color:#e6dfd2;font-size:14px;line-height:1.5;overflow:auto;-webkit-user-select:text;user-select:text}
+#shut{position:sticky;top:0;float:right;width:44px;height:44px;margin:-12px -14px 0 0;border:0;background:none;color:inherit;font-size:24px;cursor:pointer}
+#about::backdrop{background:rgba(0,0,0,.6)}#aboutT{white-space:pre-wrap;overflow-wrap:anywhere}#about a{color:#ffc27a}
+#perf{position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));margin:0;padding:8px 10px;background:rgba(0,0,0,.72);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#glow.calls{animation:none}}

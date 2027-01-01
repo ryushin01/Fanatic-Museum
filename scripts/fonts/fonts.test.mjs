@@ -25,8 +25,8 @@ describe('백오피스·인트로 글꼴 파일', () => {
     expect(fontUrls(css).filter((u) => !existsSync(resolve(dirname(css), u)))).toEqual([]);
   });
 
-  it('인트로(/intro) 글꼴이 public 파일을 가리키고 모두 있다', () => {
-    const css = join('src', 'pages', 'intro', 'ui', 'intro-page.module.css');
+  it('예전 인트로(/intro/classic) 글꼴이 public 파일을 가리키고 모두 있다', () => {
+    const css = join('src', 'pages', 'intro-classic', 'ui', 'intro-classic-page.module.css');
     const missing = fontUrls(css).filter((u) => !existsSync(join('public', u)));
     expect(missing).toEqual([]);
   });
