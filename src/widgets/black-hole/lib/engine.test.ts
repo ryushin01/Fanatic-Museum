@@ -135,6 +135,7 @@ beforeEach(() => {
     { slot, site, hint, handle },
     { reduced: false, gentle: false, labStyles: {}, ...events },
     tables,
+    { quad: '', lens: '', emission: '', strandVertex: '', strand: '' },
   )!;
 });
 
@@ -296,10 +297,13 @@ describe('블랙홀 본체', () => {
     expect(hole().s).toBeGreaterThan(11);
   });
 
-  it('그래픽 맥락을 잃으면 사이트를 돌려놓고 알린다', () => {
+  it.each([
+    ['그래픽 맥락을 잃으면', () => document.querySelector('canvas')!, 'webglcontextlost'],
+    ['인쇄하면', () => window, 'beforeprint'],
+  ])('%s 바로 사이트를 돌려놓고 알린다', (_, target, type) => {
     engine.setOn(true);
     pass(1);
-    document.querySelector('canvas')!.dispatchEvent(new Event('webglcontextlost'));
+    target().dispatchEvent(new Event(type));
     expect(slot.contains(site)).toBe(true);
     expect(events.onLost).toHaveBeenCalled();
   });

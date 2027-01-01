@@ -22,6 +22,7 @@ import { createLab } from './lab';
 import type { Lab, LabClasses } from './lab';
 import { createRenderer, SWALLOW } from './renderer';
 import type { Rect } from './renderer';
+import type { Shaders } from './shaders';
 import { createStage } from './stage';
 import { Strands } from './strands';
 
@@ -70,7 +71,7 @@ export interface EngineOptions {
   onHungry(on: boolean): void;
   /** 블랙홀이 다 사라져 사이트가 제자리로 돌아온 뒤 */
   onGone(): void;
-  /** 그래픽 맥락을 잃음 */
+  /** 그래픽 맥락을 잃었거나 인쇄함 */
   onLost(): void;
 }
 
@@ -93,6 +94,7 @@ export function createEngine(
   parts: EngineParts,
   options: EngineOptions,
   tables: LightTables,
+  shaders: Shaders,
 ): Engine | null {
   const { slot, site, hint, handle } = parts;
   const root = document.documentElement;
@@ -122,7 +124,7 @@ export function createEngine(
   const readPaper = () => {
     paper = parseColor(getComputedStyle(document.body).backgroundColor);
   };
-  const renderer = createRenderer(gl, tables, () => paper);
+  const renderer = createRenderer(gl, tables, shaders, () => paper);
   const strands = new Strands();
   const eater = new Eater();
   const pace = new Pace();
@@ -165,10 +167,12 @@ export function createEngine(
     afterPaint = [];
     jobs.forEach((job) => job());
   };
-  canvas.addEventListener('webglcontextlost', () => {
+  /** 사라지는 모션 없이 바로 사이트를 돌려놓고 끕니다(그래픽 맥락을 잃음, 인쇄). */
+  function quit() {
     if (mounted) leave();
     options.onLost();
-  });
+  }
+  canvas.addEventListener('webglcontextlost', quit);
 
   // ---- 삼키기와 돌려주기
   function tear(box: Rect, slow: boolean) {
@@ -493,7 +497,7 @@ export function createEngine(
     // 테마가 바뀌면 바탕색을 다시 읽습니다.
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readPaper, { signal });
     // 인쇄는 캔버스가 아니라 원래 화면으로 합니다.
-    window.addEventListener('beforeprint', () => options.onLost(), { signal });
+    window.addEventListener('beforeprint', quit, { signal });
   }
   const themeWatcher = new MutationObserver(readPaper);
 

@@ -6,7 +6,7 @@ import './html-in-canvas';
 import { BC, NA, NB, NP } from '../model/physics';
 import type { LightTables } from '../model/physics';
 
-import { FS_EMISSION, FS_LENS, FS_STRAND, VS, VS_STRAND } from './shaders';
+import type { Shaders } from './shaders';
 import { FLOATS, MAX_INDICES, MAX_VERTICES } from './strands';
 import type { Strands } from './strands';
 
@@ -41,6 +41,7 @@ export type Renderer = ReturnType<typeof createRenderer>;
 export function createRenderer(
   gl: WebGL2RenderingContext,
   tables: LightTables,
+  shaders: Shaders,
   paper: () => readonly [number, number, number],
 ) {
   const canvas = gl.canvas;
@@ -79,9 +80,14 @@ export function createRenderer(
     };
   }
 
-  const paintLens = program(VS, FS_LENS, ['p'], { uPage: 0, uTab: 1, uAl: 2, uEm: 3 });
-  const paintStrand = program(VS_STRAND, FS_STRAND, ['a0', 'a1'], { uSnap: 0 });
-  const paintEmission = program(VS, FS_EMISSION, ['p'], { uTab: 1 });
+  const paintLens = program(shaders.quad, shaders.lens, ['p'], {
+    uPage: 0,
+    uTab: 1,
+    uAl: 2,
+    uEm: 3,
+  });
+  const paintStrand = program(shaders.strandVertex, shaders.strand, ['a0', 'a1'], { uSnap: 0 });
+  const paintEmission = program(shaders.quad, shaders.emission, ['p'], { uTab: 1 });
 
   const quad = gl.createVertexArray();
   gl.bindVertexArray(quad);
