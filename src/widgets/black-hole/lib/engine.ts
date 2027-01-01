@@ -202,6 +202,8 @@ export function createEngine(
       return (cx - S.x) ** 2 + (cy - S.y) ** 2 < R * R;
     });
     if (!hit.length) return;
+    // 한꺼번에 닿으면 문장의 뒤쪽 낱말부터 삼킵니다(소리의 차례가 됩니다).
+    hit.sort((a, b) => (b.word?.from ?? 0) - (a.word?.from ?? 0));
     hit.forEach((item) => swallow(item));
     items = null;
     lab?.tick('eat');
@@ -424,7 +426,7 @@ export function createEngine(
     if (!S.drag) return;
     S.drag = false;
     sound?.release();
-    delete root.dataset.holeCursor;
+    root.dataset.holeCursor = 'grab';
     // 멈춰 있다 놓으면 미끄러지지 않습니다.
     if (performance.now() - lastMove > 90) S.vx = S.vy = 0;
   }
