@@ -16,11 +16,18 @@ updates:
       day: monday
       time: '09:00'
       timezone: Asia/Seoul
+    # 앞에 적은 묶음부터 맞춥니다. 부·수 버전은 모두 minor-patch 하나로 모으고,
+    # 나머지 묶음은 함께 올려야 하는 패키지의 주 버전만 모읍니다(그 밖의 주 버전은 하나씩 따로).
     groups:
+      minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
       react-router:
         patterns: ['react-router', '@react-router/*']
+        update-types: ['major']
       storybook:
         patterns: ['storybook', '@storybook/*']
+        update-types: ['major']
       lint:
         patterns:
           [
@@ -31,7 +38,12 @@ updates:
             'steiger',
             '@feature-sliced/*',
           ]
+        update-types: ['major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
