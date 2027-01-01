@@ -4,6 +4,7 @@ import { useLocation } from 'react-router';
 import { prefersReducedMotion } from '@/shared/lib';
 
 import type { Engine, EngineOptions } from '../lib/engine';
+import { loadEngine } from '../lib/load';
 import { isAutomatic, setBlackHole, useBlackHoleOn } from '../model/hole-state';
 import { DEFAULT_MASS } from '../model/motion';
 import { canRun } from '../model/support';
@@ -68,12 +69,13 @@ export function BlackHoleRoom() {
       },
       onLost: () => setBlackHole(false, { remember: false }),
     };
-    engine.current ??= import('../lib/load').then(({ loadEngine }) => {
-      const slot = document.querySelector<HTMLElement>('[data-site-slot]');
-      const site = document.querySelector<HTMLElement>('[data-site]');
-      if (!slot || !site || !hint.current || !handle.current) return null;
-      return loadEngine({ slot, site, hint: hint.current, handle: handle.current }, options);
-    });
+    const slot = document.querySelector<HTMLElement>('[data-site-slot]');
+    const site = document.querySelector<HTMLElement>('[data-site]');
+    if (!slot || !site || !hint.current || !handle.current) return;
+    engine.current ??= loadEngine(
+      { slot, site, hint: hint.current, handle: handle.current },
+      options,
+    );
     void engine.current.then((e) => {
       if (cancelled) return;
       if (!e) {

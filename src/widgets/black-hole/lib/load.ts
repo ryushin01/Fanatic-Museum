@@ -1,4 +1,4 @@
-/* 블랙홀을 처음 켤 때만 받는 묶음의 입구. 빛의 표를 나눠 만들어 화면을 오래 막지 않습니다. */
+/* 본체를 준비합니다. 빛의 표를 나눠 만들어 화면을 오래 막지 않습니다. */
 import { buildDeflectionTable, buildDiskTable, NA } from '../model/physics';
 
 import { createEngine } from './engine';
