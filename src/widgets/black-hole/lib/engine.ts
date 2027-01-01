@@ -603,6 +603,7 @@ export function createEngine(
   }
 
   function advance(dt: number) {
+    if (!mounted) return;
     sound = window.EHSound;
     S.t += dt;
     const it = S.t - intro.t0;

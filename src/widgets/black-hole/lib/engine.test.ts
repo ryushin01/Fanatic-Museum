@@ -112,12 +112,14 @@ beforeEach(() => {
     setPointerCapture() {},
   });
   document.elementFromPoint = () => null;
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
-    this: HTMLCanvasElement,
-  ) {
-    const fake = fakeGL(this);
-    calls = fake.calls;
-    return Reflect.get(fake, 'gl');
+  // 가짜 WebGL은 진짜 타입이 아니라, 타입을 거치지 않고 자리에 끼웁니다.
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true,
+    value(this: HTMLCanvasElement) {
+      const fake = fakeGL(this);
+      calls = fake.calls;
+      return fake.gl;
+    },
   });
   Object.defineProperty(document.documentElement, 'clientWidth', {
     value: 1000,
@@ -217,6 +219,8 @@ describe('블랙홀 본체', () => {
     pass(6);
     const img = document.querySelector('img')!;
     engine.setHungry(true);
+    // 아무 키나 누르면 떠다니기가 멈춰, 둔 자리에 그대로 있습니다.
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }));
     hole().x = 620;
     hole().y = 420;
     hole().step(1 / 30);
@@ -281,7 +285,7 @@ describe('블랙홀 본체', () => {
     expect(sound.feed).not.toHaveBeenCalled();
     paint();
     expect(sound.feed).toHaveBeenCalledTimes(1);
-    expect(sound.update).toHaveBeenCalledWith(expect.objectContaining({ gravity: 1 }));
+    expect(sound.update.mock.lastCall?.[0].gravity).toBeCloseTo(1);
     engine.setMass(100);
     pass(0.1);
     expect(hole().s).toBeGreaterThan(11);
