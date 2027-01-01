@@ -15,6 +15,7 @@ import { getWorks } from '@/entities/work/index.server';
 import { site } from '@/shared/config';
 import { themeInitScript, useTheme } from '@/shared/lib';
 import { errorMeta, NotFoundNotice, PageHeader } from '@/shared/ui';
+import { BlackHole, BlackHoleSwitch, useBlackHoleOn } from '@/widgets/black-hole';
 import { SiteFooter } from '@/widgets/site-footer';
 import { SiteHeader } from '@/widgets/site-header';
 
@@ -62,6 +63,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const root = useRouteLoaderData<typeof loader>('root');
   // 백오피스(/admin)와 인트로(/intro)는 공개 사이트의 머리글·푸터·글꼴 로딩 화면 없이 자기 화면을 그립니다.
   const { pathname } = useLocation();
+  // 블랙홀이 켜져 있으면 화면이 캔버스 안에 있어, 전환 효과가 안쪽 조각을 캔버스 밖에 따로 그립니다. 그동안은 끕니다.
+  const blackHole = useBlackHoleOn();
   const admin = /^\/(admin|intro)(\/|$)/.test(pathname);
   return (
     // 저장된 테마는 그리기 전에 인라인 스크립트가 data-theme으로 적용하므로 html 속성 차이는 허용합니다.
@@ -110,15 +113,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <a className="skip-link" href="#main">
                 본문 바로가기
               </a>
-              <SiteHeader />
-              <main id="main" tabIndex={-1}>
-                {/* 화면 전환 효과입니다. 움직임 줄이기에서는 꺼집니다. */}
-                {/* 경로가 바뀔 때만 전환하고, 같은 화면 안의 변화(검색 조건 등)는 전환 없이 바로 바꿉니다. */}
-                <ViewTransition key={pathname} update="none">
-                  {children}
-                </ViewTransition>
-              </main>
-              <SiteFooter workCount={root?.workCount} />
+              {/* 블랙홀을 켜면 안쪽 상자째 캔버스 안으로 옮겨 그립니다. 바깥 상자는 그동안 문서 높이를 지킵니다. */}
+              <div data-site-slot="">
+                <div data-site="">
+                  <SiteHeader />
+                  <main id="main" tabIndex={-1}>
+                    {/* 화면 전환 효과입니다. 움직임 줄이기에서는 꺼집니다. */}
+                    {/* 경로가 바뀔 때만 전환하고, 같은 화면 안의 변화(검색 조건 등)는 전환 없이 바로 바꿉니다. */}
+                    <ViewTransition
+                      key={pathname}
+                      default={blackHole ? 'none' : 'auto'}
+                      update="none"
+                    >
+                      {children}
+                    </ViewTransition>
+                  </main>
+                  <SiteFooter workCount={root?.workCount} extra={<BlackHoleSwitch />} />
+                </div>
+              </div>
+              <BlackHole />
               <RouteAnnouncer />
             </MotionProvider>
           </>

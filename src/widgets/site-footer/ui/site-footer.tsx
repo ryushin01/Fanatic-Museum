@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { categories } from '@/entities/category';
@@ -10,9 +11,11 @@ import styles from './site-footer.module.css';
 export interface SiteFooterProps {
   /** 소장품 수. 있으면 맨 아래에 전시 번호 범위(001–030)를 보여 줍니다. */
   workCount?: number;
+  /** '바로 가기' 끝에 더할 것(블랙홀 켜고 끄기) */
+  extra?: ReactNode;
 }
 
-export function SiteFooter({ workCount }: SiteFooterProps) {
+export function SiteFooter({ workCount, extra }: SiteFooterProps) {
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -65,6 +68,7 @@ export function SiteFooter({ workCount }: SiteFooterProps) {
               <li>
                 <a href={site.repository}>GitHub 저장소</a>
               </li>
+              {extra && <li>{extra}</li>}
             </ul>
           </nav>
           {workCount !== undefined && workCount > 0 && (

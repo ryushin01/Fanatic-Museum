@@ -17,6 +17,8 @@ export default tseslint.config(
       'public/admin-ref',
       // 블랙홀 인트로의 레퍼런스 원본 스크립트(번들 밖 정적 파일)
       'public/intro-ref/blackhole',
+      // 블랙홀 화면 요소의 레퍼런스 원본(소리·셰이더·영상)
+      'public/blackhole-ref',
       'src/shared/api/schema.d.ts',
     ],
   },

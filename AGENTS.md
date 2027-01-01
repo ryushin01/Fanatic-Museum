@@ -7,6 +7,7 @@
 - 한 사람의 서브컬처 대장정(애니메이션·게임·라이트 노벨·판타지 소설·만화·웹툰·피규어·프라모델)을 소장품처럼 번호를 붙여 전시하는 박물관 사이트입니다.
 - 화면 축: 공개 전시실, 인트로(`/intro`), 백오피스 데모(`/admin`, 아래 설명).
 - **인트로**(`/intro`): 회전하는 블랙홀을 WebGL2로 실시간 그리는 첫 화면입니다(`pages/intro`). 레퍼런스 "Fall Into a Black Hole"의 스크립트를 `public/intro-ref/blackhole/`에 두고 이 화면에서만 부릅니다(`main.js`는 글·경로만 바꾸고 나머지는 원본 그대로, ESLint·Prettier 대상이 아님). 모양·움직임·소리·조작은 원본, 글은 박물관이 이미 쓰는 문구입니다(자리별 표는 [`docs/blackhole-reference.md`](docs/blackhole-reference.md)). 건너뛰기 링크(오른쪽 위)·Esc로 `/`에 들어가고(문서를 새로 읽음), 화살표·Enter·휠은 블랙홀 조작입니다. 푸터 "인트로 다시 보기"로 다시 엽니다. 루트 레이아웃이 머리글·푸터를 그리지 않고, 검색에 싣지 않습니다(`noindex`, 사이트맵 제외, `robots.txt`). **예전 인트로**(`/intro/classic`, `pages/intro-classic`)는 tradmontero.com 타이틀 화면의 연출 순서를 CSS만으로 옮긴 화면으로, 푸터 "예전 인트로 보기"로 엽니다(글꼴은 `intro-classic-page.module.css`의 `--font-intro*`, `public/intro-ref/fonts/`).
+- **블랙홀 화면 요소**(`widgets/black-hole`): 켜면 사이트 상자(`[data-site]`, 루트 레이아웃)를 `<canvas content="drawable">` 안으로 옮겨 그 그림을 셰이더로 굽힙니다(HTML-in-Canvas, Chrome·Edge 157부터 기본으로 켜짐). 끄면 DOM까지 원래대로 돌아와야 합니다(E2E로 고정). 모양·움직임·소리·값은 레퍼런스 "Event Horizon" 그대로이므로 숫자를 바꿀 때는 [`docs/black-hole-element.md`](docs/black-hole-element.md)의 대조표와 함께 고칩니다. 원본 셰이더·소리·영상은 `public/blackhole-ref/`(ESLint·Prettier 대상 아님). 공개 전시실에 새 `<canvas>`·고정 요소·포털을 더하면 켠 상태에서도 확인합니다. 시험에서는 주소에 `#rec`를 붙여 시간을 손으로 넘깁니다.
 - 운영: https://fanatic-museum-ryushin01.ryushin01.workers.dev/ · Storybook `/storybook/index.html` · 정적 API `/api/works.json`
 - **백오피스 데모**(`/admin`, `/admin/works`, `/admin/works/:slug`, `/admin/stats`): 서버·계정 없이 브라우저 안에서만 돕니다. 인트로 로딩(erikte-travel.space HUD + 4goal.app 스크롤 다운 버튼) → "관리자로 둘러보기" 입장(`sessionStorage`) → 대시보드(aintronerd.com 레이아웃) / 전시 콘텐츠 목록·상세·편집(수정은 `localStorage`에만, 공개 사이트에는 반영 안 됨) / 소장품 통계(빌드할 때 대표 분류로 한 번씩 셈, 합이 전체 수). 공개 사이트 동작은 건드리지 않습니다. 검색에 싣지 않습니다(`noindex`, 사이트맵 제외, `robots.txt`).
 - 작품 이미지는 저작권 때문에 저장소·배포본에 넣지 않고 관리자 컴퓨터(`~/Documents/Archive/Database/Fanatic-Museum/`)에만 둡니다. 공개 사이트는 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
@@ -55,7 +56,7 @@ pnpm api:check      # OpenAPI 생성 타입이 커밋된 것과 같은지
 pnpm typecheck
 pnpm test:coverage  # Vitest 단위·컴포넌트 + 커버리지 기준(로직 계층 80%, 전체 기준선)
 pnpm build:all      # 앱 + Storybook(build/client/storybook)
-pnpm size           # size-limit 예산(첫 화면 JS 125 · 전체 JS 265 · CSS 40 kB)
+pnpm size           # size-limit 예산(첫 화면 JS 125 · 전체 JS 278 · CSS 40 kB)
 pnpm test:storybook # 모든 스토리를 Chromium에서 그리고 axe 검사(위반은 오류)
 pnpm test:e2e       # Playwright + axe, 320~1440px, 글자 200%, 키보드, 오프라인
 pnpm test:visual:docker # 시각 회귀(Playwright 공식 Linux 이미지, colima 등 Docker 필요)

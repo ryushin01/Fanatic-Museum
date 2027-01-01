@@ -13,7 +13,7 @@
     "name": "전체 JS",
     "path": "build/client/assets/*.js",
     "gzip": true,
-    "limit": "265 kB"
+    "limit": "278 kB"
   },
   {
     "name": "CSS",

@@ -31,6 +31,8 @@ const shots = [
     height: 900,
     wait: 3000,
   },
+  // 홈에서 스스로 켜진 블랙홀(첫 등장이 끝나고 제목 옆에서 쉴 때)
+  { name: 'black-hole', path: '/', width: 1440, height: 900, hole: true },
   // 블랙홀 인트로: 이름표(분류 이름)가 보일 때
   { name: 'intro', path: '/intro', width: 1440, height: 900, blackhole: true },
   { name: 'mobile-intro', path: '/intro', width: 390, height: 844, blackhole: true },
@@ -117,6 +119,14 @@ async function shootIntro(page, shot) {
 }
 
 // 블랙홀 인트로는 그래픽 카드로 그려야 제때 나옵니다(macOS는 Metal).
+/** 블랙홀이 스스로 켜져 첫 등장을 마칠 때까지 기다렸다 찍습니다. */
+async function shootHole(page, shot) {
+  await page.goto(base + shot.path, { waitUntil: 'networkidle' });
+  await page.locator('canvas[data-black-hole="stage"]').waitFor({ timeout: 30_000 });
+  await page.waitForTimeout(6000);
+  await page.screenshot({ path: `docs/images/${shot.name}.jpg`, type: 'jpeg', quality: 82 });
+}
+
 const browser = await chromium.launch({
   args: process.platform === 'darwin' ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : [],
 });
@@ -126,12 +136,21 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
     deviceScaleFactor: shot.width < 500 ? 2 : 1,
     colorScheme: shot.dark ? 'dark' : 'light',
   });
-  if (shot.admin || shot.blackhole) {
-    await (shot.admin ? shootAdmin(page, shot) : shootIntro(page, shot));
+  const special = shot.admin
+    ? shootAdmin
+    : shot.blackhole
+      ? shootIntro
+      : shot.hole
+        ? shootHole
+        : null;
+  if (special) {
+    await special(page, shot);
     await page.close();
     console.log(shot.name);
     continue;
   }
+  // 다른 화면은 블랙홀이 스스로 켜지지 않게 끈 것으로 해 둡니다.
+  await page.addInitScript(() => localStorage.setItem('fm-black-hole', 'off'));
   await page.goto(base + shot.path, { waitUntil: 'networkidle' });
   // 앱 화면은 통파일 글꼴(클래식체)을 다 받아 로딩 화면이 걷힐 때까지 기다립니다(Storybook은 앱 화면이 아니라 건너뜀).
   // 받지 못한 채(8초 제한으로) 열려 글꼴 정의가 꺼졌으면 기존 화면을 덮어쓰지 않고 멈춥니다.
