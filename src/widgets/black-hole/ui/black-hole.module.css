@@ -1,0 +1,498 @@
+/*
+ * 블랙홀의 힌트, 아래 단추 줄(dock), 해 보기 묶음. 치수·색·그림자는 레퍼런스("Event Horizon")의 값 그대로이고,
+ * 레퍼런스에 없는 어두운 테마에서만 사이트 색을 씁니다.
+ */
+.hint,
+.dock,
+.cols {
+  --card: #fff;
+  --ink: #0c0e13;
+  --ink-hover: #262a35;
+  --on-ink: #fff;
+  --muted: #6b7180;
+  --line: #d9dde5;
+  --track: #c3c8d2;
+  --hover: #eef0f4;
+  --ember: #f2551c;
+  --disabled: #a9aebb;
+}
+
+:global([data-theme='dark']) :is(.hint, .dock, .cols) {
+  --card: var(--color-surface);
+  --ink: #fff;
+  --ink-hover: #dfe2ea;
+  --on-ink: #0c0e13;
+  --muted: #a6abb8;
+  --line: var(--color-line);
+  --track: #5b6070;
+  --hover: var(--color-surface-strong);
+  --disabled: #6b7180;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) :is(.hint, .dock, .cols) {
+    --card: var(--color-surface);
+    --ink: #fff;
+    --ink-hover: #dfe2ea;
+    --on-ink: #0c0e13;
+    --muted: #a6abb8;
+    --line: var(--color-line);
+    --track: #5b6070;
+    --hover: var(--color-surface-strong);
+    --disabled: #6b7180;
+  }
+}
+
+/* ---- 무대: 켜져 있는 동안만 있는 캔버스와 그 안의 스크롤 상자 */
+:global(canvas[data-black-hole='stage']) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  background: var(--color-bg);
+  user-select: auto;
+}
+
+:global(canvas[data-black-hole='stage'] > div) {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+/* 문서 스크롤과 맞춰 움직이므로 막대는 문서 것만 보입니다. */
+:global(canvas[data-black-hole='stage'] > div > div) {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: auto;
+  scroll-behavior: inherit;
+  scroll-padding-top: calc(var(--header-height) + 16px);
+  scrollbar-width: none;
+}
+
+/* 안에 든 캔버스(홈의 선 그림)는 층을 따로 줘야 그림에 실립니다(Chrome 159·160에서 확인). */
+:global(canvas[data-black-hole='stage'] canvas) {
+  transform: translateZ(0);
+}
+
+/* 삼킨 낱말과 단추 */
+::highlight(black-hole-eaten) {
+  color: transparent;
+  text-decoration: none;
+}
+
+:global([data-eaten]) {
+  visibility: hidden;
+}
+
+:global(html[data-hole-cursor='grab'] *) {
+  cursor: grab !important;
+}
+
+:global(html[data-hole-cursor='grabbing'] *) {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+/* 고쳐 쓰는 제목: 깜박이는 글자 커서가 초점을 보여 줍니다(레퍼런스와 같음). */
+:global(canvas[data-black-hole='stage'] h1[contenteditable]) {
+  min-height: 1em;
+  outline-color: transparent;
+  caret-color: currentcolor;
+}
+
+/* ---- 힌트 알약 */
+.hint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 44;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+  will-change: transform, opacity;
+}
+
+.hint[data-on] {
+  opacity: 1;
+}
+
+/* 키보드로 옮길 때만 보이는 손잡이. 마우스·터치는 캔버스가 직접 받습니다. */
+.handle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 43;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  pointer-events: none;
+}
+
+/* ---- 아래 가운데 단추 줄 */
+.dock {
+  position: fixed;
+  bottom: max(clamp(12px, 2.2vh, 22px), env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 45;
+  display: flex;
+  gap: clamp(10px, 1.5vw, 22px);
+  align-items: center;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow:
+    0 1px 2px rgb(12 14 19 / 5%),
+    0 12px 32px -14px rgb(12 14 19 / 22%);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  transform: translateX(-50%);
+}
+
+.dock label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sep {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+}
+
+.sw {
+  position: relative;
+  display: block;
+}
+
+.sw input {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sw b {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 21px;
+  border-radius: 11px;
+  background: var(--track);
+}
+
+.sw b::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  content: '';
+}
+
+.sw input:focus-visible + b {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sw input:checked + b {
+  background: var(--ink);
+}
+
+.sw input:checked + b::after {
+  left: 17px;
+  background: var(--on-ink);
+}
+
+.sw input[data-ember]:checked + b {
+  background: var(--ember);
+}
+
+.sw input[data-ember]:checked + b::after {
+  background: #fff;
+}
+
+.mass i {
+  display: block;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.mass i:first-of-type {
+  width: 5px;
+  height: 5px;
+}
+
+.mass i:last-of-type {
+  width: 11px;
+  height: 11px;
+}
+
+.mass input {
+  width: clamp(80px, 9vw, 128px);
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.mass input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.mass input::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  appearance: none;
+}
+
+.back {
+  height: 32px;
+  padding: 0 13px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.back:hover {
+  background: var(--hover);
+}
+
+.back:disabled {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--disabled);
+  cursor: default;
+}
+
+.back:focus-visible,
+.mass input:focus-visible,
+.cols :is(button, input):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---- 해 보기 묶음: 왼쪽은 낱말 넣기, 오른쪽은 해 볼 거리 */
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 22px clamp(24px, 8.4vw, 150px);
+  align-items: start;
+  padding: clamp(18px, 4.4vh, 48px) var(--gutter);
+  color: var(--ink);
+}
+
+.form {
+  display: flex;
+  max-width: 25em;
+}
+
+.word {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  caret-color: var(--ember);
+}
+
+.word::placeholder {
+  color: var(--muted);
+}
+
+.feed {
+  height: 46px;
+  padding: 0 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 0 10px 10px 0;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.feed:hover {
+  background: var(--ink-hover);
+}
+
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 1.5em;
+  max-height: 3.2em;
+  margin: 10px 0 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tryTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--ink);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.tryTitle span + span {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  counter-reset: n;
+}
+
+.list li {
+  border-bottom: 1px solid var(--line);
+  counter-increment: n;
+}
+
+.list label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: clamp(7px, 1.25vh, 11px) 0;
+  font-size: clamp(15px, 1.22vw, 18px);
+  letter-spacing: -0.008em;
+  cursor: pointer;
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  appearance: none;
+  cursor: pointer;
+  place-items: center;
+}
+
+.tick::after {
+  content: counter(n);
+}
+
+.tick:checked {
+  border-color: var(--ember);
+  background: var(--ember);
+}
+
+.tick:checked::after {
+  width: 9px;
+  height: 5px;
+  border-bottom: 2px solid #fff;
+  border-left: 2px solid #fff;
+  transform: translateY(-1.5px) rotate(-45deg);
+  content: '';
+}
+
+.tick:checked + span {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* ---- 푸터의 켜고 끄기: 옆의 링크와 같은 모양 */
+.switchLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-micro);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.switchLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (width <= 760px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+
+  .dock {
+    gap: 9px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .sep,
+  .mass i {
+    display: none;
+  }
+}
+
+@media (height <= 620px) {
+  .list li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media print {
+  .hint,
+  .dock {
+    display: none;
+  }
+}
