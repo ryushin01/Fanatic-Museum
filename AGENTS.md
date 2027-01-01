@@ -12,6 +12,7 @@
 - 작품 이미지는 저작권 때문에 저장소·배포본에 넣지 않고 관리자 컴퓨터(`~/Documents/Archive/Database/Fanatic-Museum/`)에만 둡니다. 공개 사이트는 번호와 대표색으로 만든 자리 표시 그래픽을 보여 줍니다.
 - **이미지 다운로더**(`scripts/media/`): 출처·검색 태그는 `scripts/media/sources.json`에서 작품 slug별로 정합니다. `pnpm media:download`로 받고 `pnpm media:build`로 `public/media/`에 WebP 변환본을 만듭니다. macOS LaunchAgent로 등록해 자동으로 돌립니다.
   - `pnpm media:agent install [한도GB]`(기본 200) · `pause [시간]`(기본 6시간 뒤 또는 재부팅 때 자동 재개) · `resume` · `status` · `uninstall`(완전 해제, 다시 켜지지 않음). 스크립트는 `scripts/media/launch-agent.sh`입니다.
+  - 받은 목록·진행 기록은 보관함 밖 `~/Library/Application Support/Downloaders/fanatic-museum/`에 둡니다(보관함을 옮겨도 다시 받지 않음). 지우지 않습니다.
   - 잠시 멈출 때는 `uninstall`이 아니라 `pause`를 씁니다. 보관함 위치를 바꾸면 `FANATIC_MEDIA_DIR=<새 위치> pnpm media:agent install 200`으로 다시 등록합니다.
 
 ## 2. 기술 스택과 구조
@@ -37,7 +38,7 @@ pnpm dev        # http://localhost:5173
 pnpm build && pnpm preview   # http://localhost:4173 (vite preview 대신 sirv)
 ```
 
-- 환경 변수(`.env.example`): `VITE_SENTRY_DSN`, `VITE_RELEASE`. 다운로더용: `FANATIC_MEDIA_DIR`, `FANATIC_NOTIFY_INTERVAL`, `FANATIC_PAUSE_HOURS`.
+- 환경 변수(`.env.example`): `VITE_SENTRY_DSN`, `VITE_RELEASE`. 다운로더용: `FANATIC_MEDIA_DIR`, `FANATIC_RECORD_DIR`, `FANATIC_NOTIFY_INTERVAL`, `FANATIC_PAUSE_HOURS`.
 - 그 밖의 명령: `pnpm api:types`(OpenAPI 타입 생성), `pnpm og:build`(공유 이미지), `pnpm icons:build`(앱 아이콘), `pnpm screenshots`(README 화면).
 
 ## 4. 검사·테스트 명령

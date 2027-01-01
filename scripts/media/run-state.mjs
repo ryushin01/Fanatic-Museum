@@ -3,7 +3,7 @@
  *
  * 실행 기록(.download-run.json): { pid, startedAt, beatAt, ended, detail, restartNotifiedAt }
  * - beatAt: 30초마다 갱신하는 마지막 생존 시각. 멈춘 시간을 잴 때 씁니다.
- * - ended: 'signal'(종료 신호) | 'error'(오류) | 'done'(완료·한도) | null(기록 없이 끝남: 강제 종료·전원 꺼짐)
+ * - ended: 'signal'(종료 신호) | 'error'(오류) | 'done'(완료·한도) | 'ledger-lost'(받은 목록이 사라져 멈춤) | null(기록 없이 끝남: 강제 종료·전원 꺼짐)
  */
 
 /** 잠자기로 본다: 30초마다 도는 타이머가 이 시간보다 늦게 돌면 그동안 맥이 잠들었던 것입니다. */
@@ -39,6 +39,8 @@ export function restartReason(prev, { now, bootAt, stopRequestedAt = 0 }) {
   // 등록 스크립트(install·pause·uninstall)가 멈춘 경우: 다운로더는 신호를 못 받고 끝났을 수 있습니다.
   if (stopRequestedAt && stopRequestedAt >= last - 60_000) return { kind: 'manual', downMs };
   if (prev.ended === 'signal') return { kind: 'signal', downMs };
+  // 사람이 목록을 되돌려 놓거나 새 기준으로 정한 뒤 이어 받는 것이므로 직접 멈췄던 것과 같게 알립니다.
+  if (prev.ended === 'ledger-lost') return { kind: 'manual', downMs };
   if (prev.ended === 'done') return { kind: 'rerun', downMs };
   return { kind: 'crash', downMs };
 }

@@ -8,12 +8,15 @@
  * - 일반 등급만 받고, 선정적 태그와 저해상도 이미지는 거릅니다.
  * - 이미지마다 출처를 manifest.jsonl에 남깁니다.
  * - 중간에 멈춰도 다시 실행하면 이어서 받습니다.
+ * - 받은 목록과 진행 기록은 보관함 밖(record-dir.mjs)에 두어, 보관함을 옮겨도 다시 받지 않습니다.
+ * - 받은 목록이 갑자기 사라졌으면 받지 않고 멈춥니다. 일부러 비웠으면 --accept-ledger로 한 번 실행합니다.
  *
  * 받은 이미지는 저작권자에게 권리가 있으므로 개인 보관용입니다. 저장소와 배포본에는 넣지 않습니다.
  *
- * 사용: node scripts/media/download.mjs [--limit-gb 200] [--only fate,saekano] [--dry-run]
+ * 사용: node scripts/media/download.mjs [--limit-gb 200] [--only fate,saekano] [--dry-run] [--accept-ledger]
  */
 import {
+  constants,
   createReadStream,
   createWriteStream,
   readFileSync,
@@ -28,6 +31,7 @@ import {
   readdir,
   writeFile,
   appendFile,
+  copyFile,
   stat,
   rename,
   rm,
@@ -39,8 +43,14 @@ import { fileURLToPath } from 'node:url';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { notify } from './alert.mjs';
-import { appendLedger as appendLedgerFile, readLedger, shouldRescan } from './ledger.mjs';
+import {
+  appendLedger as appendLedgerFile,
+  lostLedgers,
+  readLedger,
+  shouldRescan,
+} from './ledger.mjs';
 import { linkExisting } from './link-existing.mjs';
+import { RECORD_DIR as RECORD } from './record-dir.mjs';
 import { MIN_FREE_BYTES, parseSetting, waitForFreeSpace } from './disk-space.mjs';
 import { WALLHAVEN_PAGES, wallhavenItems, wallhavenUrl } from './wallhaven.mjs';
 import {
@@ -57,10 +67,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MEDIA =
   process.env.FANATIC_MEDIA_DIR ??
   join(homedir(), 'Documents', 'Archive', 'Database', 'Fanatic-Museum');
-const STATE_FILE = join(MEDIA, '.download-state.json');
+const STATE_FILE = join(RECORD, '.download-state.json');
 // 멈춤·다시 시작 알림용 실행 기록과, 등록 스크립트(install·pause·uninstall)가 남기는 수동 정지 표시
-const RUN_FILE = join(MEDIA, '.download-run.json');
-const STOP_REQUEST_FILE = join(MEDIA, '.download-stop-requested');
+const RUN_FILE = join(RECORD, '.download-run.json');
+const STOP_REQUEST_FILE = join(RECORD, '.download-stop-requested');
+// 모음마다 받은 목록이 몇 줄이었는지. 한쪽 폴더가 통째로 사라져도 알 수 있게 두 곳에 적습니다.
+const COUNT_FILES = [RECORD, MEDIA].map((dir) => join(dir, '.ledger-counts.json'));
 // 드라이런 기록은 실제 다운로드 로그(진행 알림이 읽는 파일)와 나눠 씁니다.
 const LOG_FILE = join(
   MEDIA,
@@ -79,6 +91,7 @@ const argValue = (name) => {
 const LIMIT_BYTES = Number(argValue('--limit-gb') ?? 200) * 1000 ** 3;
 const ONLY = argValue('--only')?.split(',');
 const DRY_RUN = args.includes('--dry-run');
+const ACCEPT_LEDGER = args.includes('--accept-ledger');
 
 const PAGE_SIZE = 40;
 // 해상도·점수 하한 없이 되도록 모두 받습니다(점수 높은 순서로 받고, 전체 용량 한도로 멈춥니다).
@@ -267,7 +280,7 @@ async function fetchFile(url, extraHeaders = {}) {
 /** 인터넷 연결 문제로 보이는 오류(서버가 응답한 HTTP 오류는 제외) */
 function isNetworkError(error) {
   const text = `${error?.name} ${error?.message} ${error?.cause?.code ?? ''}`;
-  return /fetch failed|aborted|timeout|응답 없음|ENOTFOUND|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENETUNREACH|ETIMEDOUT|socket/i.test(
+  return /fetch failed|aborted|terminated|timeout|응답 없음|ENOTFOUND|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENETUNREACH|ETIMEDOUT|socket/i.test(
     text,
   );
 }
@@ -757,11 +770,39 @@ async function readManifest(slug) {
     .map((l) => JSON.parse(l));
 }
 
-// 받은 목록(원장)은 폴더 밖 .ledger/에 둡니다(자세한 내용은 ledger.mjs). 드라이런에서는 쓰지 않습니다.
-const readSeen = (slug) => readLedger(MEDIA, slug);
-const appendLedger = async (slug, keys) => {
-  if (!DRY_RUN) await appendLedgerFile(MEDIA, slug, keys);
+/** 모든 모음에서 받은 적이 있는 그림의 key와 MD5. 원본이 보관함에 없어도 다시 받지 않게 합니다. */
+const received = { keys: new Set(), md5s: new Set() };
+const remember = ({ key, md5 }) => {
+  received.keys.add(key);
+  if (md5) received.md5s.add(md5);
 };
+// 받은 목록(원장)은 기록 폴더의 .ledger/에 둡니다(자세한 내용은 ledger.mjs). 드라이런에서는 쓰지 않습니다.
+const appendLedger = async (slug, entries) => {
+  entries.forEach(remember);
+  if (!DRY_RUN) await appendLedgerFile(RECORD, slug, entries);
+};
+
+/** 기록 파일을 씁니다. 쓰는 도중 멈춰도 깨지지 않게 임시 파일에 쓴 뒤 이름을 바꿉니다. */
+async function saveRecord(file, data) {
+  if (DRY_RUN) return;
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(`${file}.tmp`, JSON.stringify(data, null, 2));
+  await rename(`${file}.tmp`, file);
+}
+
+/** v1.18.5까지 보관함 안에 두던 진행·실행 기록을 처음 한 번 새 자리로 복사합니다. */
+async function importOldRecords() {
+  if (DRY_RUN) return;
+  await mkdir(RECORD, { recursive: true });
+  for (const name of ['.download-state.json', '.download-run.json']) {
+    await copyFile(join(MEDIA, name), join(RECORD, name), constants.COPYFILE_EXCL).catch(
+      (error) => {
+        // 옛 기록이 없거나 이미 새 자리에 있으면 할 일이 없습니다.
+        if (!['ENOENT', 'EEXIST'].includes(error.code)) throw error;
+      },
+    );
+  }
+}
 
 /** onBytes(n)이 false를 돌려주면(용량 한도) 받기를 멈춥니다. */
 async function download(item, slug, onBytes = () => true) {
@@ -844,7 +885,41 @@ async function buildMd5Index(everywhere) {
   return index;
 }
 
+/** 지금 목록의 개수를 다음 실행 때 견줄 기준으로 남깁니다. */
+async function saveCounts(seen) {
+  const counts = Object.fromEntries([...seen].map(([slug, keys]) => [slug, keys.size]));
+  for (const file of COUNT_FILES) await saveRecord(file, counts);
+}
+
+/** 받은 목록이 지난번보다 크게 줄었으면 알리고 false를 돌려줍니다(처음부터 조용히 다시 받지 않도록). */
+async function checkLedgers(seen) {
+  const before = {};
+  for (const file of COUNT_FILES) {
+    for (const [slug, count] of Object.entries(await loadJson(file, {})))
+      before[slug] = Math.max(before[slug] ?? 0, count);
+  }
+  const counts = Object.fromEntries([...seen].map(([slug, keys]) => [slug, keys.size]));
+  const lost = lostLedgers(before, counts);
+  if (lost.length && !ACCEPT_LEDGER) {
+    const sum = (from) => lost.reduce((total, slug) => total + from[slug], 0);
+    const body = `모음 ${lost.length}곳의 목록이 ${sum(before)}장에서 ${sum(counts)}장으로 줄었습니다.`;
+    await log(
+      `받은 목록이 사라져 멈췄습니다. ${body} 목록 위치: ${join(RECORD, '.ledger')}. ` +
+        '되돌려 놓으면 이어서 받고, 처음부터 받으려면 pnpm media:download --accept-ledger를 한 번 실행하세요.',
+    );
+    // 정상 종료라 1분마다 다시 시작하지 않습니다.
+    markStopped('ledger-lost', { subtitle: '받은 목록이 사라져 멈췄습니다', body });
+    return false;
+  }
+  await saveCounts(seen);
+  if (!ACCEPT_LEDGER) return true;
+  await log('지금 받은 목록을 새 기준으로 삼았습니다. 다음 실행부터 받습니다.');
+  markStopped('ledger-lost', null);
+  return false;
+}
+
 async function main() {
+  await importOldRecords();
   await beginRun();
   const {
     works,
@@ -859,17 +934,6 @@ async function main() {
   ]);
   await mkdir(MEDIA, { recursive: true });
   const state = await loadJson(STATE_FILE, { cursors: {}, done: {} });
-  // 마지막 전체 탐색을 끝낸 지 RESCAN_MS가 지났으면 완료 표시와 쪽 번호를 지우고 처음부터 다시 훑습니다.
-  // 새로 올라온 이미지를 찾기 위해서이며, 받은 목록(원장)이 있어 이미 받은 이미지는 건너뜁니다.
-  // 훑는 도중에 멈춘 경우(용량 한도 등)에는 처음부터 다시 하지 않고 이어서 합니다.
-  if (shouldRescan(state, Date.now())) {
-    state.done = {};
-    state.cursors = {};
-    state.scanStartedAt = Date.now();
-    if (!DRY_RUN) await writeFile(STATE_FILE, JSON.stringify(state, null, 2));
-    await log('전체 탐색을 처음부터 다시 시작합니다(새 이미지 확인).');
-  }
-
   // 이미 받은 파일로 현재 사용량과 중복 키를 계산합니다.
   // 다른 폴더에 이미 있는 이미지는 다시 받지 않고 하드 링크로 연결합니다(용량을 쓰지 않습니다).
   let used = 0;
@@ -884,18 +948,37 @@ async function main() {
       }
     }
     const entries = await readManifest(slug);
-    // 폴더 안 목록에 원장을 합쳐, 폴더를 지운 뒤에도 이미 받은 이미지를 건너뜁니다.
-    const ledger = await readSeen(slug);
-    // 이전 방식으로 받은 폴더는 원장이 없으므로, 폴더 안 목록으로 한 번 채워 둡니다.
-    if (!ledger.length)
-      await appendLedger(
-        slug,
-        entries.map((e) => e.key),
-      );
-    seen.set(slug, new Set([...ledger, ...entries.map((e) => e.key)]));
-    for (const e of entries) if (!e.linked) everywhere.set(e.key, { ...e, dir: slug });
+    const ledger = await readLedger(RECORD, slug);
+    ledger.forEach(remember);
+    const keys = new Set(ledger.map((e) => e.key));
+    // 보관함 안의 예전 원장과 폴더 안 목록에만 있는 그림을 원장에 채워 넣습니다.
+    // 옮겼던 보관함을 되돌려 놓았을 때도 그 목록이 여기서 합쳐집니다.
+    const missing = [];
+    for (const e of [...entries, ...(await readLedger(MEDIA, slug))]) {
+      if (keys.has(e.key)) continue;
+      keys.add(e.key);
+      missing.push(e);
+    }
+    await appendLedger(slug, missing);
+    seen.set(slug, keys);
+    for (const e of entries) {
+      // 링크로 이은 그림도 다른 모음에서 다시 이을 수 있게 넣되, 원본이 있으면 원본을 씁니다.
+      if (!e.linked || !everywhere.has(e.key)) everywhere.set(e.key, { ...e, dir: slug });
+    }
     used += entries.reduce((sum, e) => sum + (e.linked ? 0 : e.bytes), 0);
   }
+  if (!(await checkLedgers(seen))) return;
+  // 마지막 전체 탐색을 끝낸 지 RESCAN_MS가 지났으면 완료 표시와 쪽 번호를 지우고 처음부터 다시 훑습니다.
+  // 새로 올라온 이미지를 찾기 위해서이며, 받은 목록(원장)이 있어 이미 받은 이미지는 건너뜁니다.
+  // 훑는 도중에 멈춘 경우(용량 한도 등)에는 처음부터 다시 하지 않고 이어서 합니다.
+  if (shouldRescan(state, Date.now())) {
+    state.done = {};
+    state.cursors = {};
+    state.scanStartedAt = Date.now();
+    await saveRecord(STATE_FILE, state);
+    await log('전체 탐색을 처음부터 다시 시작합니다(새 이미지 확인).');
+  }
+
   // 다른 사이트에 올라온 같은 그림(MD5가 같은 파일)도 하드 링크로 연결합니다.
   const md5Index = await buildMd5Index(everywhere);
   await log(`시작: 사용 ${(used / 1e9).toFixed(2)}GB / 한도 ${(LIMIT_BYTES / 1e9).toFixed(0)}GB`);
@@ -918,7 +1001,9 @@ async function main() {
     const page = (state.cursors[task.id] ?? 0) + 1;
     let items;
     try {
-      items = await adapters[task.source.type](task.source, page);
+      // 지난 차례에 연결 문제로 못 받은 그림이 있으면 목록을 다시 묻지 않고 그것만 받습니다.
+      items = task.retry ?? (await adapters[task.source.type](task.source, page));
+      delete task.retry;
     } catch (error) {
       await log(`${task.id} ${page}쪽 목록 실패: ${error.message}. 다음 차례에 다시 시도합니다.`);
       if (isNetworkError(error)) await waitForNetwork();
@@ -927,7 +1012,7 @@ async function main() {
     }
     if (items === null) {
       state.done[task.id] = true;
-      if (!DRY_RUN) await writeFile(STATE_FILE, JSON.stringify(state, null, 2));
+      await saveRecord(STATE_FILE, state);
       await log(`${task.id} 출처를 모두 받았습니다.`);
       continue;
     }
@@ -941,7 +1026,7 @@ async function main() {
     // 동시에 받는 파일의 크기를 미리 예약해 한도를 넘지 않게 하고,
     // 한도 때문에 받지 못한 후보가 있으면 다음 페이지로 넘어가지 않습니다.
     let leftover = false;
-    let retryPage = false;
+    const retry = [];
     const worker = async () => {
       while (pending.length) {
         if (used + reserved >= LIMIT_BYTES) {
@@ -956,17 +1041,21 @@ async function main() {
         }
         const existing =
           everywhere.get(item.key) ?? (item.md5 ? md5Index.get(item.md5) : undefined);
+        // 원본이 보관함에 없어도(옮김) 받은 적이 있는 그림이면 목록에만 적고 다시 받지 않습니다.
+        if (!existing && (received.keys.has(item.key) || received.md5s.has(item.md5))) {
+          await appendLedger(task.slug, [item]);
+          continue;
+        }
         if (existing) {
           try {
             const linked = await linkExisting(
               join(MEDIA, existing.dir, existing.file),
               join(MEDIA, task.slug, existing.file),
             );
-            // 같은 폴더에 이미 같은 파일이 있으면 중복이므로 건너뜁니다.
-            if (linked === 'duplicate') continue;
+            // 같은 폴더에 이미 같은 파일이 있거나(중복),
             // 원본을 보관함 밖으로 옮겼으면(백업) 이미 가진 그림이므로, 원장에만 적고 다시 받지 않습니다.
-            if (linked === 'moved') {
-              await appendLedger(task.slug, [item.key]);
+            if (linked !== 'linked') {
+              await appendLedger(task.slug, [{ key: item.key, md5: existing.md5 }]);
               continue;
             }
             added++;
@@ -982,7 +1071,8 @@ async function main() {
               join(MEDIA, task.slug, 'manifest.jsonl'),
               JSON.stringify(entry) + '\n',
             );
-            await appendLedger(task.slug, [item.key]);
+            await appendLedger(task.slug, [entry]);
+            if (!everywhere.has(item.key)) everywhere.set(item.key, { ...entry, dir: task.slug });
             continue;
           } catch (error) {
             await log(`${task.slug} ${item.key} 링크 실패: ${error.message}`);
@@ -1029,16 +1119,16 @@ async function main() {
             downloadedAt: now(),
           };
           await appendFile(join(MEDIA, task.slug, 'manifest.jsonl'), JSON.stringify(entry) + '\n');
-          await appendLedger(task.slug, [item.key]);
+          await appendLedger(task.slug, [entry]);
           everywhere.set(item.key, { ...entry, dir: task.slug });
           if (entry.md5 && !md5Index.has(entry.md5))
             md5Index.set(entry.md5, { ...entry, dir: task.slug });
         } catch (error) {
           keys.delete(item.key);
           await rm(join(MEDIA, task.slug, `${item.key}.${item.ext}.part`), { force: true });
-          // 인터넷 문제로 실패한 이미지가 있으면 이 쪽을 넘기지 않고 다음 차례에 다시 받습니다.
+          // 인터넷 문제(잠자기 포함)로 실패한 이미지는 모아 두었다가 다음 차례에 그것만 다시 받습니다.
           if (isNetworkError(error) && !String(error.message).includes('용량 한도'))
-            retryPage = true;
+            retry.push(item);
           await log(`${task.slug} ${item.key} 실패: ${error.message}`);
         } finally {
           if (!released) reserved -= reservation;
@@ -1046,12 +1136,12 @@ async function main() {
       }
     };
     await Promise.all(Array.from({ length: FILE_CONCURRENCY }, worker));
-    if (retryPage && !leftover) {
+    if (retry.length && !leftover) {
       await log(
-        `${task.id} ${page}쪽: 연결 문제로 못 받은 이미지가 있어 이 쪽을 다음에 다시 봅니다.`,
+        `${task.id} ${page}쪽: 연결 문제로 못 받은 이미지 ${retry.length}장을 다음 차례에 다시 받습니다.`,
       );
       await waitForNetwork();
-      queue.push(task);
+      queue.push({ ...task, retry });
       continue;
     }
     if (leftover || pending.length) {
@@ -1060,7 +1150,8 @@ async function main() {
       break;
     }
     state.cursors[task.id] = page;
-    if (!DRY_RUN) await writeFile(STATE_FILE, JSON.stringify(state, null, 2));
+    await saveRecord(STATE_FILE, state);
+    await saveCounts(seen);
     await log(`${task.id} ${page}쪽: ${added}장 추가, 누적 ${(used / 1e9).toFixed(2)}GB`);
     queue.push(task);
   }
@@ -1075,7 +1166,7 @@ async function main() {
   // 모든 출처를 끝까지 훑었으면 시각을 남겨, 다음 전체 탐색 시점을 정합니다.
   if (!limited && !queue.length) {
     state.completedAt = Date.now();
-    if (!DRY_RUN) await writeFile(STATE_FILE, JSON.stringify(state, null, 2));
+    await saveRecord(STATE_FILE, state);
   }
   // 주기적으로 다시 켜지므로, 새로 받은 이미지가 없으면 알림 없이 기록만 남깁니다.
   markStopped(
@@ -1096,7 +1187,8 @@ async function main() {
 async function acquireLock() {
   if (DRY_RUN) return true;
   await mkdir(MEDIA, { recursive: true });
-  const lock = join(MEDIA, '.download.lock');
+  await mkdir(RECORD, { recursive: true });
+  const lock = join(RECORD, '.download.lock');
   try {
     const pid = Number(await readFile(lock, 'utf8'));
     if (pid && pid !== process.pid) {

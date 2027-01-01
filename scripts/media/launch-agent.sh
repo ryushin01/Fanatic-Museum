@@ -23,6 +23,8 @@ NOTIFY_PLIST=~/Library/LaunchAgents/$NOTIFY_LABEL.plist
 NOTIFY_INTERVAL=${FANATIC_NOTIFY_INTERVAL:-7200}
 REPO=${0:A:h:h:h}
 MEDIA=${FANATIC_MEDIA_DIR:-$HOME/Documents/Archive/Database/Fanatic-Museum}
+# 받은 목록과 진행 기록을 두는 곳. 보관함을 옮겨도 남도록 보관함 밖에 둡니다(record-dir.mjs와 같은 위치).
+RECORD=${FANATIC_RECORD_DIR:-$HOME/Library/Application Support/Downloaders/fanatic-museum}
 DOMAIN=gui/$(id -u)
 # 잠시 멈춘 다운로드를 정한 시각에 다시 켜는 항목. 로그인할 때 저절로 올라오지 않도록 LaunchAgents 밖에 둡니다.
 # macOS는 백그라운드 작업이 ~/Documents를 읽지 못하게 막으므로, 이 항목은 Documents 밖의 파일과 명령만 씁니다.
@@ -41,8 +43,8 @@ xml() {
 # 다운로더가 종료 신호를 받지 못하고 끝나도, 다음에 시작할 때 '직접 멈춘 것'으로 알릴 수 있게 시각을 남깁니다.
 mark_stop_requested() {
   if launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
-    mkdir -p "$MEDIA"
-    print -r -- "$(date +%s)" > "$MEDIA/.download-stop-requested"
+    mkdir -p "$RECORD"
+    print -r -- "$(date +%s)" > "$RECORD/.download-stop-requested"
   fi
 }
 
@@ -68,7 +70,7 @@ case "$1" in
   install)
     LIMIT=${2:-200}
     NODE=$(command -v node) || { echo "node를 찾을 수 없습니다."; exit 1; }
-    X_NODE=$(xml "$NODE"); X_REPO=$(xml "$REPO"); X_MEDIA=$(xml "$MEDIA")
+    X_NODE=$(xml "$NODE"); X_REPO=$(xml "$REPO"); X_MEDIA=$(xml "$MEDIA"); X_RECORD=$(xml "$RECORD")
     mkdir -p ~/Library/LaunchAgents "$MEDIA"
     clear_resume
     cat > "$PLIST" <<PLIST
@@ -84,7 +86,7 @@ case "$1" in
     <string>--limit-gb</string><string>$LIMIT</string>
   </array>
   <key>EnvironmentVariables</key>
-  <dict><key>FANATIC_MEDIA_DIR</key><string>$X_MEDIA</string></dict>
+  <dict><key>FANATIC_MEDIA_DIR</key><string>$X_MEDIA</string><key>FANATIC_RECORD_DIR</key><string>$X_RECORD</string></dict>
   <key>WorkingDirectory</key><string>$X_REPO</string>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>

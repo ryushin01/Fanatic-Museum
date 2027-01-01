@@ -28,6 +28,7 @@
 - **CI의 E2E가 가끔 실패:** 하이드레이션이 끝나기 전에 입력하는 테스트가 원인인 경우가 있었습니다(v1.12.1). 초점·하이드레이션을 기다리게 고칩니다.
 - **시각 회귀가 어긋남:** macOS 이미지는 쓰지 않습니다. `pnpm test:visual:docker --update-snapshots`로 다시 만듭니다.
 - **이미지 다운로더가 멈춤:** `pnpm media:agent status`로 확인하고, 잠시 멈출 때는 `pause`, 다시 켤 때는 `resume`을 씁니다.
+- **"받은 목록이 사라져 멈췄습니다" 알림:** `~/Library/Application Support/Downloaders/fanatic-museum/.ledger/`가 지워졌거나 크게 줄었습니다. 백업에서 되돌려 놓으면 이어 받습니다. 처음부터 받아도 되면 `pnpm media:download --accept-ledger`를 한 번 실행합니다([개발 가이드](DEVELOPMENT.md)).
 
 ## 사후 분석
 

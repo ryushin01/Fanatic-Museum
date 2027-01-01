@@ -65,6 +65,9 @@ let body;
 if (/모든 출처를 받았습니다|용량 한도에 도달해 멈췄습니다/.test(lastLine)) {
   title = '다운로드를 마쳤습니다';
   body = `${head}. ${lastBody}`;
+} else if (/받은 목록이 사라져 멈췄습니다/.test(lastLine)) {
+  title = '받은 목록이 사라져 멈춰 있습니다';
+  body = `${head}. 다시 받지 않으려고 멈췄습니다. download.log의 안내를 확인하세요.`;
 } else if (!running) {
   title = '다운로드가 멈춰 있습니다';
   body = `${head}. 다운로더가 실행 중이 아닙니다. pnpm media:agent install로 다시 시작하세요.`;

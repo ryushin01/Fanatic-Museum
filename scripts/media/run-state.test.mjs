@@ -66,6 +66,8 @@ describe('restartReason', () => {
     const opts = { now: NOW, bootAt: NOW - 600 * MIN };
     expect(restartReason({ ...base, ended: 'signal' }, opts).kind).toBe('signal');
     expect(restartReason({ ...base, ended: 'done' }, opts).kind).toBe('rerun');
+    // 받은 목록이 사라져 멈췄다가 사람이 고친 뒤 다시 켠 경우
+    expect(restartReason({ ...base, ended: 'ledger-lost' }, opts).kind).toBe('manual');
     expect(restartReason({ ...base, ended: null }, opts).kind).toBe('crash');
   });
 });
