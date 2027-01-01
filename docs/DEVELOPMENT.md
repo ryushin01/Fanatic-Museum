@@ -8,7 +8,7 @@ React Router 8 프레임워크 모드의 `appDirectory`를 FSD의 `app` 계층(`
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/app`      | 루트 레이아웃(`root.tsx`), 라우트 설정(`routes.ts`), 라우트 모듈(`routes/`), 전역 스타일, 모니터링, `entry.client.tsx`                                                                                                                |
 | `src/pages`    | 홈, 소장품, 작품 상세, 카테고리, 작가, 연표, 소개, 인트로(`intro`·`intro-classic`), 404, 백오피스(`admin`·`admin-works`·`admin-work`). 한 페이지에서만 쓰는 부품(갤러리, 크게 보기, 검색 필터, 전시 띠)은 그 페이지 슬라이스에 둡니다 |
-| `src/widgets`  | 헤더, 푸터, 번호가 붙은 소장품 목록, 백오피스 틀(`admin-shell`)                                                                                                                                                                       |
+| `src/widgets`  | 헤더, 푸터, 블랙홀 화면 요소(`black-hole`), 번호가 붙은 소장품 목록, 백오피스 틀(`admin-shell`)                                                                                                                                       |
 | `src/entities` | 소장품(`work`), 카테고리(`category`), 작가(`author`) 데이터와 표지. 소장품 데이터(`works`)는 빌드할 때만 쓰므로 `index.server.ts`로만 내보냅니다                                                                                      |
 | `src/shared`   | OpenAPI 타입(`api`), 설정, 유틸리티, 공용 UI                                                                                                                                                                                          |
 
@@ -193,7 +193,13 @@ pnpm build && pnpm preview
 
 CI(GitHub Actions, PR에서만 돎)는 `pnpm check <단계>`를 작업별로 나눠 함께 돌립니다: `static`(형식·린트·타입·커버리지)·`build`(빌드·번들 예산)·`storybook`은 바로 시작하고, `e2e`(2개로 샤딩)·`visual`(Playwright 공식 이미지 컨테이너)·`lighthouse`는 `build`가 올린 `build/client`를 받아 다시 씁니다. 문서만 바꾼 PR은 `changes` 작업이 빌드·Storybook과 그 뒤 단계를 건너뛰어 필수 검사 `check`가 통과로 끝나고, `main` 병합 뒤에는 다시 돌리지 않습니다(배포는 `deploy.yml`). pnpm 저장소·Vite·Storybook·Playwright 브라우저는 캐시하고(토큰이 필요한 원격 캐시는 쓰지 않음), 같은 브랜치에 새로 푸시하면 이전 실행을 취소합니다(`concurrency`). 커버리지 표는 실행 요약에 쓰고, 실패할 때만 리포트·차이 이미지를 7일 보관으로 올립니다.
 
-시각 회귀 기준 이미지(`e2e/visual/__screenshots__`)는 CI와 같은 `mcr.microsoft.com/playwright` 이미지에서 만듭니다. 로컬에는 colima 등 Docker가 있어야 하고 `pnpm test:visual:docker --update-snapshots`로 갱신합니다. 컨테이너의 `/tmp`는 `--tmpfs`로 메모리에 두어 Docker 디스크가 가득 차도 브라우저가 뜨게 합니다. Dependabot이 의존성을 매주 확인합니다. 개발 도구가 끌어오는 옛 버전의 보안 권고(`pnpm audit`)는 `pnpm-workspace.yaml`의 `overrides`로 고쳐진 버전에 맞춥니다.
+시각 회귀 기준 이미지(`e2e/visual/__screenshots__`)는 CI와 같은 `mcr.microsoft.com/playwright` 이미지에서 만듭니다. 로컬에는 colima 등 Docker가 있어야 하고 `pnpm test:visual:docker --update-snapshots`로 갱신합니다. 컨테이너의 `/tmp`는 `--tmpfs`로 메모리에 두어 Docker 디스크가 가득 차도 브라우저가 뜨게 합니다. 개발 도구가 끌어오는 옛 버전의 보안 권고(`pnpm audit`)는 `pnpm-workspace.yaml`의 `overrides`로 고쳐진 버전에 맞춥니다.
+
+Dependabot(`.github/dependabot.yml`)은 npm을 매주, GitHub Actions를 매달 확인합니다.
+
+- 부·수 버전은 생태계마다 묶음 PR 하나(`minor-patch`, `actions-minor-patch`)로 올라오고, 주 버전은 그 묶음에 섞이지 않고 따로 올라옵니다. 함께 올려야 하는 React Router·Storybook·린트 도구는 주 버전끼리 묶습니다.
+- 보안 수정 PR은 이 묶음에 들어가지 않고 패키지마다 따로 올라옵니다.
+- Playwright를 올릴 때는 이미지 태그 두 곳(`package.json`의 `test:visual:docker`, `.github/workflows/ci.yml`의 `visual` 컨테이너)을 설치된 버전과 같게 함께 올립니다. 다르면 시각 회귀가 브라우저를 찾지 못합니다.
 
 ## PR 미리보기 배포
 

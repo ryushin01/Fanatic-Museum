@@ -12,6 +12,15 @@
 | 정적 JSON API | `/api/works.json`, `/api/works/:file`, `/api/categories.json`, `/api/authors.json`                      | 빌드할 때 만든 파일. 스키마는 `openapi/archive.yaml`                                                                                                                                                                                          |
 | Storybook     | `/storybook/index.html`                                                                                 | 공용 부품 스토리와 axe 검사                                                                                                                                                                                                                   |
 
+## 블랙홀 화면 요소
+
+`src/widgets/black-hole`이 루트 레이아웃에 하나 붙습니다. 분석과 대조 결과는 [black-hole-element.md](black-hole-element.md)에 있습니다.
+
+- 루트 레이아웃은 머리글·본문·푸터를 `[data-site-slot]` > `[data-site]` 두 상자로 감쌉니다. 켜면 안쪽 상자를 캔버스 안으로 `moveBefore`로 옮기고, 바깥 상자는 같은 높이로 남아 문서 스크롤을 지킵니다.
+- 켜짐 상태는 `model/hole-state`의 작은 저장소 하나입니다. 푸터의 단추(`BlackHoleSwitch`), 단추 줄, 화면 전환을 끄는 루트 레이아웃이 함께 읽습니다.
+- 모든 화면에 실리는 것은 켤지 정하는 부분뿐이고, 단추 줄·본체(`black-hole-room`)와 셰이더·소리·영상은 켤 때 받습니다.
+- 보안 헤더는 그대로입니다(스크립트·영상·셰이더 모두 같은 사이트).
+
 ## 계층(Feature-Sliced Design)
 
 `src/app` → `pages` → `widgets` → `entities` → `shared` 순서로 위 층만 아래 층을 가져옵니다(`pnpm lint:fsd`, Steiger).
